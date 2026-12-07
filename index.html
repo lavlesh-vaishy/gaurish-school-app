@@ -7,8 +7,10 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+.splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e3a8a;color:#fff;z-index:99}.splash img{width:110px;height:110px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}.splash b{margin-top:14px;font-size:18px;animation:fade .4s .2s both}@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 .av{border-radius:50%;object-fit:cover;background:#e5e7eb;vertical-align:middle;flex:none}.ph{display:flex;align-items:center;gap:12px}
 
 *{box-sizing:border-box}
@@ -58,7 +60,7 @@ th{background:#f8fafc;font-size:12px;color:var(--m)}
 </style>
 </head>
 <body>
-<div id="app"><main><div class="card login"><h3>Load ho raha hai...</h3></div></main></div>
+<div id="app"><div class="splash"><img src="icon.svg" alt=""><b>Gaurish School</b></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -67,7 +69,7 @@ const CLASSES=["Nursery","LKG","UKG","1","2","3","4","5","6","7","8","9","10","1
 const SCHOOL={name:"Gaurish Higher Secondary School",addr:"Kekhada, District Singrauli, Madhya Pradesh - 486886"};
 const KEY="gaurish_school_db_v1";
 const FB={apiKey:"AIzaSyALrG9dvPDBxOxP7Ri03M38ULMogSBSC40",authDomain:"gaurish-school.firebaseapp.com",projectId:"gaurish-school",storageBucket:"gaurish-school.firebasestorage.app",messagingSenderId:"897325073978",appId:"1:897325073978:web:0be9c7763bb1e42115d703"};
-firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();
+firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const ADMIN_UID="NYoY4sVVldOSCilyhBvLmzp0UQI3",DOMAIN="gaurish.school";
 const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc"];
@@ -139,7 +141,7 @@ async function doLogin(){
 function logout(){auth.signOut()}
 auth.onAuthStateChanged(async u=>{
  if(!u){user=null;ready=false;if(unsub){unsub();unsub=null}loginView();return}
- let prof=null;if(u.uid==ADMIN_UID)prof={role:"admin"};else{try{const d=await fs.collection("users").doc(u.uid).get();if(d.exists)prof=d.data()}catch(e){}}
+ let prof=null;const pk="gs_prof_"+u.uid;if(u.uid==ADMIN_UID)prof={role:"admin"};else{try{prof=JSON.parse(localStorage.getItem(pk))}catch(e){}if(!prof){try{const d=await fs.collection("users").doc(u.uid).get();if(d.exists){prof=d.data();localStorage.setItem(pk,JSON.stringify(prof))}}catch(e){}}}
  if(!prof){toast("Ye account active nahi hai");auth.signOut();return}
  startSync(()=>{let r=prof.role;
   if(r=="admin")user={role:"admin",name:"Admin"};
