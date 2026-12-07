@@ -190,7 +190,7 @@ function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-A
  <div class="lk"><a href="${WS}/admissions/" target="_blank">Apply Online / Enroll Now →</a></div></div></details>
  <details><summary>🎉 Events & Activities</summary><div class="bd"><ul><li>Annual Day Celebration 2025</li><li>Saraswati Puja Celebration 2025</li><li>Educational Tour 2024</li><li>Janmashtami Celebration 2024</li><li>Independence Day Celebration 2024</li><li>Teacher's Day Celebration 2024</li><li>Annual Science Exhibition 2023</li><li>School Assemblies</li></ul></div></details>
  <details><summary>🖼️ School Gallery</summary><div class="bd"><div class="gal">${g.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy"></a>`).join("")}</div></div></details>
- <details><summary>📞 Contact Us</summary><div class="bd"><p>Gaurish Higher Secondary School<br>Near Govt. Middle School, Khekhada, District Singrauli (M.P.) 486886</p><div class="lk"><a href="tel:9713539713">📞 9713539713</a><a href="tel:8120820014">📞 8120820014</a><a href="https://www.google.com/maps/search/?api=1&query=Gaurish+Higher+Secondary+School+Khekhada+Singrauli" target="_blank">📍 Map par dekhein</a></div></div></details>
+ <details><summary>📞 Contact Us</summary><div class="bd"><p>Gaurish Higher Secondary School<br>Near Govt. Middle School, Khekhada, District Singrauli (M.P.) 486886</p><div class="lk"><a href="tel:9713539713">📞 9713539713</a><a href="tel:8120820014">📞 8120820014</a><a href="https://www.google.com/maps/search/?api=1&query=Gaurish+Higher+Secondary+School+Khekhada+Singrauli" target="_blank">📍 View on Map</a></div></div></details>
  <details><summary>🔗 School Website</summary><div class="bd lk"><a href="${WS}/" target="_blank">Website Home</a><a href="${WS}/management-fees/" target="_blank">Pay School Fees</a><a href="${WS}/student-registration/" target="_blank">Student Registration</a><a href="${WS}/events/" target="_blank">Events</a><a href="${WS}/gallery/" target="_blank">Media News</a></div></details>
  <p class="muted" style="text-align:center;margin:16px">© Gaurish Higher Secondary School</p></div>`;document.body.appendChild(d)}
 
@@ -361,24 +361,24 @@ const GAL=["2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg","2025/07/GFPS-
 let heroT=null;
 function schoolHero(){clearInterval(heroT);heroT=setInterval(()=>{const e=document.querySelector(".hero .sl");if(!e){clearInterval(heroT);return}const w=e.clientWidth,n=Math.round(e.scrollLeft/w)+1;e.scrollTo({left:(n>=GAL.length?0:n)*w,behavior:"smooth"})},3500);
  return `<div class="hero"><div class="sl">${GAL.map(x=>`<img src="${UP}${x}" loading="lazy" alt="">`).join("")}</div><div class="cap"><b>Gaurish Higher Secondary School</b><small>Khekhada, Singrauli (M.P.) · Since 2014</small></div></div>`}
-function schoolInfo(){return `<div class="card offc"><h3>🏫 School ke baare mein</h3>
+function schoolInfo(){return `<div class="card offc"><h3>🏫 About the School</h3>
  <p style="font-size:14px;line-height:1.55;color:#334155">Gaurish Higher Secondary School, Bargawan, Singrauli was established in 2014 in the premises of GFPS. It is an English Medium, co-educational school providing quality education to the children of the surrounding locality. Set in the midst of verdant grounds, the school has grown to become a premier institution not only in the nearby areas but also at the district level.</p>
  <div class="tw"><table>
- <tr><td>School ka naam</td><td><b>Gaurish Higher Secondary School</b></td></tr>
+ <tr><td>School Name</td><td><b>Gaurish Higher Secondary School</b></td></tr>
  <tr><td>Registration Code</td><td>23500215406</td></tr>
- <tr><td>Sthapna (Established)</td><td>2014</td></tr>
+ <tr><td>Established</td><td>2014</td></tr>
  <tr><td>Medium</td><td>English Medium</td></tr>
  <tr><td>Type</td><td>Co-educational</td></tr>
- <tr><td>Classes</td><td>Nursery se Class 12 tak</td></tr>
+ <tr><td>Classes</td><td>Nursery to Class 12</td></tr>
  <tr><td>Chairman</td><td>Gaurav Pratap Singh</td></tr>
  <tr><td>Principal</td><td>N.S. Rajput</td></tr>
- <tr><td>Pata</td><td>Near Govt. Middle School, Khekhada, District Singrauli (M.P.) 486886</td></tr>
+ <tr><td>Address</td><td>Near Govt. Middle School, Khekhada, District Singrauli (M.P.) 486886</td></tr>
  <tr><td>Mobile</td><td><a href="tel:9713539713">9713539713</a>, <a href="tel:8120820014">8120820014</a></td></tr>
  <tr><td>Website</td><td><a href="${WS}/" target="_blank">gaurishfuturisticschool.com</a></td></tr>
  </table></div>
  <div class="lead"><div><img src="${UP}2024/09/WhatsApp-Image-2024-09-30-at-9.51.50-AM-1-230x300.jpeg" loading="lazy"><b>Gaurav Pratap Singh</b><br><span class="muted">Chairman</span></div><div><img src="${UP}2024/09/WhatsApp-Image-2024-09-26-at-6.22.41-PM-257x300.jpeg" loading="lazy"><b>N.S. Rajput</b><br><span class="muted">Principal</span></div></div>
  <h3 style="margin-top:14px">🖼️ School Gallery</h3><div class="gal">${GAL.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy" alt=""></a>`).join("")}</div>
- <p style="margin-top:10px"><button class="btn o sm" onclick="info()">Aur jaankari ⋮</button></p></div>`}
+ <p style="margin-top:10px"><button class="btn o sm" onclick="info()">More Information ⋮</button></p></div>`}
 ["admin_home","teacher_home","parent_home","student_home"].forEach(k=>{const f=VIEWS[k];if(f)VIEWS[k]=()=>schoolHero()+f()+schoolInfo()});
 
 
