@@ -9,6 +9,8 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+.av{border-radius:50%;object-fit:cover;background:#e5e7eb;vertical-align:middle;flex:none}.ph{display:flex;align-items:center;gap:12px}
+
 *{box-sizing:border-box}
 :root{--p:#1e3a8a;--p2:#2563eb;--bg:#f1f5f9;--card:#fff;--t:#0f172a;--m:#64748b;--g:#16a34a;--r:#dc2626;--y:#d97706}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--t);font-size:15px}
@@ -86,6 +88,14 @@ const editing=()=>{const a=document.activeElement;return a&&["INPUT","TEXTAREA",
 function startSync(cb){let first=true;if(unsub)unsub();
  unsub=fs.collection("data").onSnapshot(snap=>{const docs={};snap.forEach(x=>docs[x.id]=x.data().v);db=fromDocs(docs);synced=toDocs(db);ready=true;
   if(first){first=false;cb()}else if(user&&!editing()&&!noAuto)render()},e=>toast("Data load nahi hua ("+e.code+")"))}
+const PH={},PH0="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e5e7eb"/><circle cx="20" cy="15" r="7" fill="#9ca3af"/><path d="M6 36c2-8 8-11 14-11s12 3 14 11z" fill="#9ca3af"/></svg>');
+const av=(id,z=40)=>`<img class="av" data-pid="${id}" src="${PH[id]||PH0}" style="width:${z}px;height:${z}px">`;
+function fillPhotos(){document.querySelectorAll("img[data-pid]").forEach(im=>{const id=im.dataset.pid;if(PH[id]){im.src=PH[id];return}if(PH[id]===null||PH["_"+id])return;PH["_"+id]=1;
+ fs.collection("photos").doc(id).get().then(d=>{PH[id]=d.exists?d.data().v:null;if(PH[id])document.querySelectorAll(`img[data-pid="${id}"]`).forEach(x=>x.src=PH[id])}).catch(()=>{PH[id]=null})})}
+function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const z=240,c=document.createElement("canvas");c.width=c.height=z;const m=Math.min(im.width,im.height);
+ c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);ok(c.toDataURL("image/jpeg",0.72))};im.src=r.result};r.readAsDataURL(file)})}
+async function savePhoto(id,file){if(!file)return;try{const v=await shrink(file);await fs.collection("photos").doc(id).set({v});PH[id]=v;fillPhotos()}catch(e){toast("Photo save nahi hui ("+(e.code||"error")+")")}}
+function delPhoto(id){delete PH[id];fs.collection("photos").doc(id).delete().catch(()=>{})}
 const slug=x=>String(x).toLowerCase().trim().replace(/[^a-z0-9._-]/g,"-");
 const API="https://identitytoolkit.googleapis.com/v1/accounts:";
 async function makeAccount(email,pass,role,refId){
@@ -145,9 +155,9 @@ const TABS={admin:[["home","Dashboard"],["students","Students"],["teachers","Tea
  student:[["home","Home"],["attendance","Attendance"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]]};
 function render(){
  noAuto=false;if(!user)return loginView();
- $("#app").innerHTML=`<header><img src="icon.svg"><div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button></header>
+ $("#app").innerHTML=`<header>${user.id?av(user.id,36):'<img src="icon.svg">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button></header>
  <nav class="tabs">${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${l}</button>`).join("")}</nav><main id="m"></main>`;
- const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab];$("#m").innerHTML=fn?fn():"";window.scrollTo(0,0);
+ const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab];$("#m").innerHTML=fn?fn():"";window.scrollTo(0,0);setTimeout(fillPhotos,0);
 }
 const myT=()=>db.teachers.find(t=>t.id==user.id)||{};
 const myS=()=>stu(user.id)||{};
@@ -170,16 +180,17 @@ VIEWS.admin_students=()=>{const s=editStu?stu(editStu):{};const list=db.students
  <div class="row"><div><label>Pita ka naam</label><input id="s_father" value="${esc(s.father)}"></div><div><label>Mata ka naam</label><input id="s_mother" value="${esc(s.mother)}"></div></div>
  <div class="row"><div><label>Mobile</label><input id="s_mob" type="tel" value="${esc(s.mobile)}"></div><div><label>Janm tithi* (login)</label><input id="s_dob" type="date" value="${esc(s.dob)}"></div><div><label>Fee chhoot (₹)</label><input id="s_disc" type="number" value="${esc(s.discount||0)}"></div></div>
  <label>Pata</label><input id="s_addr" value="${esc(s.address)}">
+ <label>Photo</label><div class="ph">${editStu?av(editStu,56):""}<input id="s_photo" type="file" accept="image/*"></div>
  <button class="btn g" onclick="saveStu()">Save</button> ${editStu?'<button class="btn o" onclick="editStu=null;render()">Cancel</button>':""}</div>
  <div class="card"><h3>Students (${list.length})</h3><select onchange="sFilter=this.value;render()">${clsOpts(sFilter,1)}</select>
- <div class="tw"><table><tr><th>Adm</th><th>Naam</th><th>Class</th><th>Roll</th><th>Mobile</th><th></th></tr>${list.map(x=>`<tr><td>${esc(x.adm)}</td><td>${esc(x.name)}<br><span class="muted">${esc(x.father)}</span></td><td>${clsName(x.cls)}-${esc(x.sec)}</td><td>${esc(x.roll)}</td><td>${esc(x.mobile)}</td><td><button class="btn sm o" onclick="editStu='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delStu('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
-async function saveStu(){const g=i=>$("#"+i).value.trim();if(!g("s_adm")||!g("s_name")||!g("s_dob"))return toast("Admission No., naam, janm tithi zaroori");
+ <div class="tw"><table><tr><th>Adm</th><th>Naam</th><th>Class</th><th>Roll</th><th>Mobile</th><th></th></tr>${list.map(x=>`<tr><td>${esc(x.adm)}</td><td><div class="ph">${av(x.id,36)}<div>${esc(x.name)}<br><span class="muted">${esc(x.father)}</span></div></div></td><td>${clsName(x.cls)}-${esc(x.sec)}</td><td>${esc(x.roll)}</td><td>${esc(x.mobile)}</td><td><button class="btn sm o" onclick="editStu='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delStu('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
+async function saveStu(){const g=i=>$("#"+i).value.trim();const pf=$("#s_photo").files[0];if(!g("s_adm")||!g("s_name")||!g("s_dob"))return toast("Admission No., naam, janm tithi zaroori");
  if(db.students.some(x=>x.adm==g("s_adm")&&x.id!=editStu))return toast("Ye Admission No. pehle se hai");
  const o={adm:g("s_adm"),name:g("s_name"),cls:g("s_cls"),sec:g("s_sec"),roll:g("s_roll"),father:g("s_father"),mother:g("s_mother"),mobile:g("s_mob"),dob:g("s_dob"),discount:g("s_disc"),address:g("s_addr")};
  let id=editStu,old=editStu?{...stu(editStu)}:null;
- if(editStu)Object.assign(stu(editStu),o);else{id=uid();db.students.push({id,...o})}save();editStu=null;render();
+ if(editStu)Object.assign(stu(editStu),o);else{id=uid();db.students.push({id,...o})}save();editStu=null;render();await savePhoto(id,pf);
  if(!old||old.adm!=o.adm||old.dob!=o.dob){if(old&&old.adm!=o.adm)await removeAccounts(id);const ok=await makeAccount("s."+slug(o.adm)+"@"+DOMAIN,o.dob,"student",id);toast(ok?"Saved · login: "+o.adm+" + janm tithi":"Saved, par login nahi bana")}else toast("Saved")}
-function delStu(id){if(confirm("Student delete karein?")){db.students=db.students.filter(s=>s.id!=id);save();removeAccounts(id);render()}}
+function delStu(id){if(confirm("Student delete karein?")){db.students=db.students.filter(s=>s.id!=id);save();removeAccounts(id);delPhoto(id);render()}}
 
 let editT=null;
 VIEWS.admin_teachers=()=>{const t=editT?db.teachers.find(x=>x.id==editT):{};
@@ -187,16 +198,17 @@ VIEWS.admin_teachers=()=>{const t=editT?db.teachers.find(x=>x.id==editT):{};
  <div class="row"><div><label>Naam*</label><input id="t_name" value="${esc(t.name)}"></div><div><label>Mobile</label><input id="t_mob" value="${esc(t.mobile)}"></div></div>
  <div class="row"><div><label>Class Teacher of</label><select id="t_cls"><option value="">--</option>${clsOpts(t.cls)}</select></div><div><label>Subject</label><input id="t_sub" value="${esc(t.subject)}"></div></div>
  <div class="row"><div><label>Username*</label><input id="t_user" value="${esc(t.user)}"></div><div><label>Password*</label><input id="t_pass" value="${esc(t.pass)}"></div></div>
+ <label>Photo</label><div class="ph">${editT?av(editT,56):""}<input id="t_photo" type="file" accept="image/*"></div>
  <button class="btn g" onclick="saveT()">Save</button> ${editT?'<button class="btn o" onclick="editT=null;render()">Cancel</button>':""}</div>
- <div class="card"><h3>Teachers (${db.teachers.length})</h3><div class="tw"><table><tr><th>Naam</th><th>Class</th><th>Subject</th><th>Login</th><th></th></tr>${db.teachers.map(x=>`<tr><td>${esc(x.name)}<br><span class="muted">${esc(x.mobile)}</span></td><td>${x.cls?clsName(x.cls):"-"}</td><td>${esc(x.subject)}</td><td>${esc(x.user)}</td><td><button class="btn sm o" onclick="editT='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delT('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
-async function saveT(){const g=i=>$("#"+i).value.trim();if(!g("t_name")||!g("t_user")||!g("t_pass"))return toast("Naam, username, password zaroori");
+ <div class="card"><h3>Teachers (${db.teachers.length})</h3><div class="tw"><table><tr><th>Naam</th><th>Class</th><th>Subject</th><th>Login</th><th></th></tr>${db.teachers.map(x=>`<tr><td><div class="ph">${av(x.id,36)}<div>${esc(x.name)}<br><span class="muted">${esc(x.mobile)}</span></div></div></td><td>${x.cls?clsName(x.cls):"-"}</td><td>${esc(x.subject)}</td><td>${esc(x.user)}</td><td><button class="btn sm o" onclick="editT='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delT('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
+async function saveT(){const g=i=>$("#"+i).value.trim();const pf=$("#t_photo").files[0];if(!g("t_name")||!g("t_user")||!g("t_pass"))return toast("Naam, username, password zaroori");
  if(g("t_pass").length<6)return toast("Password kam se kam 6 akshar ka ho");
  if(db.teachers.some(x=>slug(x.user)==slug(g("t_user"))&&x.id!=editT))return toast("Username pehle se hai");
  const o={name:g("t_name"),mobile:g("t_mob"),cls:g("t_cls"),subject:g("t_sub"),user:slug(g("t_user")),pass:g("t_pass")};
  let id=editT,old=editT?{...db.teachers.find(x=>x.id==editT)}:null;
- if(editT)Object.assign(db.teachers.find(x=>x.id==editT),o);else{id=uid();db.teachers.push({id,...o})}save();editT=null;render();
+ if(editT)Object.assign(db.teachers.find(x=>x.id==editT),o);else{id=uid();db.teachers.push({id,...o})}save();editT=null;render();await savePhoto(id,pf);
  if(!old||old.user!=o.user||old.pass!=o.pass){if(old&&old.user!=o.user)await removeAccounts(id);const ok=await makeAccount("t."+o.user+"@"+DOMAIN,o.pass,"teacher",id);toast(ok?"Saved · login: "+o.user:"Saved, par login nahi bana. Naya username try karein")}else toast("Saved")}
-function delT(id){if(confirm("Delete?")){db.teachers=db.teachers.filter(t=>t.id!=id);save();removeAccounts(id);render()}}
+function delT(id){if(confirm("Delete?")){db.teachers=db.teachers.filter(t=>t.id!=id);save();removeAccounts(id);delPhoto(id);render()}}
 
 // ---------- ATTENDANCE ----------
 let aCls="",aDate=today();
@@ -204,7 +216,7 @@ function attendanceTaker(){const c=aCls||(user.role=="teacher"?myT().cls:"1");if
  const k=c+"|"+aDate,rec=db.attendance[k]||{},list=stuOf(c);
  return `<div class="card"><h3>Attendance lagayein</h3><div class="row"><div><label>Class</label><select onchange="aCls=this.value;render()">${clsOpts(c)}</select></div><div><label>Date</label><input type="date" value="${aDate}" onchange="aDate=this.value;render()"></div></div>
  <div style="margin-top:10px"><button class="btn sm g" onclick="markAll('${c}','P')">Sab Present</button></div>
- <div class="tw"><table><tr><th>Roll</th><th>Naam</th><th>P / A / L</th></tr>${list.map(s=>`<tr><td>${esc(s.roll)}</td><td>${esc(s.name)}</td><td class="att">${["P","A","L"].map(v=>`<button class="${v} ${rec[s.id]==v?"on":""}" onclick="mark('${c}','${s.id}','${v}')">${v}</button>`).join("")}</td></tr>`).join("")||'<tr><td colspan=3 class="muted">Is class me student nahi</td></tr>'}</table></div>
+ <div class="tw"><table><tr><th>Roll</th><th>Naam</th><th>P / A / L</th></tr>${list.map(s=>`<tr><td>${esc(s.roll)}</td><td><div class="ph">${av(s.id,32)}${esc(s.name)}</div></td><td class="att">${["P","A","L"].map(v=>`<button class="${v} ${rec[s.id]==v?"on":""}" onclick="mark('${c}','${s.id}','${v}')">${v}</button>`).join("")}</td></tr>`).join("")||'<tr><td colspan=3 class="muted">Is class me student nahi</td></tr>'}</table></div>
  <p class="muted">P ${Object.values(rec).filter(v=>v=="P").length} · A ${Object.values(rec).filter(v=>v=="A").length} · L ${Object.values(rec).filter(v=>v=="L").length} — tap karte hi save hota hai</p></div>`}
 function mark(c,id,v){const k=c+"|"+aDate;(db.attendance[k]=db.attendance[k]||{})[id]=v;save();render()}
 function markAll(c,v){const k=c+"|"+aDate;db.attendance[k]=db.attendance[k]||{};stuOf(c).forEach(s=>db.attendance[k][s.id]=v);save();render()}
@@ -282,8 +294,8 @@ VIEWS.student_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("s
 // ---------- TEACHER / PARENT / STUDENT HOME ----------
 VIEWS.teacher_home=()=>{const t=myT(),c=t.cls,rec=c?db.attendance[c+"|"+today()]||{}:{};
  return `<div class="grid"><div class="stat"><b>${c?clsName(c):"-"}</b><span>Meri class</span></div><div class="stat"><b>${c?stuOf(c).length:0}</b><span>Students</span></div><div class="stat"><b>${Object.keys(rec).length?Object.values(rec).filter(v=>v!="A").length+"/"+Object.keys(rec).length:"Baaki"}</b><span>Aaj attendance</span></div></div>`+VIEWS.teacher_notices()};
-VIEWS.teacher_students=()=>{const c=myT().cls;return `<div class="card"><h3>${c?clsName(c):"Class assign nahi"}</h3><div class="tw"><table><tr><th>Roll</th><th>Naam</th><th>Pita</th><th>Mobile</th><th>Att.</th></tr>${(c?stuOf(c):[]).map(s=>`<tr><td>${esc(s.roll)}</td><td>${esc(s.name)}</td><td>${esc(s.father)}</td><td><a href="tel:${esc(s.mobile)}">${esc(s.mobile)}</a></td><td>${attStats(s.id).pct}%</td></tr>`).join("")}</table></div></div>`};
-function kidHome(){const s=myS(),a=attStats(s.id);return `<div class="card"><h3>${esc(s.name)}</h3><p class="muted">${clsName(s.cls)}-${esc(s.sec)} · Roll ${esc(s.roll)} · Adm ${esc(s.adm)}<br>Pita: ${esc(s.father)}</p></div>
+VIEWS.teacher_students=()=>{const c=myT().cls;return `<div class="card"><h3>${c?clsName(c):"Class assign nahi"}</h3><div class="tw"><table><tr><th>Roll</th><th>Naam</th><th>Pita</th><th>Mobile</th><th>Att.</th></tr>${(c?stuOf(c):[]).map(s=>`<tr><td>${esc(s.roll)}</td><td><div class="ph">${av(s.id,32)}${esc(s.name)}</div></td><td>${esc(s.father)}</td><td><a href="tel:${esc(s.mobile)}">${esc(s.mobile)}</a></td><td>${attStats(s.id).pct}%</td></tr>`).join("")}</table></div></div>`};
+function kidHome(){const s=myS(),a=attStats(s.id);return `<div class="card ph">${av(s.id,72)}<div><h3>${esc(s.name)}</h3><p class="muted">${clsName(s.cls)}-${esc(s.sec)} · Roll ${esc(s.roll)} · Adm ${esc(s.adm)}<br>Pita: ${esc(s.father)}</p></div></div>
  <div class="grid"><div class="stat"><b>${a.pct}%</b><span>Attendance</span></div>${user.role=="parent"?`<div class="stat"><b style="color:${feeDue(s)>0?"var(--r)":"var(--g)"}">${rs(feeDue(s))}</b><span>Fees baaki</span></div>`:""}<div class="stat"><b>${db.homework.filter(h=>h.cls==s.cls&&h.date==today()).length}</b><span>Aaj ka homework</span></div></div>`+VIEWS[user.role+"_notices"]()}
 VIEWS.parent_home=VIEWS.student_home=kidHome;
 
