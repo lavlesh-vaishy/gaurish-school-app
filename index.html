@@ -172,7 +172,7 @@ function logout(){auth.signOut()}
 const WS="https://gaurishfuturisticschool.com",UP=WS+"/wp-content/uploads/";
 function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-Admission-1-1-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2025/03/annualdaycelebration-7-1024x683.jpg","2025/03/annualdaycelebration-6-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2024/09/4-1-1024x461.jpeg","2024/09/3-1024x461.jpg","2024/09/1-1024x405.jpg"];
  const d=document.createElement("div");d.className="sheet";d.onclick=e=>{if(e.target==d)d.remove()};
- d.innerHTML=`<div class="in"><div class="top"><img src="logo.png" style="width:34px;height:34px;border-radius:8px;background:#fff"><b>Gaurish Higher Secondary School</b><button onclick="this.closest('.sheet').remove()">✕</button></div>
+ d.innerHTML=`<div class="in"><div class="top"><img src="logo.png" style="width:34px;height:34px;border-radius:8px;background:#fff"><b>Gaurish Higher Secondary School</b><button onclick="back()">✕</button></div>
  <details open><summary>🏫 About Us</summary><div class="bd"><img src="${UP}2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg" style="width:100%;border-radius:10px;margin-bottom:10px" loading="lazy">
  <p>Gaurish Higher Secondary School, Bargawan, Singrauli with Registration Code: 23500215406 was established in 2014 in the premises of GFPS. It is an English Medium, co-educational school to fulfill the need for providing quality education to the children of the surrounding locality. Set in the midst of verdant grounds, the school has grown to become a premier institution not only in the nearby areas but also at the district level. The school is located near Govt. Middle School Khekhada, District Singrauli (M.P.) 486886.</p>
  <p>We view education not as a destination but as something that empowers and inspires each student to acquire the knowledge, skill and attitude necessary for all-round development, to become a good human being. We provide all the needments to the learners so that they make this journey a journey of hope, promise and endless possibilities.</p>
@@ -192,7 +192,7 @@ function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-A
  <details><summary>🖼️ School Gallery</summary><div class="bd"><div class="gal">${g.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy"></a>`).join("")}</div></div></details>
  <details><summary>📞 Contact Us</summary><div class="bd"><p>Gaurish Higher Secondary School<br>Near Govt. Middle School, Khekhada, District Singrauli (M.P.) 486886</p><div class="lk"><a href="tel:9713539713">📞 9713539713</a><a href="tel:8120820014">📞 8120820014</a><a href="https://www.google.com/maps/search/?api=1&query=Gaurish+Higher+Secondary+School+Khekhada+Singrauli" target="_blank">📍 View on Map</a></div></div></details>
  <details><summary>🔗 School Website</summary><div class="bd lk"><a href="${WS}/" target="_blank">Website Home</a><a href="${WS}/management-fees/" target="_blank">Pay School Fees</a><a href="${WS}/student-registration/" target="_blank">Student Registration</a><a href="${WS}/events/" target="_blank">Events</a><a href="${WS}/gallery/" target="_blank">Media News</a></div></details>
- <p class="muted" style="text-align:center;margin:16px">© Gaurish Higher Secondary School</p></div>`;document.body.appendChild(d)}
+ <p class="muted" style="text-align:center;margin:16px">© Gaurish Higher Secondary School</p></div>`;document.body.appendChild(d);history.pushState({t:tab,s:1},"")}
 
 auth.onAuthStateChanged(async u=>{
  if(!u){user=null;ready=false;if(unsub){unsub();unsub=null}loginView();return}
@@ -202,11 +202,14 @@ auth.onAuthStateChanged(async u=>{
   if(r=="admin")user={role:"admin",name:"Admin"};
   else if(r=="teacher"){const t=db.teachers.find(t=>t.id==prof.refId);user={role:"teacher",id:prof.refId,name:t?t.name:"Teacher"}}
   else{const s=stu(prof.refId);if(!s){toast("Student record nahi mila");auth.signOut();return}const rr=sessionStorage.getItem("gs_role");user={role:rr=="parent"?"parent":"student",id:s.id,name:s.name}}
-  tab="home";render()})
+  tab="home";history.replaceState({t:"home"},"");render()})
 });
 
 // ---------- SHELL ----------
 const TICON={home:"🏠",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️"};
+function go(k){sideNav(0);if(k==tab)return;tab=k;history.pushState({t:k},"");render();scrollTo(0,0)}
+function back(){history.back()}
+addEventListener("popstate",e=>{const sh=document.querySelector(".sheet");if(sh){sh.remove();return}if(document.querySelector("#side.open")){sideNav(0)}if(!user)return;tab=(e.state&&e.state.t)||"home";render()});
 function sideNav(o){$("#side").classList.toggle("open",o);$("#navbg").classList.toggle("open",o)}
 const TABS={admin:[["home","Dashboard"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"],["settings","Settings"]],
  teacher:[["home","Dashboard"],["attendance","Attendance"],["results","Marks"],["homework","Homework"],["notices","Notices"],["students","My Class"]],
@@ -215,7 +218,7 @@ const TABS={admin:[["home","Dashboard"],["students","Students"],["teachers","Tea
 function render(){
  noAuto=false;if(!user)return loginView();
  $("#app").innerHTML=`<header><button class="dots mb" onclick="sideNav(1)" aria-label="Menu">☰</button>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
- <div class="navbg" id="navbg" onclick="sideNav(0)"></div><nav class="side" id="side"><div class="nh">${user.id?av(user.id,44):'<img src="logo.png">'}<div><b>${esc(user.name)}</b><br><small>${user.role}</small></div></div>${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()"><span>${TICON[k]||"•"}</span>${l}</button>`).join("")}<button onclick="logout()"><span>🚪</span>Logout</button></nav><main id="m"></main>`;
+ <div class="navbg" id="navbg" onclick="sideNav(0)"></div><nav class="side" id="side"><div class="nh">${user.id?av(user.id,44):'<img src="logo.png">'}<div><b>${esc(user.name)}</b><br><small>${user.role}</small></div></div>${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="go('${k}')"><span>${TICON[k]||"•"}</span>${l}</button>`).join("")}<button onclick="logout()"><span>🚪</span>Logout</button></nav><main id="m"></main>`;
  const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab],tl=(TABS[user.role].find(x=>x[0]==tab)||[])[1]||"";$("#m").innerHTML=`<h2 class="pgt">${TICON[tab]||""} ${tl}</h2>`+(fn?fn():"");window.scrollTo(0,0);setTimeout(fillPhotos,0);
 }
 const myT=()=>db.teachers.find(t=>t.id==user.id)||{};
@@ -301,10 +304,10 @@ function payFee(){const amt=+$("#f_amt").value;if(!amt)return toast("Rakam daale
 function feeHistory(id,admin){const ps=db.payments.filter(p=>p.stuId==id).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="tw" style="margin-top:10px"><table><tr><th>Receipt</th><th>Date</th><th>Rakam</th><th>Mode</th><th></th></tr>${ps.map(p=>`<tr><td>#${p.rcpt}</td><td>${p.date}</td><td>${rs(p.amt)}</td><td>${esc(p.mode)}</td><td><button class="btn sm o" onclick="receipt('${p.id}')">Receipt</button>${admin?` <button class="btn sm r" onclick="delPay('${p.id}')">✕</button>`:""}</td></tr>`).join("")||'<tr><td colspan=5 class="muted">Koi payment nahi</td></tr>'}</table></div>`}
 function delPay(id){if(confirm("Payment delete karein?")){db.payments=db.payments.filter(p=>p.id!=id);save();render()}}
-function receipt(pid){noAuto=true;const p=db.payments.find(x=>x.id==pid),s=stu(p.stuId);
+function receipt(pid){noAuto=true;history.pushState({t:tab,r:1},"");const p=db.payments.find(x=>x.id==pid),s=stu(p.stuId);
  $("#m").innerHTML=`<div class="card" style="max-width:480px;margin:auto;text-align:center"><h3 style="margin-bottom:2px">${SCHOOL.name}</h3><div class="muted">${SCHOOL.addr}</div><hr><b>FEE RECEIPT #${p.rcpt}</b>
  <table style="margin-top:10px;text-align:left"><tr><td>Date</td><td>${p.date}</td></tr><tr><td>Student</td><td>${esc(s.name)}</td></tr><tr><td>Adm No.</td><td>${esc(s.adm)}</td></tr><tr><td>Class</td><td>${clsName(s.cls)}-${esc(s.sec)}</td></tr><tr><td>Pita</td><td>${esc(s.father)}</td></tr><tr><td>Note</td><td>${esc(p.note)}</td></tr><tr><td>Mode</td><td>${esc(p.mode)}</td></tr><tr><td><b>Rakam</b></td><td><b>${rs(p.amt)}</b></td></tr><tr><td>Baaki fees</td><td>${rs(feeDue(s))}</td></tr></table>
- <p style="margin-top:40px;text-align:right">________________<br><b>Principal</b></p><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="render()">Wapas</button></div>`}
+ <p style="margin-top:40px;text-align:right">________________<br><b>Principal</b></p><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Wapas</button></div>`}
 VIEWS.parent_fees=()=>{const s=myS();return `<div class="grid"><div class="stat"><b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b><span>Kul fees</span></div><div class="stat"><b style="color:var(--g)">${rs(paid(s.id))}</b><span>Jama</span></div><div class="stat"><b style="color:var(--r)">${rs(feeDue(s))}</b><span>Baaki</span></div></div><div class="card" style="margin-top:12px"><h3>Payment history</h3>${feeHistory(s.id,false)}</div>`};
 
 // ---------- RESULTS ----------
