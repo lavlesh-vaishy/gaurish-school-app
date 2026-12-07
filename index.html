@@ -10,6 +10,19 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+header button.dots{font-size:22px;line-height:1;padding:4px 10px;font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;justify-content:flex-end;animation:fade .2s both}
+.sheet .in{background:#f8fafc;width:min(440px,100%);height:100%;overflow:auto;animation:slide .25s both}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+.sheet .top{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:16px;display:flex;align-items:center;gap:12px;position:sticky;top:0}
+.sheet .top b{flex:1}.sheet .top button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:18px}
+.sheet details{background:#fff;margin:10px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sheet summary{padding:14px 16px;font-weight:600;cursor:pointer;list-style:none}.sheet summary::after{content:"›";float:right;transition:.2s}.sheet details[open] summary::after{transform:rotate(90deg)}
+.sheet .bd{padding:0 16px 14px;font-size:14px;line-height:1.55;color:#334155}.sheet .bd p{margin:0 0 10px}
+.sheet .bd img.pp{width:90px;height:110px;object-fit:cover;border-radius:10px;float:left;margin:0 12px 6px 0}
+.sheet .gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sheet .gal img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+.sheet .lk a{display:block;padding:10px 12px;margin:6px 0;background:#eef2ff;border-radius:8px;color:var(--p);text-decoration:none;font-weight:600}
+.sheet ul{margin:0;padding-left:18px}
 .splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e3a8a;color:#fff;z-index:99}.splash.out{opacity:0;transition:opacity .3s}.splash img{width:110px;height:110px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}.splash b{margin-top:4px;font-size:19px;text-align:center;padding:0 16px;animation:fade .4s .15s both}.splash span.w{margin-top:16px;font-size:16px;opacity:.9;animation:fade .4s .1s both}.splash span{margin-top:6px;font-size:15px;opacity:.9;animation:fade .4s .3s both}@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 .av{border-radius:50%;object-fit:cover;background:#e5e7eb;vertical-align:middle;flex:none}.ph{display:flex;align-items:center;gap:12px}
 
@@ -125,7 +138,7 @@ function attStats(id){let p=0,t=0;for(const k in db.attendance){const v=db.atten
 // ---------- LOGIN ----------
 let lrole="admin";
 function loginView(){
- $("#app").innerHTML=`<header><img src="icon.svg"><div class="ttl"><b>${SCHOOL.name}</b><small>${SCHOOL.addr}</small></div></header>
+ $("#app").innerHTML=`<header><img src="icon.svg"><div class="ttl"><b>${SCHOOL.name}</b><small>${SCHOOL.addr}</small></div><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
  <main><div class="card login"><h3>Login</h3>
  <div class="roles">${["admin","teacher","parent","student"].map(r=>`<button class="${r==lrole?"on":""}" onclick="lrole='${r}';loginView()">${{admin:"🛡️ Admin",teacher:"👩‍🏫 Teacher",parent:"👪 Parent",student:"🎒 Student"}[r]}</button>`).join("")}</div>
  <label>${lrole=="admin"||lrole=="teacher"?"Username":"Admission No."}</label><input id="lu">
@@ -140,6 +153,31 @@ async function doLogin(){
  try{await auth.signInWithEmailAndPassword(email,p)}catch(e){toast(e.code=="auth/network-request-failed"?"Internet check karein":"Galat login details")}
 }
 function logout(){auth.signOut()}
+const WS="https://gaurishfuturisticschool.com",UP=WS+"/wp-content/uploads/";
+function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-Admission-1-1-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2025/03/annualdaycelebration-7-1024x683.jpg","2025/03/annualdaycelebration-6-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2024/09/4-1-1024x461.jpeg","2024/09/3-1024x461.jpg","2024/09/1-1024x405.jpg"];
+ const d=document.createElement("div");d.className="sheet";d.onclick=e=>{if(e.target==d)d.remove()};
+ d.innerHTML=`<div class="in"><div class="top"><img src="icon.svg" style="width:34px;height:34px;border-radius:8px;background:#fff"><b>Gaurish Higher Secondary School</b><button onclick="this.closest('.sheet').remove()">✕</button></div>
+ <details open><summary>🏫 About Us</summary><div class="bd"><img src="${UP}2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg" style="width:100%;border-radius:10px;margin-bottom:10px" loading="lazy">
+ <p>Gaurish Higher Secondary School, Bargawan, Singrauli with Registration Code: 23500215406 was established in 2014 in the premises of GFPS. It is an English Medium, co-educational school to fulfill the need for providing quality education to the children of the surrounding locality. Set in the midst of verdant grounds, the school has grown to become a premier institution not only in the nearby areas but also at the district level. The school is located near Govt. Middle School Khekhada, District Singrauli (M.P.) 486886.</p>
+ <p>We view education not as a destination but as something that empowers and inspires each student to acquire the knowledge, skill and attitude necessary for all-round development, to become a good human being. We provide all the needments to the learners so that they make this journey a journey of hope, promise and endless possibilities.</p>
+ <p>We offer a comprehensive frame of education which lays stress on the holistic development of a child in tune with the upcoming changes in the curricular as well as co-curricular domains, to become a positive and responsible citizen of the country and global community.</p></div></details>
+ <details><summary>🌱 Our Philosophy</summary><div class="bd"><p>Gaurish Higher Secondary School believes in providing a nurturing and stimulating environment that fosters the holistic development of each child.</p><p>We believe in fostering a love for learning through our innovative teaching approach. Our dedicated and caring teachers create a nurturing environment where your child can thrive.</p><p>Our engaging lessons are designed to stimulate your child's curiosity and encourage active participation. With small class sizes, we ensure that each child receives personalized attention and support.</p></div></details>
+ <details><summary>👔 Chairman's Message</summary><div class="bd"><img class="pp" src="${UP}2024/09/WhatsApp-Image-2024-09-30-at-9.51.50-AM-1-230x300.jpeg" loading="lazy">
+ <p>I am delighted to extend a warm welcome to you all. As the Chairman of Gaurish Higher Secondary School, it gives me immense pleasure to connect with you through this platform and share our vision for providing a holistic and empowering education.</p>
+ <p>At Gaurish Higher Secondary School, we believe in nurturing future leaders who will make a positive impact in the world. We have dedicated ourselves to fostering a rich learning environment that promotes academic excellence, character development, and holistic growth. Our mission is to empower our students with the necessary skills, values, and knowledge to become lifelong learners and responsible citizens.</p>
+ <p>We have a team of highly qualified and committed educators who blend innovative teaching methodologies with a strong focus on values. We ensure that our students receive a comprehensive education that prepares them for the challenges and opportunities of the 21st century. Our aim is to ignite curiosity, encourage critical thinking, and foster creativity among our students.</p><p><b>Gaurav Pratap Singh, Chairman</b></p></div></details>
+ <details><summary>🎓 Principal's Message</summary><div class="bd"><img class="pp" src="${UP}2024/09/WhatsApp-Image-2024-09-26-at-6.22.41-PM-257x300.jpeg" loading="lazy">
+ <p>We are pleased that you have taken the time to visit Gaurish Higher Secondary School, Bargawan, Singrauli. We hope that after your visit, you will have a good idea of all we have to offer to your dear ones. Gaurish Higher Secondary School is a wonderful place for students from diverse backgrounds to grow educationally, get involved, and have a meaningful school experience.</p>
+ <p>In every way that schools are measured, whether it is academically, in the fine and performing arts, or athletically, Gaurish Higher Secondary School excels. Our curriculum, course offerings, co- and extra-curricular offerings are second to none. We strive to create an environment where each and every student is given the attention necessary to achieve his/her individual success. All of this is made possible by strong partnerships that we develop with parents. As always, if you have questions or concerns, please do not hesitate to contact us.</p><p><b>N.S. Rajput, Principal</b></p></div></details>
+ <details><summary>📝 Admission 2025-26</summary><div class="bd"><p>Thank you for your interest in admission to Gaurish Higher Secondary School. To get more information about the admission process and fee structure, kindly reach out to us at <a href="tel:8120820014">8120820014</a>.</p>
+ <p><b>How to enroll:</b></p><ul><li><b>Visit our school</b> – tour our facilities and meet our caring and experienced teachers.</li><li><b>Complete the enrollment form</b> – submit the required documents, including your child's birth certificate and immunization records.</li><li><b>Secure your child's spot</b> – pay the registration fee to guarantee your child's place.</li></ul>
+ <div class="lk"><a href="${WS}/admissions/" target="_blank">Apply Online / Enroll Now →</a></div></div></details>
+ <details><summary>🎉 Events & Activities</summary><div class="bd"><ul><li>Annual Day Celebration 2025</li><li>Saraswati Puja Celebration 2025</li><li>Educational Tour 2024</li><li>Janmashtami Celebration 2024</li><li>Independence Day Celebration 2024</li><li>Teacher's Day Celebration 2024</li><li>Annual Science Exhibition 2023</li><li>School Assemblies</li></ul></div></details>
+ <details><summary>🖼️ School Gallery</summary><div class="bd"><div class="gal">${g.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy"></a>`).join("")}</div></div></details>
+ <details><summary>📞 Contact Us</summary><div class="bd"><p>Gaurish Higher Secondary School<br>Near Govt. Middle School, Khekhada, District Singrauli (M.P.) 486886</p><div class="lk"><a href="tel:9713539713">📞 9713539713</a><a href="tel:8120820014">📞 8120820014</a><a href="https://www.google.com/maps/search/?api=1&query=Gaurish+Higher+Secondary+School+Khekhada+Singrauli" target="_blank">📍 Map par dekhein</a></div></div></details>
+ <details><summary>🔗 School Website</summary><div class="bd lk"><a href="${WS}/" target="_blank">Website Home</a><a href="${WS}/management-fees/" target="_blank">Pay School Fees</a><a href="${WS}/student-registration/" target="_blank">Student Registration</a><a href="${WS}/events/" target="_blank">Events</a><a href="${WS}/gallery/" target="_blank">Media News</a></div></details>
+ <p class="muted" style="text-align:center;margin:16px">© Gaurish Higher Secondary School</p></div>`;document.body.appendChild(d)}
+
 auth.onAuthStateChanged(async u=>{
  if(!u){user=null;ready=false;if(unsub){unsub();unsub=null}loginView();return}
  let prof=null;const pk="gs_prof_"+u.uid;if(u.uid==ADMIN_UID)prof={role:"admin"};else{try{prof=JSON.parse(localStorage.getItem(pk))}catch(e){}if(!prof){try{const d=await fs.collection("users").doc(u.uid).get();if(d.exists){prof=d.data();localStorage.setItem(pk,JSON.stringify(prof))}}catch(e){}}}
@@ -158,7 +196,7 @@ const TABS={admin:[["home","Dashboard"],["students","Students"],["teachers","Tea
  student:[["home","Home"],["attendance","Attendance"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]]};
 function render(){
  noAuto=false;if(!user)return loginView();
- $("#app").innerHTML=`<header>${user.id?av(user.id,36):'<img src="icon.svg">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button></header>
+ $("#app").innerHTML=`<header>${user.id?av(user.id,36):'<img src="icon.svg">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
  <nav class="tabs">${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${l}</button>`).join("")}</nav><main id="m"></main>`;
  const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab];$("#m").innerHTML=fn?fn():"";window.scrollTo(0,0);setTimeout(fillPhotos,0);
 }
