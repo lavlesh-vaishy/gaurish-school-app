@@ -110,20 +110,20 @@ const feeDue=s=>(+(db.feeStructure[s.cls]||0))-(+s.discount||0)-paid(s.id);
 function attStats(id){let p=0,t=0;for(const k in db.attendance){const v=db.attendance[k][id];if(v){t++;if(v!="A")p++}}return{p,t,pct:t?Math.round(p*100/t):0}}
 
 // ---------- LOGIN ----------
-let role="admin";
+let lrole="admin";
 function loginView(){
  $("#app").innerHTML=`<header><img src="icon.svg"><div class="ttl"><b>${SCHOOL.name}</b><small>${SCHOOL.addr}</small></div></header>
  <main><div class="card login"><h3>Login</h3>
- <div class="roles">${["admin","teacher","parent","student"].map(r=>`<button class="${r==role?"on":""}" onclick="role='${r}';loginView()">${{admin:"🛡️ Admin",teacher:"👩‍🏫 Teacher",parent:"👪 Parent",student:"🎒 Student"}[r]}</button>`).join("")}</div>
- <label>${role=="admin"||role=="teacher"?"Username":"Admission No."}</label><input id="lu">
- <label>${role=="admin"||role=="teacher"?"Password":"Date of Birth"}</label><input id="lp" type="${role=="admin"||role=="teacher"?"password":"date"}">
+ <div class="roles">${["admin","teacher","parent","student"].map(r=>`<button class="${r==lrole?"on":""}" onclick="lrole='${r}';loginView()">${{admin:"🛡️ Admin",teacher:"👩‍🏫 Teacher",parent:"👪 Parent",student:"🎒 Student"}[r]}</button>`).join("")}</div>
+ <label>${lrole=="admin"||lrole=="teacher"?"Username":"Admission No."}</label><input id="lu">
+ <label>${lrole=="admin"||lrole=="teacher"?"Password":"Date of Birth"}</label><input id="lp" type="${lrole=="admin"||lrole=="teacher"?"password":"date"}">
  <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
- <p class="muted">${role=="admin"?"Admin username: admin":role=="teacher"?"Teacher ka login Admin banata hai.":"Admission No. aur janm tithi se login karein."}</p></div></main>`;
+ <p class="muted">${lrole=="admin"?"Admin username: admin":lrole=="teacher"?"Teacher ka login Admin banata hai.":"Admission No. aur janm tithi se login karein."}</p></div></main>`;
 }
 async function doLogin(){
  const u=$("#lu").value.trim(),p=$("#lp").value.trim();if(!u||!p)return toast("Details bhariye");
- const email=role=="admin"?(u.includes("@")?u:slug(u)+"@"+DOMAIN):role=="teacher"?"t."+slug(u)+"@"+DOMAIN:"s."+slug(u)+"@"+DOMAIN;
- sessionStorage.setItem("gs_role",role);toast("Login ho raha hai...");
+ const email=lrole=="admin"?(u.includes("@")?u:slug(u)+"@"+DOMAIN):lrole=="teacher"?"t."+slug(u)+"@"+DOMAIN:"s."+slug(u)+"@"+DOMAIN;
+ sessionStorage.setItem("gs_role",lrole);toast("Login ho raha hai...");
  try{await auth.signInWithEmailAndPassword(email,p)}catch(e){toast(e.code=="auth/network-request-failed"?"Internet check karein":"Galat login details")}
 }
 function logout(){auth.signOut()}
