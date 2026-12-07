@@ -6,7 +6,7 @@
 <title>Gaurish Higher Secondary School</title>
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -23,7 +23,7 @@ header button.dots{font-size:22px;line-height:1;padding:4px 10px;font-weight:700
 .sheet .gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sheet .gal img{width:100%;height:110px;object-fit:cover;border-radius:8px}
 .sheet .lk a{display:block;padding:10px 12px;margin:6px 0;background:#eef2ff;border-radius:8px;color:var(--p);text-decoration:none;font-weight:600}
 .sheet ul{margin:0;padding-left:18px}
-.splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e3a8a;color:#fff;z-index:99}.splash.out{opacity:0;transition:opacity .3s}.splash img{width:110px;height:110px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}.splash b{margin-top:4px;font-size:19px;text-align:center;padding:0 16px;animation:fade .4s .15s both}.splash span.w{margin-top:16px;font-size:16px;opacity:.9;animation:fade .4s .1s both}.splash span{margin-top:6px;font-size:15px;opacity:.9;animation:fade .4s .3s both}@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e3a8a;color:#fff;z-index:99}.splash.out{opacity:0;transition:opacity .3s}.splash img{width:130px;height:130px;background:#fff;border-radius:50%;padding:6px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}.splash b{margin-top:4px;font-size:19px;text-align:center;padding:0 16px;animation:fade .4s .15s both}.splash span.w{margin-top:16px;font-size:16px;opacity:.9;animation:fade .4s .1s both}.splash span{margin-top:6px;font-size:15px;opacity:.9;animation:fade .4s .3s both}@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 .av{border-radius:50%;object-fit:cover;background:#e5e7eb;vertical-align:middle;flex:none}.ph{display:flex;align-items:center;gap:12px}
 
 *{box-sizing:border-box}
@@ -73,7 +73,7 @@ th{background:#f8fafc;font-size:12px;color:var(--m)}
 </style>
 </head>
 <body>
-<div class="splash" id="splash"><img src="icon.svg" alt=""><span class="w">Welcome to</span><b>Gaurish Higher Secondary School</b></div><div id="app"></div>
+<div class="splash" id="splash"><img src="logo.png" alt=""><span class="w">Welcome to</span><b>Gaurish Higher Secondary School</b></div><div id="app"></div>
 <script>setTimeout(()=>{const e=document.getElementById("splash");if(e){e.classList.add("out");setTimeout(()=>e.remove(),350)}},1300)</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -138,7 +138,7 @@ function attStats(id){let p=0,t=0;for(const k in db.attendance){const v=db.atten
 // ---------- LOGIN ----------
 let lrole="admin";
 function loginView(){
- $("#app").innerHTML=`<header><img src="icon.svg"><div class="ttl"><b>${SCHOOL.name}</b><small>${SCHOOL.addr}</small></div><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
+ $("#app").innerHTML=`<header><img src="logo.png"><div class="ttl"><b>${SCHOOL.name}</b><small>${SCHOOL.addr}</small></div><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
  <main><div class="card login"><h3>Login</h3>
  <div class="roles">${["admin","teacher","parent","student"].map(r=>`<button class="${r==lrole?"on":""}" onclick="lrole='${r}';loginView()">${{admin:"🛡️ Admin",teacher:"👩‍🏫 Teacher",parent:"👪 Parent",student:"🎒 Student"}[r]}</button>`).join("")}</div>
  <label>${lrole=="admin"||lrole=="teacher"?"Username":"Admission No."}</label><input id="lu">
@@ -156,7 +156,7 @@ function logout(){auth.signOut()}
 const WS="https://gaurishfuturisticschool.com",UP=WS+"/wp-content/uploads/";
 function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-Admission-1-1-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2025/03/annualdaycelebration-7-1024x683.jpg","2025/03/annualdaycelebration-6-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2024/09/4-1-1024x461.jpeg","2024/09/3-1024x461.jpg","2024/09/1-1024x405.jpg"];
  const d=document.createElement("div");d.className="sheet";d.onclick=e=>{if(e.target==d)d.remove()};
- d.innerHTML=`<div class="in"><div class="top"><img src="icon.svg" style="width:34px;height:34px;border-radius:8px;background:#fff"><b>Gaurish Higher Secondary School</b><button onclick="this.closest('.sheet').remove()">✕</button></div>
+ d.innerHTML=`<div class="in"><div class="top"><img src="logo.png" style="width:34px;height:34px;border-radius:8px;background:#fff"><b>Gaurish Higher Secondary School</b><button onclick="this.closest('.sheet').remove()">✕</button></div>
  <details open><summary>🏫 About Us</summary><div class="bd"><img src="${UP}2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg" style="width:100%;border-radius:10px;margin-bottom:10px" loading="lazy">
  <p>Gaurish Higher Secondary School, Bargawan, Singrauli with Registration Code: 23500215406 was established in 2014 in the premises of GFPS. It is an English Medium, co-educational school to fulfill the need for providing quality education to the children of the surrounding locality. Set in the midst of verdant grounds, the school has grown to become a premier institution not only in the nearby areas but also at the district level. The school is located near Govt. Middle School Khekhada, District Singrauli (M.P.) 486886.</p>
  <p>We view education not as a destination but as something that empowers and inspires each student to acquire the knowledge, skill and attitude necessary for all-round development, to become a good human being. We provide all the needments to the learners so that they make this journey a journey of hope, promise and endless possibilities.</p>
@@ -196,7 +196,7 @@ const TABS={admin:[["home","Dashboard"],["students","Students"],["teachers","Tea
  student:[["home","Home"],["attendance","Attendance"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]]};
 function render(){
  noAuto=false;if(!user)return loginView();
- $("#app").innerHTML=`<header>${user.id?av(user.id,36):'<img src="icon.svg">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
+ $("#app").innerHTML=`<header>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
  <nav class="tabs">${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${l}</button>`).join("")}</nav><main id="m"></main>`;
  const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab];$("#m").innerHTML=fn?fn():"";window.scrollTo(0,0);setTimeout(fillPhotos,0);
 }
