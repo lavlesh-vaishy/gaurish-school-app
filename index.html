@@ -107,14 +107,14 @@ try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const ADMIN_UID="NYoY4sVVldOSCilyhBvLmzp0UQI3",DOMAIN="gaurish.school";
 const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc","busRoutes","drivers","gamePeriod","sportTime"];
 let db=blank(),user=null,tab="home",synced={},ready=false,unsub=null,noAuto=false;
-function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000,busRoutes:[],drivers:[],gamePeriod:{},sportTime:{}}}
+function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000,busRoutes:[],drivers:[],gamePeriod:{},sportTime:{},msheets:{}}}
 function toDocs(d){const o={};SIMPLE.forEach(k=>o["k_"+k]=JSON.stringify(d[k]));
  const att={};for(const k in d.attendance){const m="att_"+(k.split("|")[1]||"0000-00").slice(0,7);(att[m]=att[m]||{})[k]=d.attendance[k]}for(const m in att)o[m]=JSON.stringify(att[m]);
  const pay={};(d.payments||[]).forEach(p=>{const m="pay_"+(p.date||"0000-00").slice(0,7);(pay[m]=pay[m]||[]).push(p)});for(const m in pay)o[m]=JSON.stringify(pay[m]);
- for(const e in d.marks)o["marks_"+e]=JSON.stringify(d.marks[e]);return o}
+ for(const e in d.marks)o["marks_"+e]=JSON.stringify(d.marks[e]);for(const c in d.msheets||{})if(d.msheets[c].length)o["ms_"+c]=JSON.stringify(d.msheets[c]);return o}
 function fromDocs(docs){const d=blank();
  for(const id in docs){let v;try{v=JSON.parse(docs[id])}catch(e){continue}
-  if(id.startsWith("k_"))d[id.slice(2)]=v;else if(id.startsWith("att_"))Object.assign(d.attendance,v);else if(id.startsWith("pay_"))d.payments.push(...v);else if(id.startsWith("marks_"))d.marks[id.slice(6)]=v}
+  if(id.startsWith("k_"))d[id.slice(2)]=v;else if(id.startsWith("att_"))Object.assign(d.attendance,v);else if(id.startsWith("pay_"))d.payments.push(...v);else if(id.startsWith("marks_"))d.marks[id.slice(6)]=v;else if(id.startsWith("ms_"))d.msheets[id.slice(3)]=v}
  d.settings=Object.assign(blank().settings,d.settings||{});return d}
 function save(){if(!ready)return;const o=toDocs(db);
  for(const id in o)if(o[id]!==synced[id]){synced[id]=o[id];fs.collection("data").doc(id).set({v:o[id]}).catch(e=>toast("Not saved ("+e.code+")"))}
@@ -314,36 +314,70 @@ function receipt(pid){noAuto=true;history.pushState({t:tab,r:1},"");const p=db.p
  <p style="margin-top:40px;text-align:right">________________<br><b>Principal</b></p><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Back</button></div>`}
 VIEWS.student_fees=()=>VIEWS.parent_fees();VIEWS.parent_fees=()=>{const s=myS();return `<div class="grid"><div class="stat"><b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b><span>Total fees</span></div><div class="stat"><b style="color:var(--g)">${rs(paid(s.id))}</b><span>Paid</span></div><div class="stat"><b style="color:var(--r)">${rs(feeDue(s))}</b><span>Due</span></div></div><div class="card" style="margin-top:12px"><h3>Payment history</h3>${feeHistory(s.id,false)}</div>`};
 
-// ---------- RESULTS (School Marksheet, class-wise) ----------
-let rExam="",msCls="";
-const exLabel=x=>clsName(x.cls)+(x.session?" ("+x.session+")":"")+(x.name&&x.name!="Annual"?" – "+x.name:"");
-function resultsAdmin(){const tcls=user.role=="teacher"?myT().cls:"";const exams=db.exams.filter(e=>!tcls||e.cls==tcls);const e=db.exams.find(x=>x.id==rExam);
- return `${user.role=="admin"?`<div class="card"><h3>New marksheet</h3><div class="row"><div><label>Class*</label><select id="e_cls">${clsOpts("")}</select></div><div><label>Session</label><input id="e_ses" value="${esc(db.settings.session)}"></div><div><label>Max marks per subject</label><input id="e_max" type="number" value="100"></div></div>
- <label>Subjects (comma separated)</label><input id="e_sub" value="Hindi, English, Maths, Science, Social Science"><button class="btn g" onclick="addExam()">Create marksheet</button></div>`:""}
- <div class="card"><h3>Marks entry</h3><select onchange="rExam=this.value;render()"><option value="">-- Select class --</option>${exams.map(x=>`<option value="${x.id}" ${x.id==rExam?"selected":""}>${esc(exLabel(x))}</option>`).join("")}</select>
- ${e?`<div class="tw" style="margin-top:10px"><table><tr><th>Roll</th><th>Name</th>${e.subjects.map(s=>`<th>${esc(s)}</th>`).join("")}<th>Total</th></tr>${stuOf(e.cls).map(s=>{const m=(db.marks[e.id]||{})[s.id]||{};return `<tr><td>${esc(s.roll)}</td><td>${esc(s.name)}</td>${e.subjects.map(sub=>`<td><input style="width:60px;padding:6px" type="number" max="${e.max}" value="${m[sub]??""}" onchange="setMark('${e.id}','${s.id}','${esc(sub)}',this.value)"></td>`).join("")}<td><b>${e.subjects.reduce((a,sub)=>a+(+m[sub]||0),0)}</b></td></tr>`}).join("")}</table></div>
- <p class="muted">Marks save automatically. <label style="display:inline"><input type="checkbox" style="width:auto" ${e.published?"checked":""} onchange="pubExam('${e.id}',this.checked)"> Show marksheet to parents/students</label></p>
- ${user.role=="admin"?`<button class="btn sm r" onclick="delExam('${e.id}')">Delete marksheet</button>`:""}`:""}</div>`}
-function addExam(){const subs=$("#e_sub").value.split(",").map(x=>x.trim()).filter(Boolean);if(!subs.length)return toast("Enter subjects");const e={id:uid(),name:"Annual",session:$("#e_ses").value.trim(),cls:$("#e_cls").value,max:+$("#e_max").value||100,subjects:subs,published:false};db.exams.push(e);rExam=e.id;save();render()}
-function setMark(eid,sid,sub,v){db.marks[eid]=db.marks[eid]||{};const st=stu(sid)||{};const m=db.marks[eid][sid]=db.marks[eid][sid]||{};m[sub]=v===""?"":+v;m._roll=st.roll;m._name=st.name;save()}
-function pubExam(id,v){db.exams.find(e=>e.id==id).published=v;save();toast(v?"Marksheet published":"Marksheet hidden")}
-function delExam(id){if(confirm("Delete this marksheet and its marks?")){db.exams=db.exams.filter(e=>e.id!=id);delete db.marks[id];rExam="";save();render()}}
+// ---------- RESULTS (School Marksheet – exact paper format) ----------
+const MSC=["April","Jul.","Aug.","Sept.","Oct.","Nov.","Half Yr. Eva.","Jan.","Feb.","Annual Eva.","Project Work","Annual Result"];
+const MS_AC=["Hindi","Gen. English","Mathematics","Science","S. St.","Sanskrit","Computer","G.K."];
+const MS_CO=["Literary","Cultural","Scientific","Creativity","Games/Yoga/Scout/R.Cross"];
+const MS_IN=["Regularity","Punctuality","Cleanliness","Discipline","Co-Operative Understanding","Environmental Sensitivity","Leadership Ability","Truthfulness","Honesty","Aptitude"];
+const MSF=[["school","School Name"],["addr","School Address"],["session","Session (e.g. 2019-20)"],["cls","Class"],["dise","DISE Code"],["scholar","Scholar No."],["roll","Roll No.*"],["sssm","SSSM ID No."],["aadhar","Aadhar No."],["name","Student's Name*"],["father","Father's Name*"],["mother","Mother's Name"],["dob","Date of Birth (DD/MM/YYYY)"],["dobw","Date of Birth (In Words)"],["result","Annual Result (PASS/FAIL)"],["grade","Grade"],["pct","Percentage"],["inch","Exam Incharge (name/label)"],["head","Head Master (name/label)"]];
+const rowsOf=a=>a.map(n=>({n,g:Array(12).fill("")}));
+const msNew=c=>({id:uid(),cls:c,session:db.settings.session,school:"Gaurish Higher Secondary School",addr:"Khekhada, Distt.-Singrauli (M.P.)",dise:"23500215406",scholar:"",roll:"",sssm:"",aadhar:"",name:"",father:"",mother:"",dob:"",dobw:"",acad:rowsOf(MS_AC),co:rowsOf(MS_CO),ind:rowsOf(MS_IN),result:"",grade:"",pct:"",inch:"Exam Incharge",head:"Head Master"});
+const msAll=c=>(db.msheets||{})[c]||[];
+const msGet=(c,id)=>msAll(c).find(x=>x.id==id);
+let msC="1",msDraft=null;
+function msGrab(){if(!msDraft)return;document.querySelectorAll("[data-f]").forEach(x=>msDraft[x.dataset.f]=x.value.trim());
+ document.querySelectorAll("[data-s]").forEach(x=>{const r=msDraft[x.dataset.s][+x.dataset.i];if(x.dataset.j=="n")r.n=x.value.trim();else r.g[+x.dataset.j]=x.value.trim()})}
+function msGridEd(k,title){return `<h3 style="margin-top:12px">${title}</h3><div class="tw"><table class="xl"><tr><th>Subject / Activity</th>${MSC.map(c=>`<th>${c}</th>`).join("")}<th></th></tr>${msDraft[k].map((r,i)=>`<tr><td><input data-s="${k}" data-i="${i}" data-j="n" value="${esc(r.n)}" style="min-width:130px;text-align:left"></td>${r.g.map((g,j)=>`<td><input data-s="${k}" data-i="${i}" data-j="${j}" value="${esc(g)}" style="min-width:44px"></td>`).join("")}<td><button class="btn sm r" onclick="msGrab();msDraft.${k}.splice(${i},1);render()">✕</button></td></tr>`).join("")}</table></div><button class="btn sm o" onclick="msGrab();msDraft.${k}.push({n:'',g:Array(12).fill('')});render()">+ Add row</button>`}
+function msFill(id){msGrab();const s=stu(id);if(!s)return;Object.assign(msDraft,{name:s.name||"",father:s.father||"",mother:s.mother||"",roll:s.roll||"",scholar:s.adm||"",dob:s.dob?s.dob.split("-").reverse().join("/"):""});render()}
+function msSave(){msGrab();const d=msDraft;if(!d.name||!d.father||!d.roll)return toast("Student name, father's name and roll no. are required");
+ db.msheets=db.msheets||{};for(const c in db.msheets)db.msheets[c]=db.msheets[c].filter(x=>x.id!=d.id);(db.msheets[d.cls]=db.msheets[d.cls]||[]).push(JSON.parse(JSON.stringify(d)));
+ msC=d.cls;msDraft=null;save();toast("Marksheet saved");render()}
+function msDel(c,id){if(!confirm("Delete this marksheet?"))return;db.msheets[c]=msAll(c).filter(x=>x.id!=id);save();render()}
+function msCopy(c,id){const o=JSON.parse(JSON.stringify(msGet(c,id)));o.id=uid();msDraft=o;render()}
+function resultsAdmin(){if(msDraft){noAuto=true;const d=msDraft;
+ return `<div class="card"><h3>${msGet(d.cls,d.id)?"Edit marksheet":"New marksheet"}</h3>
+ <label>Fill student details from list (optional)</label><select onchange="msFill(this.value)"><option value="">-- Select student --</option>${db.students.slice().sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(+a.roll||0)-(+b.roll||0)).map(s=>`<option value="${s.id}">${esc(s.name)} · ${clsName(s.cls)} · Roll ${esc(s.roll)}</option>`).join("")}</select>
+ <div class="grid" style="margin-top:8px">${MSF.map(([k,l])=>`<div><label>${l}</label>${k=="cls"?`<select data-f="cls">${clsOpts(d.cls)}</select>`:`<input data-f="${k}" value="${esc(d[k])}">`}</div>`).join("")}</div>
+ ${msGridEd("acad","Academic Evaluation (Grade)")}${msGridEd("co","Evaluation of Co-Curricular Activities (Grade)")}${msGridEd("ind","Individual and Social Activities (Grade)")}
+ <p style="margin-top:12px"><button class="btn g" onclick="msSave()">Save marksheet</button> <button class="btn o" onclick="msGrab();msPreview()">Preview</button> <button class="btn r" onclick="msDraft=null;render()">Cancel</button></p></div><div id="msprev"></div>`}
+ const L=msAll(msC).slice().sort((a,b)=>(+a.roll||0)-(+b.roll||0)||a.name.localeCompare(b.name));
+ return `<div class="card"><div class="row"><div><label>Class</label><select onchange="msC=this.value;render()">${clsOpts(msC)}</select></div><div style="align-self:end"><button class="btn g" onclick="msDraft=msNew(msC);render()">+ New marksheet</button></div></div></div>
+ <div class="card"><h3>${clsName(msC)} marksheets (${L.length})</h3><div class="tw"><table><tr><th>Roll</th><th>Name</th><th>Father</th><th>Session</th><th>Result</th><th></th></tr>${L.map(r=>`<tr><td>${esc(r.roll)}</td><td>${esc(r.name)}</td><td>${esc(r.father)}</td><td>${esc(r.session)}</td><td>${esc(r.result)} ${esc(r.pct)}</td><td style="white-space:nowrap"><button class="btn sm" onclick="msDraft=JSON.parse(JSON.stringify(msGet('${msC}','${r.id}')));render()">✎</button> <button class="btn sm o" onclick="msCopy('${msC}','${r.id}')" title="Copy">⧉</button> <button class="btn sm g" onclick="msPdf('${msC}','${r.id}')">PDF</button> <button class="btn sm r" onclick="msDel('${msC}','${r.id}')">✕</button></td></tr>`).join("")||'<tr><td colspan="6" class="muted">No marksheets for this class yet</td></tr>'}</table></div></div>`}
+function msPreview(){const e=$("#msprev");if(e){e.innerHTML=`<div class="card tw">${msSheet(msDraft)}</div>`;e.scrollIntoView({behavior:"smooth"})}}
 VIEWS.admin_results=VIEWS.teacher_results=resultsAdmin;
-function grade(p){return p>=91?"A1":p>=81?"A2":p>=71?"B1":p>=61?"B2":p>=51?"C1":p>=41?"C2":p>=33?"D":"E (Fail)"}
-function msHTML(e,s){const m=(db.marks[e.id]||{})[s.id]||{},tot=e.subjects.reduce((a,x)=>a+(+m[x]||0),0),max=e.max*e.subjects.length,pct=max?Math.round(tot*1000/max)/10:0;
- return `<div class="ms" id="msx"><div class="hd"><img src="logo.png"><h3 style="margin:4px 0">${SCHOOL.name}</h3><div class="muted">${SCHOOL.addr}</div><b>MARKSHEET – ${clsName(e.cls)}${e.session?" · Session "+esc(e.session):""}</b></div>
- <table><tr><td>Student Name</td><td><b>${esc(m._name||s.name)}</b></td></tr><tr><td>Roll No.</td><td><b>${esc(m._roll||s.roll)}</b></td></tr><tr><td>Class</td><td>${clsName(e.cls)}</td></tr><tr><td>Admission No.</td><td>${esc(s.adm)}</td></tr><tr><td>Father's Name</td><td>${esc(s.father)}</td></tr><tr><td>Date of Birth</td><td>${esc(s.dob)}</td></tr></table>
- <table class="xl" style="margin-top:10px;min-width:0"><tr><th>Subject</th><th>Marks Obtained</th><th>Max Marks</th></tr>${e.subjects.map(x=>`<tr><td>${esc(x)}</td><td>${m[x]??"-"}</td><td>${e.max}</td></tr>`).join("")}<tr><th>Total</th><th>${tot}</th><th>${max}</th></tr></table>
- <p style="margin-top:10px">Percentage: <b>${pct}%</b> · Grade: <b>${grade(pct)}</b> · Result: ${pct>=33?'<b style="color:var(--g)">PASS</b>':'<b style="color:var(--r)">FAIL</b>'}</p>
- <p style="margin-top:36px;display:flex;justify-content:space-between"><span>Class Teacher</span><span>Principal</span></p></div>`}
-function dlMs(id){const e=db.exams.find(x=>x.id==id),s=myS();const w=window.open("","_blank");if(!w){print();return}
- const css=[...document.querySelectorAll("style")].map(x=>x.outerHTML).join("");
- w.document.write(`<html><head><title>Marksheet-${esc(s.name)}-${clsName(e.cls)}</title><base href="${location.href}">${css}<style>body{background:#fff;padding:14px}</style></head><body>${msHTML(e,s)}<script>setTimeout(()=>print(),600)<\/script></body></html>`);w.document.close()}
-function myResults(){const s=myS(),ex=db.exams.filter(e=>e.published&&(e.cls==s.cls||((db.marks[e.id]||{})[s.id]))).sort((a,b)=>CLASSES.indexOf(b.cls)-CLASSES.indexOf(a.cls)||String(b.session).localeCompare(String(a.session)));
- if(!ex.length)return '<div class="card muted">No marksheet published yet</div>';
- if(!ex.find(x=>x.id==msCls))msCls=ex[0].id;const e=ex.find(x=>x.id==msCls);
- return `<div class="card noprint"><label>Select class</label><select onchange="msCls=this.value;render()">${ex.map(x=>`<option value="${x.id}" ${x.id==msCls?"selected":""}>${esc(exLabel(x))}</option>`).join("")}</select>
- <button class="btn g" style="margin-top:10px" onclick="dlMs('${e.id}')">⬇️ Download Marksheet (PDF)</button><p class="muted">In the print window choose "Save as PDF".</p></div>`+msHTML(e,s)}
+
+function msSheet(r){const B="#1d4ed8",cell=`border:1px solid ${B};padding:2px 3px;text-align:center;font-size:11px;height:19px`,hw="font-family:'Comic Sans MS','Segoe Print',cursive;color:#111;font-size:13px",lb=`color:${B};font-weight:700`;
+ const grid=(t,rows)=>`<tr><td colspan="13" style="${cell};text-align:left;${lb};font-size:13px">${t}</td></tr>${rows.map(x=>`<tr><td style="${cell};text-align:left;${lb};font-size:11px">${esc(x.n).toUpperCase()}</td>${x.g.map(g=>`<td style="${cell};${hw}">${esc(g||"–")}</td>`).join("")}</tr>`).join("")}`;
+ const line=(l,v)=>`<div style="display:flex;align-items:flex-end;gap:6px;margin:5px 0"><span style="${lb};font-size:12px;white-space:nowrap">${l} :</span><span style="flex:1;border-bottom:1px dotted ${B};${hw};font-size:15px;padding-left:6px">${esc(v)}</span></div>`;
+ return `<div style="width:740px;box-sizing:border-box;background:#fff;border:3px solid ${B};padding:10px;color:#111;font-family:Arial,sans-serif;margin:auto">
+ <div style="display:flex;align-items:center;gap:10px"><img src="logo.png" style="width:78px;height:78px;border-radius:50%"><div style="flex:1;text-align:center"><div style="color:${B};font-size:26px;font-weight:900;line-height:1.1">${esc(r.school).toUpperCase()}</div><div style="color:${B};font-size:14px;margin-top:3px">${esc(r.addr).toUpperCase()}</div><div style="color:${B};font-size:17px;font-weight:800;margin-top:4px">MARK SHEET - <span style="${hw};font-size:17px">${esc(r.session)}</span></div></div></div>
+ <table style="width:100%;border-collapse:collapse;margin-top:8px"><tr>${["CLASS","DISE CODE","SCHOLAR No.","ROLL No.","SSSM ID NO.","AADHAR No."].map(h=>`<td style="${cell};${lb};font-size:11px">${h}</td>`).join("")}</tr><tr>${[clsName(r.cls),r.dise,r.scholar,r.roll,r.sssm,r.aadhar].map(v=>`<td style="${cell};${hw}">${esc(v)}</td>`).join("")}</tr></table>
+ <div style="margin:6px 4px">${line("STUDENT'S NAME",r.name)}${line("FATHER'S NAME",r.father)}${line("MOTHER'S NAME",r.mother)}${line("DATE OF BIRTH",r.dob+(r.dobw?"   (In Words) "+r.dobw:""))}</div>
+ <table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:170px">${MSC.map(()=>"<col>").join("")}</colgroup>
+ <tr><td style="${cell};${lb};font-size:13px">SUBJECT</td>${MSC.map(c=>`<td style="${cell};${lb};font-size:9px">${c.toUpperCase()}</td>`).join("")}</tr>
+ ${grid("ACADEMIC EVALUATION (GRADE)",r.acad||[])}${grid("EVALUATION OF CO-CURRICULAR ACTIVITIES (GRADE)",r.co||[])}${grid("INDIVIDUAL AND SOCIAL ACTIVITIES (GRADE)",r.ind||[])}
+ <tr><td colspan="13" style="${cell};text-align:left;${lb};font-size:13px">GRAND TOTAL</td></tr></table>
+ <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px">${[["ANNUAL RESULT",r.result],["GRADE",r.grade],["PERCENTAGE",r.pct]].map(([l,v])=>`<div style="display:flex;border:1px solid ${B}"><span style="${lb};font-size:12px;padding:5px 8px;border-right:1px solid ${B}">${l}</span><span style="${hw};padding:4px 12px;min-width:60px">${esc(v)}</span></div>`).join("")}</div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:46px;font-size:13px;font-weight:700"><span>${esc(r.inch)}</span><span style="border:2px dashed #7c3aed;border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;color:#7c3aed">Seal School</span><span style="color:${B}">${esc(r.head)}</span></div></div>`}
+
+let H2P=null;
+function msPdf(c,id){const r=msGet(c,id)||msDraft;if(!r)return;toast("Preparing PDF...");
+ const go=()=>html2pdf().set({margin:5,filename:`Marksheet-${slug(r.name)}-${slug(clsName(r.cls))}.pdf`,image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(msSheet(r),"string").save().catch(()=>toast("PDF failed, use Print"));
+ if(window.html2pdf)return go();if(!H2P){H2P=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+ H2P.then(go).catch(()=>{H2P=null;toast("Check your internet and try again")})}
+
+let msQ=null,msHit=null;
+function msNorm(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function msFind(){const q={cls:$("#q_cls").value,name:$("#q_name").value,father:$("#q_father").value,roll:$("#q_roll").value};msQ=q;
+ if(!q.name.trim()||!q.father.trim()||!q.roll.trim())return toast("Enter name, father's name and roll no.");
+ const r=msAll(q.cls).find(x=>msNorm(x.name)==msNorm(q.name)&&msNorm(x.father)==msNorm(q.father)&&msNorm(x.roll)==msNorm(q.roll));
+ msHit=r?{c:q.cls,id:r.id}:null;if(!r)toast("No marksheet found for these details");render()}
+function myResults(){const s=myS(),q=msQ||{cls:s.cls,name:s.name,father:s.father,roll:s.roll};const r=msHit&&msGet(msHit.c,msHit.id);
+ return `<div class="card"><h3>Get your marksheet</h3><p class="muted">Choose the class and enter your details exactly as on the marksheet.</p>
+ <div class="row"><div><label>Class*</label><select id="q_cls">${clsOpts(q.cls)}</select></div><div><label>Roll No.*</label><input id="q_roll" value="${esc(q.roll)}"></div></div>
+ <div class="row"><div><label>Student's Name*</label><input id="q_name" value="${esc(q.name)}"></div><div><label>Father's Name*</label><input id="q_father" value="${esc(q.father)}"></div></div>
+ <button class="btn g" onclick="msFind()">Get Marksheet</button></div>
+ ${r?`<div class="card"><button class="btn g" onclick="msPdf('${msHit.c}','${r.id}')">⬇️ Download PDF</button><div class="tw" style="margin-top:10px">${msSheet(r)}</div></div>`:""}`}
 VIEWS.parent_results=VIEWS.student_results=myResults;
 
 // ---------- HOMEWORK ----------
