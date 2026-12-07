@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.uid == 'NYoY4sVVldOSCilyhBvLmzp0UQI3'; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isMember() { return isAdmin() || (signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))); }
+    function isTeacher() { return signedIn() && !isAdmin() && isMember() && profile().role == 'teacher'; }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+    match /data/{docId} {
+      allow read: if isMember();
+      allow write: if isAdmin()
+        || (isTeacher() && (docId.matches('att_.*') || docId.matches('marks_.*') || docId == 'k_homework'));
+    }
+  }
+}
