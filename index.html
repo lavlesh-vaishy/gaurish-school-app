@@ -56,15 +56,45 @@ th{background:#f8fafc;font-size:12px;color:var(--m)}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><main><div class="card login"><h3>Load ho raha hai...</h3></div></main></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const CLASSES=["Nursery","LKG","UKG","1","2","3","4","5","6","7","8","9","10","11","12"];
 const SCHOOL={name:"Gaurish Higher Secondary School",addr:"Kekhada, District Singrauli, Madhya Pradesh - 486886"};
 const KEY="gaurish_school_db_v1";
-let db=load(),user=null,tab="home";
+const FB={apiKey:"AIzaSyALrG9dvPDBxOxP7Ri03M38ULMogSBSC40",authDomain:"gaurish-school.firebaseapp.com",projectId:"gaurish-school",storageBucket:"gaurish-school.firebasestorage.app",messagingSenderId:"897325073978",appId:"1:897325073978:web:0be9c7763bb1e42115d703"};
+firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();
+try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+const ADMIN_UID="NYoY4sVVldOSCilyhBvLmzp0UQI3",DOMAIN="gaurish.school";
+const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc"];
+let db=blank(),user=null,tab="home",synced={},ready=false,unsub=null,noAuto=false;
 function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000}}
-function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return blank()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function toDocs(d){const o={};SIMPLE.forEach(k=>o["k_"+k]=JSON.stringify(d[k]));
+ const att={};for(const k in d.attendance){const m="att_"+(k.split("|")[1]||"0000-00").slice(0,7);(att[m]=att[m]||{})[k]=d.attendance[k]}for(const m in att)o[m]=JSON.stringify(att[m]);
+ const pay={};(d.payments||[]).forEach(p=>{const m="pay_"+(p.date||"0000-00").slice(0,7);(pay[m]=pay[m]||[]).push(p)});for(const m in pay)o[m]=JSON.stringify(pay[m]);
+ for(const e in d.marks)o["marks_"+e]=JSON.stringify(d.marks[e]);return o}
+function fromDocs(docs){const d=blank();
+ for(const id in docs){let v;try{v=JSON.parse(docs[id])}catch(e){continue}
+  if(id.startsWith("k_"))d[id.slice(2)]=v;else if(id.startsWith("att_"))Object.assign(d.attendance,v);else if(id.startsWith("pay_"))d.payments.push(...v);else if(id.startsWith("marks_"))d.marks[id.slice(6)]=v}
+ d.settings=Object.assign(blank().settings,d.settings||{});return d}
+function save(){if(!ready)return;const o=toDocs(db);
+ for(const id in o)if(o[id]!==synced[id]){synced[id]=o[id];fs.collection("data").doc(id).set({v:o[id]}).catch(e=>toast("Save nahi hua ("+e.code+")"))}
+ for(const id in synced)if(!(id in o)){delete synced[id];fs.collection("data").doc(id).delete().catch(()=>{})}}
+const editing=()=>{const a=document.activeElement;return a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName)};
+function startSync(cb){let first=true;if(unsub)unsub();
+ unsub=fs.collection("data").onSnapshot(snap=>{const docs={};snap.forEach(x=>docs[x.id]=x.data().v);db=fromDocs(docs);synced=toDocs(db);ready=true;
+  if(first){first=false;cb()}else if(user&&!editing()&&!noAuto)render()},e=>toast("Data load nahi hua ("+e.code+")"))}
+const slug=x=>String(x).toLowerCase().trim().replace(/[^a-z0-9._-]/g,"-");
+const API="https://identitytoolkit.googleapis.com/v1/accounts:";
+async function makeAccount(email,pass,role,refId){
+ const body=JSON.stringify({email,password:pass,returnSecureToken:true}),opt={method:"POST",headers:{"Content-Type":"application/json"},body};
+ let r=await fetch(API+"signUp?key="+FB.apiKey,opt).then(r=>r.json()).catch(()=>({error:{message:"NETWORK"}}));
+ if(r.error&&r.error.message=="EMAIL_EXISTS")r=await fetch(API+"signInWithPassword?key="+FB.apiKey,opt).then(r=>r.json()).catch(()=>({error:{message:"NETWORK"}}));
+ if(r.error){toast(r.error.message.includes("PASSWORD")||r.error.message.includes("CREDENTIALS")?"Ye login pehle se kisi aur password se bana hai":"Login account nahi bana: "+r.error.message);return false}
+ await fs.collection("users").doc(r.localId).set({role,refId,email});return true}
+async function removeAccounts(refId){try{const q=await fs.collection("users").where("refId","==",refId).get();q.forEach(d=>d.ref.delete())}catch(e){}}
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
@@ -88,17 +118,25 @@ function loginView(){
  <label>${role=="admin"||role=="teacher"?"Username":"Admission No."}</label><input id="lu">
  <label>${role=="admin"||role=="teacher"?"Password":"Date of Birth"}</label><input id="lp" type="${role=="admin"||role=="teacher"?"password":"date"}">
  <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
- <p class="muted">${role=="admin"?"First login: admin / admin123 (Settings me badal lein).":role=="teacher"?"Teacher ka login Admin banata hai.":"Admission No. aur janm tithi se login karein."}</p></div></main>`;
+ <p class="muted">${role=="admin"?"Admin username: admin":role=="teacher"?"Teacher ka login Admin banata hai.":"Admission No. aur janm tithi se login karein."}</p></div></main>`;
 }
-function doLogin(){
- const u=$("#lu").value.trim(),p=$("#lp").value.trim();
- if(role=="admin"){if(u==db.settings.adminUser&&p==db.settings.adminPass)user={role:"admin",name:"Admin"};}
- else if(role=="teacher"){const t=db.teachers.find(t=>t.user==u&&t.pass==p);if(t)user={role:"teacher",id:t.id,name:t.name};}
- else{const s=db.students.find(s=>String(s.adm).toLowerCase()==u.toLowerCase()&&s.dob==p);if(s)user={role,id:s.id,name:s.name};}
- if(!user)return toast("Galat login details");
- sessionStorage.setItem("gs_user",JSON.stringify(user));tab="home";render();
+async function doLogin(){
+ const u=$("#lu").value.trim(),p=$("#lp").value.trim();if(!u||!p)return toast("Details bhariye");
+ const email=role=="admin"?(u.includes("@")?u:slug(u)+"@"+DOMAIN):role=="teacher"?"t."+slug(u)+"@"+DOMAIN:"s."+slug(u)+"@"+DOMAIN;
+ sessionStorage.setItem("gs_role",role);toast("Login ho raha hai...");
+ try{await auth.signInWithEmailAndPassword(email,p)}catch(e){toast(e.code=="auth/network-request-failed"?"Internet check karein":"Galat login details")}
 }
-function logout(){user=null;sessionStorage.removeItem("gs_user");loginView()}
+function logout(){auth.signOut()}
+auth.onAuthStateChanged(async u=>{
+ if(!u){user=null;ready=false;if(unsub){unsub();unsub=null}loginView();return}
+ let prof=null;if(u.uid==ADMIN_UID)prof={role:"admin"};else{try{const d=await fs.collection("users").doc(u.uid).get();if(d.exists)prof=d.data()}catch(e){}}
+ if(!prof){toast("Ye account active nahi hai");auth.signOut();return}
+ startSync(()=>{let r=prof.role;
+  if(r=="admin")user={role:"admin",name:"Admin"};
+  else if(r=="teacher"){const t=db.teachers.find(t=>t.id==prof.refId);user={role:"teacher",id:prof.refId,name:t?t.name:"Teacher"}}
+  else{const s=stu(prof.refId);if(!s){toast("Student record nahi mila");auth.signOut();return}const rr=sessionStorage.getItem("gs_role");user={role:rr=="parent"?"parent":"student",id:s.id,name:s.name}}
+  tab="home";render()})
+});
 
 // ---------- SHELL ----------
 const TABS={admin:[["home","Dashboard"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"],["settings","Settings"]],
@@ -106,7 +144,7 @@ const TABS={admin:[["home","Dashboard"],["students","Students"],["teachers","Tea
  parent:[["home","Home"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]],
  student:[["home","Home"],["attendance","Attendance"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]]};
 function render(){
- if(!user)return loginView();
+ noAuto=false;if(!user)return loginView();
  $("#app").innerHTML=`<header><img src="icon.svg"><div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button></header>
  <nav class="tabs">${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${l}</button>`).join("")}</nav><main id="m"></main>`;
  const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab];$("#m").innerHTML=fn?fn():"";window.scrollTo(0,0);
@@ -135,11 +173,13 @@ VIEWS.admin_students=()=>{const s=editStu?stu(editStu):{};const list=db.students
  <button class="btn g" onclick="saveStu()">Save</button> ${editStu?'<button class="btn o" onclick="editStu=null;render()">Cancel</button>':""}</div>
  <div class="card"><h3>Students (${list.length})</h3><select onchange="sFilter=this.value;render()">${clsOpts(sFilter,1)}</select>
  <div class="tw"><table><tr><th>Adm</th><th>Naam</th><th>Class</th><th>Roll</th><th>Mobile</th><th></th></tr>${list.map(x=>`<tr><td>${esc(x.adm)}</td><td>${esc(x.name)}<br><span class="muted">${esc(x.father)}</span></td><td>${clsName(x.cls)}-${esc(x.sec)}</td><td>${esc(x.roll)}</td><td>${esc(x.mobile)}</td><td><button class="btn sm o" onclick="editStu='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delStu('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
-function saveStu(){const g=i=>$("#"+i).value.trim();if(!g("s_adm")||!g("s_name")||!g("s_dob"))return toast("Admission No., naam, janm tithi zaroori");
+async function saveStu(){const g=i=>$("#"+i).value.trim();if(!g("s_adm")||!g("s_name")||!g("s_dob"))return toast("Admission No., naam, janm tithi zaroori");
  if(db.students.some(x=>x.adm==g("s_adm")&&x.id!=editStu))return toast("Ye Admission No. pehle se hai");
  const o={adm:g("s_adm"),name:g("s_name"),cls:g("s_cls"),sec:g("s_sec"),roll:g("s_roll"),father:g("s_father"),mother:g("s_mother"),mobile:g("s_mob"),dob:g("s_dob"),discount:g("s_disc"),address:g("s_addr")};
- if(editStu)Object.assign(stu(editStu),o);else db.students.push({id:uid(),...o});save();editStu=null;toast("Saved");render()}
-function delStu(id){if(confirm("Student delete karein?")){db.students=db.students.filter(s=>s.id!=id);save();render()}}
+ let id=editStu,old=editStu?{...stu(editStu)}:null;
+ if(editStu)Object.assign(stu(editStu),o);else{id=uid();db.students.push({id,...o})}save();editStu=null;render();
+ if(!old||old.adm!=o.adm||old.dob!=o.dob){if(old&&old.adm!=o.adm)await removeAccounts(id);const ok=await makeAccount("s."+slug(o.adm)+"@"+DOMAIN,o.dob,"student",id);toast(ok?"Saved · login: "+o.adm+" + janm tithi":"Saved, par login nahi bana")}else toast("Saved")}
+function delStu(id){if(confirm("Student delete karein?")){db.students=db.students.filter(s=>s.id!=id);save();removeAccounts(id);render()}}
 
 let editT=null;
 VIEWS.admin_teachers=()=>{const t=editT?db.teachers.find(x=>x.id==editT):{};
@@ -149,11 +189,14 @@ VIEWS.admin_teachers=()=>{const t=editT?db.teachers.find(x=>x.id==editT):{};
  <div class="row"><div><label>Username*</label><input id="t_user" value="${esc(t.user)}"></div><div><label>Password*</label><input id="t_pass" value="${esc(t.pass)}"></div></div>
  <button class="btn g" onclick="saveT()">Save</button> ${editT?'<button class="btn o" onclick="editT=null;render()">Cancel</button>':""}</div>
  <div class="card"><h3>Teachers (${db.teachers.length})</h3><div class="tw"><table><tr><th>Naam</th><th>Class</th><th>Subject</th><th>Login</th><th></th></tr>${db.teachers.map(x=>`<tr><td>${esc(x.name)}<br><span class="muted">${esc(x.mobile)}</span></td><td>${x.cls?clsName(x.cls):"-"}</td><td>${esc(x.subject)}</td><td>${esc(x.user)}</td><td><button class="btn sm o" onclick="editT='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delT('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
-function saveT(){const g=i=>$("#"+i).value.trim();if(!g("t_name")||!g("t_user")||!g("t_pass"))return toast("Naam, username, password zaroori");
- if(db.teachers.some(x=>x.user==g("t_user")&&x.id!=editT))return toast("Username pehle se hai");
- const o={name:g("t_name"),mobile:g("t_mob"),cls:g("t_cls"),subject:g("t_sub"),user:g("t_user"),pass:g("t_pass")};
- if(editT)Object.assign(db.teachers.find(x=>x.id==editT),o);else db.teachers.push({id:uid(),...o});save();editT=null;toast("Saved");render()}
-function delT(id){if(confirm("Delete?")){db.teachers=db.teachers.filter(t=>t.id!=id);save();render()}}
+async function saveT(){const g=i=>$("#"+i).value.trim();if(!g("t_name")||!g("t_user")||!g("t_pass"))return toast("Naam, username, password zaroori");
+ if(g("t_pass").length<6)return toast("Password kam se kam 6 akshar ka ho");
+ if(db.teachers.some(x=>slug(x.user)==slug(g("t_user"))&&x.id!=editT))return toast("Username pehle se hai");
+ const o={name:g("t_name"),mobile:g("t_mob"),cls:g("t_cls"),subject:g("t_sub"),user:slug(g("t_user")),pass:g("t_pass")};
+ let id=editT,old=editT?{...db.teachers.find(x=>x.id==editT)}:null;
+ if(editT)Object.assign(db.teachers.find(x=>x.id==editT),o);else{id=uid();db.teachers.push({id,...o})}save();editT=null;render();
+ if(!old||old.user!=o.user||old.pass!=o.pass){if(old&&old.user!=o.user)await removeAccounts(id);const ok=await makeAccount("t."+o.user+"@"+DOMAIN,o.pass,"teacher",id);toast(ok?"Saved · login: "+o.user:"Saved, par login nahi bana. Naya username try karein")}else toast("Saved")}
+function delT(id){if(confirm("Delete?")){db.teachers=db.teachers.filter(t=>t.id!=id);save();removeAccounts(id);render()}}
 
 // ---------- ATTENDANCE ----------
 let aCls="",aDate=today();
@@ -187,7 +230,7 @@ function payFee(){const amt=+$("#f_amt").value;if(!amt)return toast("Rakam daale
 function feeHistory(id,admin){const ps=db.payments.filter(p=>p.stuId==id).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="tw" style="margin-top:10px"><table><tr><th>Receipt</th><th>Date</th><th>Rakam</th><th>Mode</th><th></th></tr>${ps.map(p=>`<tr><td>#${p.rcpt}</td><td>${p.date}</td><td>${rs(p.amt)}</td><td>${esc(p.mode)}</td><td><button class="btn sm o" onclick="receipt('${p.id}')">Receipt</button>${admin?` <button class="btn sm r" onclick="delPay('${p.id}')">✕</button>`:""}</td></tr>`).join("")||'<tr><td colspan=5 class="muted">Koi payment nahi</td></tr>'}</table></div>`}
 function delPay(id){if(confirm("Payment delete karein?")){db.payments=db.payments.filter(p=>p.id!=id);save();render()}}
-function receipt(pid){const p=db.payments.find(x=>x.id==pid),s=stu(p.stuId);
+function receipt(pid){noAuto=true;const p=db.payments.find(x=>x.id==pid),s=stu(p.stuId);
  $("#m").innerHTML=`<div class="card" style="max-width:480px;margin:auto;text-align:center"><h3 style="margin-bottom:2px">${SCHOOL.name}</h3><div class="muted">${SCHOOL.addr}</div><hr><b>FEE RECEIPT #${p.rcpt}</b>
  <table style="margin-top:10px;text-align:left"><tr><td>Date</td><td>${p.date}</td></tr><tr><td>Student</td><td>${esc(s.name)}</td></tr><tr><td>Adm No.</td><td>${esc(s.adm)}</td></tr><tr><td>Class</td><td>${clsName(s.cls)}-${esc(s.sec)}</td></tr><tr><td>Pita</td><td>${esc(s.father)}</td></tr><tr><td>Note</td><td>${esc(p.note)}</td></tr><tr><td>Mode</td><td>${esc(p.mode)}</td></tr><tr><td><b>Rakam</b></td><td><b>${rs(p.amt)}</b></td></tr><tr><td>Baaki fees</td><td>${rs(feeDue(s))}</td></tr></table>
  <p class="muted" style="margin-top:30px;text-align:right">Hastakshar ________</p><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="render()">Wapas</button></div>`}
@@ -245,19 +288,24 @@ function kidHome(){const s=myS(),a=attStats(s.id);return `<div class="card"><h3>
 VIEWS.parent_home=VIEWS.student_home=kidHome;
 
 // ---------- SETTINGS ----------
-VIEWS.admin_settings=()=>`<div class="card"><h3>Admin login</h3><div class="row"><div><label>Username</label><input id="a_u" value="${esc(db.settings.adminUser)}"></div><div><label>Naya password</label><input id="a_p" value="${esc(db.settings.adminPass)}"></div></div><label>Session</label><input id="a_s" value="${esc(db.settings.session)}"><button class="btn g" onclick="db.settings.adminUser=$('#a_u').value;db.settings.adminPass=$('#a_p').value;db.settings.session=$('#a_s').value;save();toast('Saved')">Save</button></div>
- <div class="card"><h3>Backup</h3><p class="muted">Data is phone/computer me save hota hai. Har hafte backup download karein.</p><button class="btn" onclick="backup()">Backup download</button> <label class="btn o" style="display:inline-block">Restore<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div>
+VIEWS.admin_settings=()=>`<div class="card"><h3>Admin password badlein</h3><label>Naya password (kam se kam 6 akshar)</label><input id="a_p" type="password"><button class="btn g" onclick="chPass()">Password badlein</button></div>
+ <div class="card"><h3>Session</h3><input id="a_s" value="${esc(db.settings.session)}"><button class="btn g" onclick="db.settings.session=$('#a_s').value;save();toast('Saved')">Save</button></div>
+ ${localStorage.getItem(KEY)?`<div class="card"><h3>Purana data</h3><p class="muted">Is phone me purane version ka data mila hai.</p><button class="btn" onclick="migrate()">Cloud par upload karein</button></div>`:""}
+ <div class="card"><h3>Backup</h3><p class="muted">Data Google Firebase cloud par save hota hai. Phir bhi mahine me ek baar backup download kar lein.</p><button class="btn" onclick="backup()">Backup download</button> <label class="btn o" style="display:inline-block">Restore<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div>
  <div class="card"><h3>Demo data</h3><button class="btn o" onclick="demo()">Sample data daalein</button> <button class="btn r" onclick="if(confirm('Saara data delete hoga!')){db=blank();save();render()}">Sab reset</button></div>`;
+async function chPass(){const p=$("#a_p").value;if(p.length<6)return toast("Kam se kam 6 akshar");try{await auth.currentUser.updatePassword(p);toast("Password badal gaya")}catch(e){toast(e.code=="auth/requires-recent-login"?"Logout karke dobara login karein, phir badlein":"Nahi badla ("+e.code+")")}}
+async function migrate(){if(!confirm("Purana data cloud par jayega aur abhi ka data badal jayega. Theek hai?"))return;try{const L=JSON.parse(localStorage.getItem(KEY));db=Object.assign(blank(),L);save();toast("Upload ho raha hai...");await syncAccounts();localStorage.removeItem(KEY);toast("Purana data upload ho gaya");render()}catch(e){toast("Upload nahi hua")}}
+async function syncAccounts(){for(const t of db.teachers)if(t.user&&t.pass&&t.pass.length>=6)await makeAccount("t."+slug(t.user)+"@"+DOMAIN,t.pass,"teacher",t.id);for(const s of db.students)if(s.adm&&s.dob)await makeAccount("s."+slug(s.adm)+"@"+DOMAIN,s.dob,"student",s.id)}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="gaurish-school-backup-"+today()+".json";a.click()}
-function restore(f){const r=new FileReader();r.onload=()=>{try{db=Object.assign(blank(),JSON.parse(r.result));save();toast("Restore ho gaya");render()}catch(e){toast("Galat file")}};r.readAsText(f)}
-function demo(){const n=["Aarav Singh","Priya Sharma","Rohit Kumar","Neha Gupta","Aman Yadav","Pooja Patel","Vikas Tiwari","Sneha Mishra"];
+function restore(f){const r=new FileReader();r.onload=async()=>{try{db=Object.assign(blank(),JSON.parse(r.result));save();toast("Restore ho raha hai...");await syncAccounts();toast("Restore ho gaya");render()}catch(e){toast("Galat file")}};r.readAsText(f)}
+async function demo(){const n=["Aarav Singh","Priya Sharma","Rohit Kumar","Neha Gupta","Aman Yadav","Pooja Patel","Vikas Tiwari","Sneha Mishra"];
  ["5","10"].forEach((c,ci)=>n.forEach((x,i)=>db.students.push({id:uid(),adm:"GH"+(ci+1)+String(i+1).padStart(2,"0"),name:x,cls:c,sec:"A",roll:i+1,father:"Shri "+x.split(" ")[1],mobile:"98765432"+ci+i,dob:"2015-01-0"+(i+1),discount:0})));
  db.feeStructure={...db.feeStructure,"5":6000,"10":9000};db.teachers.push({id:uid(),name:"Ramesh Verma",user:"ramesh",pass:"1234",cls:"5",subject:"Maths",mobile:"9000000000"});
- db.notices.push({id:uid(),title:"Shitkalin avkash",body:"25 Dec se 1 Jan tak school band rahega.",to:"all",date:today(),by:"Admin"});save();toast("Demo data add hua (Admission GH101, DOB 2015-01-01 · teacher ramesh/1234)");render()}
+ db.teachers[db.teachers.length-1].pass="123456";
+ db.notices.push({id:uid(),title:"Shitkalin avkash",body:"25 Dec se 1 Jan tak school band rahega.",to:"all",date:today(),by:"Admin"});save();render();toast("Demo logins ban rahe hain...");await syncAccounts();toast("Demo ready: student GH101 + 2015-01-01 · teacher ramesh / 123456")}
 
 // ---------- BOOT ----------
-try{user=JSON.parse(sessionStorage.getItem("gs_user"))}catch(e){}
-render();
+
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>
