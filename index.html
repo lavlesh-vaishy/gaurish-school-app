@@ -206,12 +206,12 @@ auth.onAuthStateChanged(async u=>{
 });
 
 // ---------- SHELL ----------
-const TICON={home:"🏠",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️"};
+const TICON={home:"🏠",classes:"🏫",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️"};
 function go(k){sideNav(0);if(k==tab)return;tab=k;history.pushState({t:k},"");render();scrollTo(0,0)}
 function back(){history.back()}
 addEventListener("popstate",e=>{const sh=document.querySelector(".sheet");if(sh){sh.remove();return}if(document.querySelector("#side.open")){sideNav(0)}if(!user)return;tab=(e.state&&e.state.t)||"home";render()});
 function sideNav(o){$("#side").classList.toggle("open",o);$("#navbg").classList.toggle("open",o)}
-const TABS={admin:[["home","Dashboard"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"],["settings","Settings"]],
+const TABS={admin:[["home","Dashboard"],["classes","Classes"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"],["settings","Settings"]],
  teacher:[["home","Dashboard"],["attendance","Attendance"],["results","Marks"],["homework","Homework"],["notices","Notices"],["students","My Class"]],
  parent:[["home","Home"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]],
  student:[["home","Home"],["attendance","Attendance"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]]};
@@ -227,11 +227,11 @@ const visibleNotices=forr=>db.notices.filter(n=>n.to=="all"||n.to==forr).sort((a
 
 const VIEWS={};
 // ---------- ADMIN ----------
+VIEWS.admin_classes=()=>`<div class="card" style=""><h3>Class-wise students</h3><div class="tw"><table><tr><th>Class</th><th>Students</th><th>Annual Fee</th></tr>${CLASSES.map(c=>`<tr><td>${clsName(c)}</td><td>${stuOf(c).length}</td><td>${rs(db.feeStructure[c])}</td></tr>`).join("")}</table></div></div>`;
 VIEWS.admin_home=()=>{const tot=db.students.reduce((a,s)=>a+(+(db.feeStructure[s.cls]||0))-(+s.discount||0),0),col=db.payments.reduce((a,p)=>a+ +p.amt,0);
  const k=Object.keys(db.attendance).filter(k=>k.endsWith(today()));let pr=0,ab=0;k.forEach(x=>Object.values(db.attendance[x]).forEach(v=>v=="A"?ab++:pr++));
  return `<div class="grid"><div class="stat"><b>${db.students.length}</b><span>Students</span></div><div class="stat"><b>${db.teachers.length}</b><span>Teachers</span></div>
  <div class="stat"><b>${pr}/${pr+ab}</b><span>Aaj present</span></div><div class="stat"><b>${rs(col)}</b><span>Fees collected</span></div><div class="stat"><b style="color:var(--r)">${rs(tot-col)}</b><span>Fees baaki</span></div></div>
- <div class="card" style="margin-top:12px"><h3>Class-wise students</h3><div class="tw"><table><tr><th>Class</th><th>Students</th><th>Annual Fee</th></tr>${CLASSES.map(c=>`<tr><td>${clsName(c)}</td><td>${stuOf(c).length}</td><td>${rs(db.feeStructure[c])}</td></tr>`).join("")}</table></div></div>
  <div class="card"><h3>Latest notices</h3>${visibleNotices("all").slice(0,3).map(n=>`<div class="notice"><b>${esc(n.title)}</b><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`};
 
 let sFilter="",editStu=null;
