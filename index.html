@@ -86,6 +86,7 @@ th{background:#f8fafc;font-size:12px;color:var(--m)}
 .notice b{display:block}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;z-index:99;font-size:14px}
 @media print{header,nav,.btn,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+.mgal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.mgal img,.mgal video{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#000}.mgal video{object-fit:contain}@media(min-width:800px){.mgal{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -102,9 +103,9 @@ const FB={apiKey:"AIzaSyALrG9dvPDBxOxP7Ri03M38ULMogSBSC40",authDomain:"gaurish-s
 firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const ADMIN_UID="NYoY4sVVldOSCilyhBvLmzp0UQI3",DOMAIN="gaurish.school";
-const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc"];
+const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc","busRoutes","drivers","gamePeriod","sportTime"];
 let db=blank(),user=null,tab="home",synced={},ready=false,unsub=null,noAuto=false;
-function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000}}
+function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000,busRoutes:[],drivers:[],gamePeriod:{},sportTime:{}}}
 function toDocs(d){const o={};SIMPLE.forEach(k=>o["k_"+k]=JSON.stringify(d[k]));
  const att={};for(const k in d.attendance){const m="att_"+(k.split("|")[1]||"0000-00").slice(0,7);(att[m]=att[m]||{})[k]=d.attendance[k]}for(const m in att)o[m]=JSON.stringify(att[m]);
  const pay={};(d.payments||[]).forEach(p=>{const m="pay_"+(p.date||"0000-00").slice(0,7);(pay[m]=pay[m]||[]).push(p)});for(const m in pay)o[m]=JSON.stringify(pay[m]);
@@ -206,15 +207,15 @@ auth.onAuthStateChanged(async u=>{
 });
 
 // ---------- SHELL ----------
-const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️"};
+const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️",busroute:"🚌",driver:"🧑‍✈️",gameperiod:"⚽",sporttime:"🏃",gallery:"🖼️",stafflist:"👩‍🏫"};
 function go(k){sideNav(0);if(k==tab)return;tab=k;history.pushState({t:k},"");render();scrollTo(0,0)}
 function back(){history.back()}
 addEventListener("popstate",e=>{const sh=document.querySelector(".sheet");if(sh){sh.remove();return}if(document.querySelector("#side.open")){sideNav(0)}if(!user)return;tab=(e.state&&e.state.t)||"home";render()});
 function sideNav(o){$("#side").classList.toggle("open",o);$("#navbg").classList.toggle("open",o)}
-const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"],["settings","Settings"]],
- teacher:[["home","Dashboard"],["attendance","Attendance"],["results","Marks"],["homework","Homework"],["notices","Notices"],["students","My Class"]],
- parent:[["home","Home"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]],
- student:[["home","Home"],["attendance","Attendance"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]]};
+const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["settings","Settings"]],
+ teacher:[["home","Dashboard"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["students","My Class"]],
+ parent:[["home","Home"],["attendance","Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]],
+ student:[["home","Home"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]]};
 function render(){
  noAuto=false;if(!user)return loginView();
  $("#app").innerHTML=`<header><button class="dots mb" onclick="sideNav(1)" aria-label="Menu">☰</button>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
@@ -352,6 +353,54 @@ VIEWS.admin_notices=noticesAdmin;
 VIEWS.teacher_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("teacher").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`;
 VIEWS.parent_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("parent").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`;
 VIEWS.student_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("student").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`;
+
+
+// ---------- GAME PERIOD / SPORT TIME (class-wise text) ----------
+let gpCls="1";
+function clsTextAdmin(key,title){return `<div class="card"><h3>${title}</h3><select onchange="gpCls=this.value;render()">${clsOpts(gpCls)}</select><label>${clsName(gpCls)} – ${title} (har line ek entry, jaise: Somvar 11:00-11:40 Kabaddi)</label><textarea style="min-height:180px" id="ctx">${esc((db[key]||{})[gpCls]||"")}</textarea><button class="btn g" onclick="db['${key}']=db['${key}']||{};db['${key}'][gpCls]=$('#ctx').value;save();toast('Saved')">Save</button></div>`}
+function clsTextView(key,title){const c=user.role=="teacher"?(myT().cls||"1"):myS().cls;if(user.role=="teacher"&&!myT().cls)return Object.keys(db[key]||{}).map(k=>`<div class="card"><h3>${title} – ${clsName(k)}</h3><pre style="white-space:pre-wrap;font-family:inherit">${esc(db[key][k])}</pre></div>`).join("")||'<div class="card"><p class="muted">Abhi kuch nahi dala gaya</p></div>';
+ return `<div class="card"><h3>${title} – ${clsName(c)}</h3><pre style="white-space:pre-wrap;font-family:inherit">${esc((db[key]||{})[c]||"Abhi kuch nahi dala gaya")}</pre></div>`}
+VIEWS.admin_gameperiod=()=>clsTextAdmin("gamePeriod","Game Period");
+VIEWS.admin_sporttime=()=>clsTextAdmin("sportTime","Sport Time");
+VIEWS.gameperiod=()=>clsTextView("gamePeriod","Game Period");
+VIEWS.sporttime=()=>clsTextView("sportTime","Sport Time");
+VIEWS.teacher_timetable=()=>{const c=myT().cls;return c?`<div class="card"><h3>Class Lecture Time Table – ${clsName(c)}</h3><pre style="white-space:pre-wrap;font-family:inherit">${esc(db.timetable[c]||"Abhi timetable nahi dala gaya")}</pre></div>`:Object.keys(db.timetable).map(k=>`<div class="card"><h3>${clsName(k)}</h3><pre style="white-space:pre-wrap;font-family:inherit">${esc(db.timetable[k])}</pre></div>`).join("")||'<div class="card"><p class="muted">Abhi timetable nahi dala gaya</p></div>'};
+
+// ---------- TEACHERS LIST (read-only) ----------
+VIEWS.stafflist=()=>`<div class="card"><h3>Teachers</h3><div class="tw"><table><tr><th>Naam</th><th>Subject</th><th>Class Teacher</th><th>Mobile</th></tr>${db.teachers.map(t=>`<tr><td><div class="ph">${av(t.id,32)}${esc(t.name)}</div></td><td>${esc(t.subject)}</td><td>${t.cls?clsName(t.cls):"-"}</td><td><a href="tel:${esc(t.mobile)}">${esc(t.mobile)}</a></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Koi teacher nahi</td></tr>'}</table></div></div>`;
+
+// ---------- BUS DRIVER ----------
+let editDr=null;
+const drName=id=>{const d=(db.drivers||[]).find(x=>x.id==id);return d?d.name:"-"};
+function driverTable(adm){return `<div class="card"><h3>Bus Drivers</h3><div class="tw"><table><tr><th>Naam</th><th>Mobile</th><th>Bus No.</th><th>License</th>${adm?"<th></th>":""}</tr>${(db.drivers||[]).map(d=>`<tr><td>${esc(d.name)}</td><td><a href="tel:${esc(d.mobile)}">${esc(d.mobile)}</a></td><td>${esc(d.bus)}</td><td>${esc(d.lic)}</td>${adm?`<td><button class="btn sm" onclick="editDr='${d.id}';render()">✎</button> <button class="btn sm r" onclick="if(confirm('Delete?')){db.drivers=db.drivers.filter(x=>x.id!='${d.id}');save();render()}">✕</button></td>`:""}</tr>`).join("")||`<tr><td colspan="5" class="muted">Koi driver nahi</td></tr>`}</table></div></div>`}
+VIEWS.admin_driver=()=>{const d=editDr?(db.drivers||[]).find(x=>x.id==editDr)||{}:{};return `<div class="card"><h3>${editDr?"Driver edit":"Naya driver"}</h3>
+ <div class="row"><div><label>Naam*</label><input id="d_name" value="${esc(d.name)}"></div><div><label>Mobile</label><input id="d_mob" value="${esc(d.mobile)}"></div></div>
+ <div class="row"><div><label>Bus No.</label><input id="d_bus" value="${esc(d.bus)}"></div><div><label>License No.</label><input id="d_lic" value="${esc(d.lic)}"></div></div>
+ <button class="btn g" onclick="saveDr()">Save</button> ${editDr?`<button class="btn o" onclick="editDr=null;render()">Cancel</button>`:""}</div>`+driverTable(1)};
+function saveDr(){const g=i=>$("#"+i).value.trim();if(!g("d_name"))return toast("Naam likhein");db.drivers=db.drivers||[];const o={id:editDr||uid(),name:g("d_name"),mobile:g("d_mob"),bus:g("d_bus"),lic:g("d_lic")};
+ if(editDr)db.drivers=db.drivers.map(x=>x.id==editDr?o:x);else db.drivers.push(o);editDr=null;save();toast("Saved");render()}
+VIEWS.driver=()=>driverTable(0);
+
+// ---------- BUS ROUTE ----------
+let editBr=null;
+function routeTable(adm){return (db.busRoutes||[]).map(r=>`<div class="card"><h3>🚌 ${esc(r.name)} ${r.bus?`<span class="muted">· Bus ${esc(r.bus)}</span>`:""}</h3><p class="muted">Driver: ${esc(drName(r.driver))} · Subah: ${esc(r.am)} · Chhutti: ${esc(r.pm)}</p><pre style="white-space:pre-wrap;font-family:inherit">${esc(r.stops)}</pre>${adm?`<button class="btn sm" onclick="editBr='${r.id}';render()">✎ Edit</button> <button class="btn sm r" onclick="if(confirm('Delete?')){db.busRoutes=db.busRoutes.filter(x=>x.id!='${r.id}');save();render()}">✕</button>`:""}</div>`).join("")||'<div class="card"><p class="muted">Koi bus route nahi</p></div>'}
+VIEWS.admin_busroute=()=>{const r=editBr?(db.busRoutes||[]).find(x=>x.id==editBr)||{}:{};return `<div class="card"><h3>${editBr?"Route edit":"Naya bus route"}</h3>
+ <div class="row"><div><label>Route naam/no.*</label><input id="r_name" value="${esc(r.name)}"></div><div><label>Bus No.</label><input id="r_bus" value="${esc(r.bus)}"></div></div>
+ <div class="row"><div><label>Driver</label><select id="r_drv"><option value="">--</option>${(db.drivers||[]).map(d=>`<option value="${d.id}" ${d.id==r.driver?"selected":""}>${esc(d.name)}</option>`).join("")}</select></div><div><label>Subah pickup time</label><input id="r_am" value="${esc(r.am)}"></div></div>
+ <label>Chhutti drop time</label><input id="r_pm" value="${esc(r.pm)}">
+ <label>Stops (har line ek stop, time ke saath)</label><textarea id="r_stops" style="min-height:140px">${esc(r.stops)}</textarea>
+ <button class="btn g" onclick="saveBr()">Save</button> ${editBr?`<button class="btn o" onclick="editBr=null;render()">Cancel</button>`:""}</div>`+routeTable(1)};
+function saveBr(){const g=i=>$("#"+i).value.trim();if(!g("r_name"))return toast("Route naam likhein");db.busRoutes=db.busRoutes||[];const o={id:editBr||uid(),name:g("r_name"),bus:g("r_bus"),driver:$("#r_drv").value,am:g("r_am"),pm:g("r_pm"),stops:$("#r_stops").value};
+ if(editBr)db.busRoutes=db.busRoutes.map(x=>x.id==editBr?o:x);else db.busRoutes.push(o);editBr=null;save();toast("Saved");render()}
+VIEWS.busroute=()=>routeTable(0);
+
+// ---------- GALLERY (date-wise photos & videos from media/gallery.json) ----------
+let MEDIA=null,MLOAD=0;
+function loadMedia(){if(MEDIA||MLOAD)return;MLOAD=1;fetch("media/gallery.json?v="+Date.now()).then(r=>r.json()).then(j=>{MEDIA=j}).catch(()=>{MEDIA=[]}).finally(()=>{if(tab=="gallery")render()})}
+function fmtD(d){try{return new Date(d+"T00:00:00").toLocaleDateString("hi-IN",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
+VIEWS.gallery=()=>{loadMedia();const items=(MEDIA||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));if(!items.length)return `<div class="card"><p class="muted">${MEDIA?"Abhi gallery me kuch nahi hai":"Gallery load ho rahi hai…"}</p></div>`;
+ const g={};items.forEach(x=>(g[x.date]=g[x.date]||[]).push(x));
+ return Object.keys(g).sort().reverse().map(d=>`<div class="card"><h3>📅 ${fmtD(d)}</h3>${g[d][0].title?`<p class="muted">${esc(g[d][0].title)}</p>`:""}<div class="mgal">${g[d].map(x=>x.type=="video"?`<video src="media/${x.file}" controls preload="metadata" playsinline></video>`:`<a href="media/${x.file}" target="_blank"><img src="media/${x.file}" loading="lazy" alt=""></a>`).join("")}</div></div>`).join("")};
 
 // ---------- TEACHER / PARENT / STUDENT HOME ----------
 VIEWS.teacher_home=()=>{const t=myT(),c=t.cls,rec=c?db.attendance[c+"|"+today()]||{}:{};
