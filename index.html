@@ -218,7 +218,7 @@ const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classe
  student:[["home","Home"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]]};
 function render(){
  noAuto=false;if(!user)return loginView();
- $("#app").innerHTML=`<header><button class="dots mb" onclick="sideNav(1)" aria-label="Menu">☰</button>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
+ $("#app").innerHTML=`<header><button class="dots mb" onclick="sideNav(1)" aria-label="Menu">☰</button>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
  <div class="navbg" id="navbg" onclick="sideNav(0)"></div><nav class="side" id="side"><div class="nh">${user.id?av(user.id,44):'<img src="logo.png">'}<div><b>${esc(user.name)}</b><br><small>${user.role}</small></div></div>${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="go('${k}')"><span>${TICON[k]||"•"}</span>${l}</button>`).join("")}<button onclick="logout()"><span>🚪</span>Logout</button></nav><main id="m"></main>`;
  const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab],tl=(TABS[user.role].find(x=>x[0]==tab)||[])[1]||"";$("#m").innerHTML=`<h2 class="pgt">${TICON[tab]||""} ${tl}</h2>`+(fn?fn():"");window.scrollTo(0,0);setTimeout(fillPhotos,0);
 }
@@ -413,7 +413,10 @@ const GAL=["2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg","2025/07/GFPS-
 let heroT=null;
 function schoolHero(){clearInterval(heroT);heroT=setInterval(()=>{const e=document.querySelector(".hero .sl");if(!e){clearInterval(heroT);return}const w=e.clientWidth,n=Math.round(e.scrollLeft/w)+1;e.scrollTo({left:(n>=GAL.length?0:n)*w,behavior:"smooth"})},3500);
  return `<div class="hero"><div class="sl">${GAL.map(x=>`<img src="${UP}${x}" loading="lazy" alt="">`).join("")}</div><div class="cap"><b>Gaurish Higher Secondary School</b><small>Khekhada, Singrauli (M.P.) · Since 2014</small></div></div>`}
-function schoolInfo(){return `<div class="card offc"><h3>🏫 About the School</h3>
+const ABG=["media/2024-03-23-new-session.jpg","media/2018-04-12-varshikotsav.jpg","media/2019-10-22-puraskar-vitaran.jpg","media/2026-11-10-rangoli.jpg","media/2024-12-25-ground-work.jpg"].concat(GAL.map(x=>UP+x));let abT=null;
+function aboutSlide(){clearInterval(abT);abT=setInterval(()=>{const e=document.querySelector(".abt .sl");if(!e){clearInterval(abT);return}const w=e.clientWidth,n=Math.round(e.scrollLeft/w)+1;e.scrollTo({left:(n>=ABG.length?0:n)*w,behavior:"smooth"})},3000);
+ return `<div class="hero abt" style="margin:-14px -14px 12px"><div class="sl">${ABG.map(x=>`<img src="${x}" loading="lazy" alt="">`).join("")}</div><div class="cap"><b>🏫 About the School</b><small>Gaurish Higher Secondary School · Khekhada</small></div></div>`}
+function schoolInfo(){return `<div class="card offc" style="overflow:hidden">${aboutSlide()}
  <p style="font-size:14px;line-height:1.55;color:#334155">Gaurish Higher Secondary School, Bargawan, Singrauli was established in 2014 in the premises of GFPS. It is an English Medium, co-educational school providing quality education to the children of the surrounding locality. Set in the midst of verdant grounds, the school has grown to become a premier institution not only in the nearby areas but also at the district level.</p>
  <div class="tw"><table>
  <tr><td>School Name</td><td><b>Gaurish Higher Secondary School</b></td></tr>
