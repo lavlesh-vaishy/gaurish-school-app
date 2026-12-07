@@ -10,6 +10,15 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+.hero{position:relative;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hero .sl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.hero .sl::-webkit-scrollbar{display:none}
+.hero .sl img{flex:0 0 100%;width:100%;height:200px;object-fit:cover;scroll-snap-align:start}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;pointer-events:none}
+.hero .cap b{display:block;font-size:17px}.hero .cap small{opacity:.9}
+.offc table td:first-child{color:#64748b;width:42%}.offc table td{padding:7px 6px;border-bottom:1px solid #eef2f7;font-size:14px;text-align:left}
+.offc .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.offc .gal img{width:100%;height:80px;object-fit:cover;border-radius:8px}
+.lead{display:flex;gap:10px;margin-top:10px}.lead div{flex:1;text-align:center;background:#f8fafc;border-radius:10px;padding:10px 6px;font-size:13px}.lead img{width:64px;height:76px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 6px}
+@media(min-width:800px){.hero .sl img{height:300px}.offc .gal{grid-template-columns:repeat(6,1fr)}}
 header button.dots{font-size:22px;line-height:1;padding:4px 10px;font-weight:700}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;justify-content:flex-end;animation:fade .2s both}
 .sheet .in{background:#f8fafc;width:min(440px,100%);height:100%;overflow:auto;animation:slide .25s both}
@@ -348,6 +357,30 @@ VIEWS.teacher_students=()=>{const c=myT().cls;return `<div class="card"><h3>${c?
 function kidHome(){const s=myS(),a=attStats(s.id);return `<div class="card ph">${av(s.id,72)}<div><h3>${esc(s.name)}</h3><p class="muted">${clsName(s.cls)}-${esc(s.sec)} · Roll ${esc(s.roll)} · Adm ${esc(s.adm)}<br>Pita: ${esc(s.father)}</p></div></div>
  <div class="grid"><div class="stat"><b>${a.pct}%</b><span>Attendance</span></div>${user.role=="parent"?`<div class="stat"><b style="color:${feeDue(s)>0?"var(--r)":"var(--g)"}">${rs(feeDue(s))}</b><span>Fees baaki</span></div>`:""}<div class="stat"><b>${db.homework.filter(h=>h.cls==s.cls&&h.date==today()).length}</b><span>Aaj ka homework</span></div></div>`+VIEWS[user.role+"_notices"]()}
 VIEWS.parent_home=VIEWS.student_home=kidHome;
+const GAL=["2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg","2025/07/GFPS-Topper-2025-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2024/09/4-1-1024x461.jpeg","2024/09/1-1024x405.jpg"];
+let heroT=null;
+function schoolHero(){clearInterval(heroT);heroT=setInterval(()=>{const e=document.querySelector(".hero .sl");if(!e){clearInterval(heroT);return}const w=e.clientWidth,n=Math.round(e.scrollLeft/w)+1;e.scrollTo({left:(n>=GAL.length?0:n)*w,behavior:"smooth"})},3500);
+ return `<div class="hero"><div class="sl">${GAL.map(x=>`<img src="${UP}${x}" loading="lazy" alt="">`).join("")}</div><div class="cap"><b>Gaurish Higher Secondary School</b><small>Khekhada, Singrauli (M.P.) · Since 2014</small></div></div>`}
+function schoolInfo(){return `<div class="card offc"><h3>🏫 School ke baare mein</h3>
+ <p style="font-size:14px;line-height:1.55;color:#334155">Gaurish Higher Secondary School, Bargawan, Singrauli was established in 2014 in the premises of GFPS. It is an English Medium, co-educational school providing quality education to the children of the surrounding locality. Set in the midst of verdant grounds, the school has grown to become a premier institution not only in the nearby areas but also at the district level.</p>
+ <div class="tw"><table>
+ <tr><td>School ka naam</td><td><b>Gaurish Higher Secondary School</b></td></tr>
+ <tr><td>Registration Code</td><td>23500215406</td></tr>
+ <tr><td>Sthapna (Established)</td><td>2014</td></tr>
+ <tr><td>Medium</td><td>English Medium</td></tr>
+ <tr><td>Type</td><td>Co-educational</td></tr>
+ <tr><td>Classes</td><td>Nursery se Class 12 tak</td></tr>
+ <tr><td>Chairman</td><td>Gaurav Pratap Singh</td></tr>
+ <tr><td>Principal</td><td>N.S. Rajput</td></tr>
+ <tr><td>Pata</td><td>Near Govt. Middle School, Khekhada, District Singrauli (M.P.) 486886</td></tr>
+ <tr><td>Mobile</td><td><a href="tel:9713539713">9713539713</a>, <a href="tel:8120820014">8120820014</a></td></tr>
+ <tr><td>Website</td><td><a href="${WS}/" target="_blank">gaurishfuturisticschool.com</a></td></tr>
+ </table></div>
+ <div class="lead"><div><img src="${UP}2024/09/WhatsApp-Image-2024-09-30-at-9.51.50-AM-1-230x300.jpeg" loading="lazy"><b>Gaurav Pratap Singh</b><br><span class="muted">Chairman</span></div><div><img src="${UP}2024/09/WhatsApp-Image-2024-09-26-at-6.22.41-PM-257x300.jpeg" loading="lazy"><b>N.S. Rajput</b><br><span class="muted">Principal</span></div></div>
+ <h3 style="margin-top:14px">🖼️ School Gallery</h3><div class="gal">${GAL.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy" alt=""></a>`).join("")}</div>
+ <p style="margin-top:10px"><button class="btn o sm" onclick="info()">Aur jaankari ⋮</button></p></div>`}
+["admin_home","teacher_home","parent_home","student_home"].forEach(k=>{const f=VIEWS[k];if(f)VIEWS[k]=()=>schoolHero()+f()+schoolInfo()});
+
 
 // ---------- SETTINGS ----------
 VIEWS.admin_settings=()=>`<div class="card"><h3>Admin password badlein</h3><label>Naya password (kam se kam 6 akshar)</label><input id="a_p" type="password"><button class="btn g" onclick="chPass()">Password badlein</button></div>
