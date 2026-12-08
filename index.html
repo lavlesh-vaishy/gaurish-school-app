@@ -198,7 +198,7 @@ function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-A
  <p class="muted" style="text-align:center;margin:16px">© Gaurish Higher Secondary School</p></div>`;document.body.appendChild(d);history.pushState({t:tab,s:1},"")}
 
 auth.onAuthStateChanged(async u=>{
- if(!u){user=null;ready=false;if(unsub){unsub();unsub=null}loginView();return}
+ if(!u){user=null;ready=false;if(prUnsub){prUnsub();prUnsub=null;PR=[]}if(unsub){unsub();unsub=null}loginView();return}
  let prof=null;const pk="gs_prof_"+u.uid;if(u.uid==ADMIN_UID)prof={role:"admin"};else{try{prof=JSON.parse(localStorage.getItem(pk))}catch(e){}if(!prof){try{const d=await fs.collection("users").doc(u.uid).get();if(d.exists){prof=d.data();localStorage.setItem(pk,JSON.stringify(prof))}}catch(e){}}}
  if(!prof){toast("Ye account active nahi hai");auth.signOut();return}
  startSync(()=>{let r=prof.role;
@@ -245,15 +245,15 @@ VIEWS.admin_students=()=>{const s=editStu?stu(editStu):{};const list=db.students
  <div class="row"><div><label>Pita ka naam</label><input id="s_father" value="${esc(s.father)}"></div><div><label>Mata ka naam</label><input id="s_mother" value="${esc(s.mother)}"></div></div>
  <div class="row"><div><label>Mobile</label><input id="s_mob" type="tel" value="${esc(s.mobile)}"></div><div><label>Janm tithi* (login)</label><input id="s_dob" type="date" value="${esc(s.dob)}"></div><div><label>Fee chhoot (₹)</label><input id="s_disc" type="number" value="${esc(s.discount||0)}"></div></div>
  <label>Pata</label><input id="s_addr" value="${esc(s.address)}">
- <label>Photo</label><div class="ph">${editStu?av(editStu,56):""}<input id="s_photo" type="file" accept="image/*"></div>
+ <div class="row"><div><label>Student ki photo</label><div class="ph">${editStu?av(editStu,56):""}<input id="s_photo" type="file" accept="image/*"></div></div><div><label>Pita ki photo</label><div class="ph">${editStu?av(editStu+"_f",56):""}<input id="s_fphoto" type="file" accept="image/*"></div></div></div>
  <button class="btn g" onclick="saveStu()">Save</button> ${editStu?'<button class="btn o" onclick="editStu=null;render()">Cancel</button>':""}</div>
  <div class="card"><h3>Students (${list.length})</h3><select onchange="sFilter=this.value;render()">${clsOpts(sFilter,1)}</select>
  <div class="tw"><table><tr><th>Adm</th><th>Naam</th><th>Class</th><th>Roll</th><th>Mobile</th><th></th></tr>${list.map(x=>`<tr><td>${esc(x.adm)}</td><td><div class="ph">${av(x.id,36)}<div>${esc(x.name)}<br><span class="muted">${esc(x.father)}</span></div></div></td><td>${clsName(x.cls)}-${esc(x.sec)}</td><td>${esc(x.roll)}</td><td>${esc(x.mobile)}</td><td><button class="btn sm o" onclick="editStu='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delStu('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
-async function saveStu(){const g=i=>$("#"+i).value.trim();const pf=$("#s_photo").files[0];if(!g("s_adm")||!g("s_name")||!g("s_dob"))return toast("Admission No., naam, janm tithi zaroori");
+async function saveStu(){const g=i=>$("#"+i).value.trim();const pf=$("#s_photo").files[0],ff=$("#s_fphoto").files[0];if(!g("s_adm")||!g("s_name")||!g("s_dob"))return toast("Admission No., naam, janm tithi zaroori");
  if(db.students.some(x=>x.adm==g("s_adm")&&x.id!=editStu))return toast("Ye Admission No. pehle se hai");
  const o={adm:g("s_adm"),name:g("s_name"),cls:g("s_cls"),sec:g("s_sec"),roll:g("s_roll"),father:g("s_father"),mother:g("s_mother"),mobile:g("s_mob"),dob:g("s_dob"),discount:g("s_disc"),address:g("s_addr")};
  let id=editStu,old=editStu?{...stu(editStu)}:null;
- if(editStu)Object.assign(stu(editStu),o);else{id=uid();db.students.push({id,...o})}save();editStu=null;render();await savePhoto(id,pf);
+ if(editStu)Object.assign(stu(editStu),o);else{id=uid();db.students.push({id,...o})}save();editStu=null;render();await savePhoto(id,pf);await savePhoto(id+"_f",ff);
  if(!old||old.adm!=o.adm||old.dob!=o.dob){if(old&&old.adm!=o.adm)await removeAccounts(id);const ok=await makeAccount("s."+slug(o.adm)+"@"+DOMAIN,o.dob,"student",id);toast(ok?"Saved · login: "+o.adm+" + janm tithi":"Saved, par login nahi bana")}else toast("Saved")}
 function delStu(id){if(confirm("Student delete karein?")){db.students=db.students.filter(s=>s.id!=id);save();removeAccounts(id);delPhoto(id);render()}}
 
@@ -297,12 +297,36 @@ VIEWS.parent_attendance=VIEWS.student_attendance=myAttendance;
 // ---------- FEES ----------
 let fStu="",fCls="";
 VIEWS.admin_fees=()=>{const s=fStu?stu(fStu):null;const list=fCls?stuOf(fCls):db.students;
- return `<div class="card"><h3>Class-wise saalana fees (${db.settings.session})</h3><div class="grid">${CLASSES.map(c=>`<div><label>${clsName(c)}</label><input type="number" value="${db.feeStructure[c]||""}" onchange="db.feeStructure['${c}']=+this.value;save()"></div>`).join("")}</div><p class="muted">Badlte hi save ho jata hai.</p></div>
+ return prAdminCard()+`<div class="card"><h3>Class-wise saalana fees (${db.settings.session})</h3><div class="grid">${CLASSES.map(c=>`<div><label>${clsName(c)}</label><input type="number" value="${db.feeStructure[c]||""}" onchange="db.feeStructure['${c}']=+this.value;save()"></div>`).join("")}</div><p class="muted">Badlte hi save ho jata hai.</p></div>
  <div class="card"><h3>Fees jama karein</h3><div class="row"><div><label>Class</label><select onchange="fCls=this.value;fStu='';render()">${clsOpts(fCls,1)}</select></div><div><label>Student</label><select onchange="fStu=this.value;render()"><option value="">-- chunein --</option>${list.map(x=>`<option value="${x.id}" ${x.id==fStu?"selected":""}>${esc(x.name)} (${esc(x.adm)})</option>`).join("")}</select></div></div>
  ${s?`<p>Kul fees: <b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b> · Jama: <b style="color:var(--g)">${rs(paid(s.id))}</b> · Baaki: <b style="color:var(--r)">${rs(feeDue(s))}</b></p>
  <div class="row"><div><label>Rakam (₹)</label><input id="f_amt" type="number"></div><div><label>Date</label><input id="f_date" type="date" value="${today()}"></div><div><label>Mode</label><select id="f_mode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Cheque</option></select></div></div>
  <label>Note (jaise: April-June)</label><input id="f_note"><button class="btn g" onclick="payFee()">Jama karein + Receipt</button>${feeHistory(s.id,true)}`:""}</div>
  <div class="card"><h3>Baaki fees list</h3><div class="tw"><table><tr><th>Naam</th><th>Class</th><th>Mobile</th><th>Baaki</th></tr>${db.students.filter(x=>feeDue(x)>0).sort((a,b)=>feeDue(b)-feeDue(a)).map(x=>`<tr><td>${esc(x.name)}</td><td>${clsName(x.cls)}</td><td>${esc(x.mobile)}</td><td style="color:var(--r)"><b>${rs(feeDue(x))}</b></td></tr>`).join("")||'<tr><td colspan=4 class="muted">Sab fees jama hai 🎉</td></tr>'}</table></div></div>`};
+
+// ---------- ONLINE FEE (UPI) ----------
+const UPI_ID="lavleshkumarvaishy396-3@oksbi",UPI_NAME="Gaurish Higher Secondary School";let PR=[],prUnsub=null;
+function ensurePR(){if(prUnsub||!auth.currentUser)return;const q=user.role=="admin"?fs.collection("payreq"):fs.collection("payreq").where("by","==",auth.currentUser.uid);
+ prUnsub=q.onSnapshot(sn=>{PR=[];sn.forEach(d=>PR.push({id:d.id,...d.data()}));PR.sort((a,b)=>(b.t||0)-(a.t||0));if(tab=="fees"&&!(document.activeElement&&document.activeElement.tagName=="INPUT"))render()},e=>{})}
+function upiLink(s,amt){return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Fee "+s.adm+" "+s.name)}`}
+function payOnline(){const s=myS(),amt=+$("#u_amt").value;if(!amt||amt<1)return toast("Rakam daalein");location.href=upiLink(s,amt)}
+async function sendPR(){const s=myS(),amt=+$("#u_amt").value,utr=$("#u_utr").value.trim();if(!amt)return toast("Rakam daalein");if(utr.length<6)return toast("UPI Transaction ID / UTR daalein");
+ if(PR.some(p=>p.utr==utr))return toast("Ye transaction pehle hi bheja ja chuka hai");
+ try{await fs.collection("payreq").add({stuId:s.id,name:s.name,adm:s.adm,cls:s.cls,amt,utr,date:today(),by:auth.currentUser.uid,status:"pending",t:Date.now()});toast("Bhej diya! School check karke jama kar dega");$("#u_utr").value=""}catch(e){toast("Nahi bhej paye ("+(e.code||"error")+")")}}
+async function prOk(id){const r=PR.find(x=>x.id==id);if(!r)return;const p={id:uid(),stuId:r.stuId,amt:+r.amt,date:r.date||today(),mode:"UPI",note:"Online UTR "+r.utr,rcpt:++db.rc};db.payments.push(p);save();
+ try{await fs.collection("payreq").doc(id).update({status:"approved",pay:p.id})}catch(e){}toast("Fees jama ho gayi ✅")}
+async function prNo(id){if(!confirm("Ye payment reject karein?"))return;try{await fs.collection("payreq").doc(id).update({status:"rejected"})}catch(e){}}
+function prBadge(st){return st=="approved"?'<span class="pill P">Jama ✅</span>':st=="rejected"?'<span class="pill A">Reject</span>':'<span class="pill L">Check ho raha hai</span>'}
+function onlinePayCard(s){ensurePR();const due=feeDue(s),mine=PR.filter(p=>p.stuId==s.id);
+ return `<div class="card" style="margin-top:12px"><h3>📲 Online fees bharein (UPI)</h3>
+ <label>Kitni rakam (₹)</label><input id="u_amt" type="number" value="${due>0?due:""}">
+ <button class="btn g" onclick="payOnline()">GPay / PhonePe / Paytm se Pay karein</button>
+ <p class="muted" style="margin-top:8px">Ya ye QR scan karein:</p><img src="upi-qr.png" alt="UPI QR" style="width:200px;max-width:70%;display:block;margin:6px auto;border-radius:8px"><p class="muted" style="text-align:center">UPI ID: <b>${UPI_ID}</b></p>
+ <hr><p><b>Pay karne ke baad</b> UPI app mein dikhne wala Transaction ID / UTR yahan daal kar bhejein:</p>
+ <input id="u_utr" placeholder="UTR / Transaction ID (12 ankon ka)"><button class="btn" onclick="sendPR()">Payment ki jankari bhejein</button>
+ ${mine.length?`<div class="tw" style="margin-top:10px"><table><tr><th>Date</th><th>Rakam</th><th>UTR</th><th>Status</th></tr>${mine.map(p=>`<tr><td>${p.date}</td><td>${rs(p.amt)}</td><td>${esc(p.utr)}</td><td>${prBadge(p.status)}</td></tr>`).join("")}</table></div>`:""}</div>`}
+function prAdminCard(){ensurePR();const pend=PR.filter(p=>p.status=="pending");
+ return `<div class="card"><h3>📲 Online payments – check karein (${pend.length})</h3>${pend.length?`<div class="tw"><table><tr><th>Student</th><th>Rakam</th><th>UTR</th><th>Date</th><th></th></tr>${pend.map(p=>`<tr><td>${esc(p.name)}<br><span class="muted">${esc(p.adm)} · ${clsName(p.cls)}</span></td><td><b>${rs(p.amt)}</b></td><td>${esc(p.utr)}</td><td>${p.date}</td><td><button class="btn sm g" onclick="prOk('${p.id}')">✔ Jama</button> <button class="btn sm r" onclick="prNo('${p.id}')">✕</button></td></tr>`).join("")}</table></div><p class="muted">Apne UPI app / bank mein UTR milakar "Jama" dabayein – parent ke app mein turant jama dikh jayega.</p>`:'<p class="muted">Koi naya online payment nahi</p>'}</div>`}
 function payFee(){const amt=+$("#f_amt").value;if(!amt)return toast("Rakam daalein");const p={id:uid(),stuId:fStu,amt,date:$("#f_date").value,mode:$("#f_mode").value,note:$("#f_note").value,rcpt:++db.rc};db.payments.push(p);save();receipt(p.id)}
 function feeHistory(id,admin){const ps=db.payments.filter(p=>p.stuId==id).sort((a,b)=>b.date.localeCompare(a.date));
  return `<div class="tw" style="margin-top:10px"><table><tr><th>Receipt</th><th>Date</th><th>Rakam</th><th>Mode</th><th></th></tr>${ps.map(p=>`<tr><td>#${p.rcpt}</td><td>${p.date}</td><td>${rs(p.amt)}</td><td>${esc(p.mode)}</td><td><button class="btn sm o" onclick="receipt('${p.id}')">Receipt</button>${admin?` <button class="btn sm r" onclick="delPay('${p.id}')">✕</button>`:""}</td></tr>`).join("")||'<tr><td colspan=5 class="muted">Koi payment nahi</td></tr>'}</table></div>`}
@@ -311,7 +335,7 @@ function receipt(pid){noAuto=true;history.pushState({t:tab,r:1},"");const p=db.p
  $("#m").innerHTML=`<div class="card" style="max-width:480px;margin:auto;text-align:center"><h3 style="margin-bottom:2px">${SCHOOL.name}</h3><div class="muted">${SCHOOL.addr}</div><hr><b>FEE RECEIPT #${p.rcpt}</b>
  <table style="margin-top:10px;text-align:left"><tr><td>Date</td><td>${p.date}</td></tr><tr><td>Student</td><td>${esc(s.name)}</td></tr><tr><td>Adm No.</td><td>${esc(s.adm)}</td></tr><tr><td>Class</td><td>${clsName(s.cls)}-${esc(s.sec)}</td></tr><tr><td>Pita</td><td>${esc(s.father)}</td></tr><tr><td>Note</td><td>${esc(p.note)}</td></tr><tr><td>Mode</td><td>${esc(p.mode)}</td></tr><tr><td><b>Rakam</b></td><td><b>${rs(p.amt)}</b></td></tr><tr><td>Baaki fees</td><td>${rs(feeDue(s))}</td></tr></table>
  <p style="margin-top:40px;text-align:right">________________<br><b>Principal</b></p><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Wapas</button></div>`}
-VIEWS.parent_fees=()=>{const s=myS();return `<div class="grid"><div class="stat"><b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b><span>Kul fees</span></div><div class="stat"><b style="color:var(--g)">${rs(paid(s.id))}</b><span>Jama</span></div><div class="stat"><b style="color:var(--r)">${rs(feeDue(s))}</b><span>Baaki</span></div></div><div class="card" style="margin-top:12px"><h3>Payment history</h3>${feeHistory(s.id,false)}</div>`};
+VIEWS.parent_fees=()=>{const s=myS();return `<div class="grid"><div class="stat"><b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b><span>Kul fees</span></div><div class="stat"><b style="color:var(--g)">${rs(paid(s.id))}</b><span>Jama</span></div><div class="stat"><b style="color:var(--r)">${rs(feeDue(s))}</b><span>Baaki</span></div></div>${onlinePayCard(s)}<div class="card" style="margin-top:12px"><h3>Payment history</h3>${feeHistory(s.id,false)}</div>`};
 
 // ---------- RESULTS ----------
 let rExam="";
@@ -362,7 +386,7 @@ VIEWS.student_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("s
 VIEWS.teacher_home=()=>{const t=myT(),c=t.cls,rec=c?db.attendance[c+"|"+today()]||{}:{};
  return `<div class="grid"><div class="stat"><b>${c?clsName(c):"-"}</b><span>Meri class</span></div><div class="stat"><b>${c?stuOf(c).length:0}</b><span>Students</span></div><div class="stat"><b>${Object.keys(rec).length?Object.values(rec).filter(v=>v!="A").length+"/"+Object.keys(rec).length:"Baaki"}</b><span>Aaj attendance</span></div></div>`+VIEWS.teacher_notices()};
 VIEWS.teacher_students=()=>{const c=myT().cls;return `<div class="card"><h3>${c?clsName(c):"Class assign nahi"}</h3><div class="tw"><table><tr><th>Roll</th><th>Naam</th><th>Pita</th><th>Mobile</th><th>Att.</th></tr>${(c?stuOf(c):[]).map(s=>`<tr><td>${esc(s.roll)}</td><td><div class="ph">${av(s.id,32)}${esc(s.name)}</div></td><td>${esc(s.father)}</td><td><a href="tel:${esc(s.mobile)}">${esc(s.mobile)}</a></td><td>${attStats(s.id).pct}%</td></tr>`).join("")}</table></div></div>`};
-function kidHome(){const s=myS(),a=attStats(s.id);return `<div class="card ph">${av(s.id,72)}<div><h3>${esc(s.name)}</h3><p class="muted">${clsName(s.cls)}-${esc(s.sec)} · Roll ${esc(s.roll)} · Adm ${esc(s.adm)}<br>Pita: ${esc(s.father)}</p></div></div>
+function kidHome(){const s=myS(),a=attStats(s.id);return `<div class="card ph">${av(s.id,72)}<div><h3>${esc(s.name)}</h3><p class="muted">${clsName(s.cls)}-${esc(s.sec)} · Roll ${esc(s.roll)} · Adm ${esc(s.adm)}</p><div class="ph" style="margin-top:6px">${av(s.id+"_f",40)}<span>Pita: <b>${esc(s.father)}</b></span></div></div></div>
  <div class="grid"><div class="stat"><b>${a.pct}%</b><span>Attendance</span></div>${user.role=="parent"?`<div class="stat"><b style="color:${feeDue(s)>0?"var(--r)":"var(--g)"}">${rs(feeDue(s))}</b><span>Fees baaki</span></div>`:""}<div class="stat"><b>${db.homework.filter(h=>h.cls==s.cls&&h.date==today()).length}</b><span>Aaj ka homework</span></div></div>`+VIEWS[user.role+"_notices"]()}
 VIEWS.parent_home=VIEWS.student_home=kidHome;
 const GAL=["2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg","2025/07/GFPS-Topper-2025-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2024/09/4-1-1024x461.jpeg","2024/09/1-1024x405.jpg"];
