@@ -86,9 +86,12 @@ th{background:#f8fafc;font-size:12px;color:var(--m)}
 .notice b{display:block}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;z-index:99;font-size:14px}
 @media print{header,nav,.btn,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
-.dg{margin-top:12px}.dh{font-weight:700;font-size:14px;color:#0b3d91;margin-bottom:6px}.dg video{width:100%;max-height:360px;border-radius:10px;background:#000;margin-bottom:6px}
-.msh{display:flex;gap:10px;align-items:center;border-bottom:2px solid #0b3d91;padding-bottom:8px;margin-bottom:10px}.msh img{width:54px;height:54px;object-fit:contain}.msh small{display:block;color:#555}.mst{font-weight:700;color:#0b3d91;margin-top:2px}.msi{margin-bottom:10px;line-height:1.5}.sig{display:flex;justify-content:space-between;margin:28px 4px 8px;font-size:13px}.sig span{border-top:1px solid #333;padding-top:4px;min-width:110px;text-align:center}
-@media print{body.prm *{visibility:hidden}body.prm .ms.pon,body.prm .ms.pon *{visibility:visible}body.prm .ms.pon{position:absolute;left:0;top:0;width:100%;box-shadow:none}body.prm .np{display:none}}
+.xl{border-collapse:collapse;width:100%;min-width:560px}.xl th,.xl td{border:1px solid #94a3b8!important;padding:6px;text-align:center!important;font-size:13px;width:auto!important;color:#0f172a}.xl th{background:#1e3a8a!important;color:#fff!important}.xl tr:nth-child(even) td{background:#f1f5f9}.xl td:first-child{background:#e0e7ff!important;font-weight:700;color:#1e3a8a!important}.xl input{width:100%;min-width:70px;border:0;padding:4px;text-align:center;background:transparent;font-size:13px}.ms{border:2px solid #1e3a8a;border-radius:10px;padding:14px;background:#fff}.ms .hd{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:8px}.ms .hd img{width:54px;height:54px}.mgal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.mgal img,.mgal video{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#000}.mgal video{object-fit:contain}@media(min-width:800px){.mgal{grid-template-columns:repeat(4,1fr)}}
+.albs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.alb{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;display:flex;flex-direction:column;padding-bottom:8px}.alb img,.alb .ph0{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;font-size:48px;text-align:center}.alb b{padding:8px 10px 0}.alb span{padding:0 10px;font-size:12px}
+.soc{display:flex;justify-content:center;gap:18px;margin:16px 0 24px}.soc a{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img,video{-webkit-user-drag:none}
+.hbg{position:fixed;inset:0;z-index:-1;background:#0f172a}.hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}.hbg img.on{opacity:.8}
+body:has(.hbg) .card,body:has(.hbg) .notice,body:has(.hbg) .stat,body:has(.hbg) table,body:has(.hbg) tr,body:has(.hbg) td,body:has(.hbg) th,body:has(.hbg) .lead>div{background:transparent!important;box-shadow:none!important;border-color:rgba(255,255,255,.35)!important}body:has(.hbg) main,body:has(.hbg) main *{color:#fff!important;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 8px rgba(0,0,0,.9)}body:has(.hbg) main b,body:has(.hbg) main h2,body:has(.hbg) main h3{font-weight:800}body:has(.hbg) main a{color:#ffe066!important}body:has(.hbg) main .btn{background:rgba(0,0,0,.35)!important;border:1px solid #fff!important}body:has(.hbg) .hbg img.on{opacity:.8}
 </style>
 </head>
 <body>
@@ -105,31 +108,31 @@ const FB={apiKey:"AIzaSyALrG9dvPDBxOxP7Ri03M38ULMogSBSC40",authDomain:"gaurish-s
 firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const ADMIN_UID="NYoY4sVVldOSCilyhBvLmzp0UQI3",DOMAIN="gaurish.school";
-const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc"];
+const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc","busRoutes","drivers","gamePeriod","sportTime"];
 let db=blank(),user=null,tab="home",synced={},ready=false,unsub=null,noAuto=false;
-function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000}}
+function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000,busRoutes:[],drivers:[],gamePeriod:{},sportTime:{},msheets:{}}}
 function toDocs(d){const o={};SIMPLE.forEach(k=>o["k_"+k]=JSON.stringify(d[k]));
  const att={};for(const k in d.attendance){const m="att_"+(k.split("|")[1]||"0000-00").slice(0,7);(att[m]=att[m]||{})[k]=d.attendance[k]}for(const m in att)o[m]=JSON.stringify(att[m]);
  const pay={};(d.payments||[]).forEach(p=>{const m="pay_"+(p.date||"0000-00").slice(0,7);(pay[m]=pay[m]||[]).push(p)});for(const m in pay)o[m]=JSON.stringify(pay[m]);
- for(const e in d.marks)o["marks_"+e]=JSON.stringify(d.marks[e]);return o}
+ for(const e in d.marks)o["marks_"+e]=JSON.stringify(d.marks[e]);for(const c in d.msheets||{})if(d.msheets[c].length)o["ms_"+c]=JSON.stringify(d.msheets[c]);return o}
 function fromDocs(docs){const d=blank();
  for(const id in docs){let v;try{v=JSON.parse(docs[id])}catch(e){continue}
-  if(id.startsWith("k_"))d[id.slice(2)]=v;else if(id.startsWith("att_"))Object.assign(d.attendance,v);else if(id.startsWith("pay_"))d.payments.push(...v);else if(id.startsWith("marks_"))d.marks[id.slice(6)]=v}
+  if(id.startsWith("k_"))d[id.slice(2)]=v;else if(id.startsWith("att_"))Object.assign(d.attendance,v);else if(id.startsWith("pay_"))d.payments.push(...v);else if(id.startsWith("marks_"))d.marks[id.slice(6)]=v;else if(id.startsWith("ms_"))d.msheets[id.slice(3)]=v}
  d.settings=Object.assign(blank().settings,d.settings||{});return d}
 function save(){if(!ready)return;const o=toDocs(db);
- for(const id in o)if(o[id]!==synced[id]){synced[id]=o[id];fs.collection("data").doc(id).set({v:o[id]}).catch(e=>toast("Save nahi hua ("+e.code+")"))}
+ for(const id in o)if(o[id]!==synced[id]){synced[id]=o[id];fs.collection("data").doc(id).set({v:o[id]}).catch(e=>toast("Not saved ("+e.code+")"))}
  for(const id in synced)if(!(id in o)){delete synced[id];fs.collection("data").doc(id).delete().catch(()=>{})}}
 const editing=()=>{const a=document.activeElement;return a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName)};
 function startSync(cb){let first=true;if(unsub)unsub();
  unsub=fs.collection("data").onSnapshot(snap=>{const docs={};snap.forEach(x=>docs[x.id]=x.data().v);db=fromDocs(docs);synced=toDocs(db);ready=true;
-  if(first){first=false;cb()}else if(user&&!editing()&&!noAuto)render()},e=>toast("Data load nahi hua ("+e.code+")"))}
+  if(first){first=false;cb()}else if(user&&!editing()&&!noAuto)render()},e=>toast("Data did not load ("+e.code+")"))}
 const PH={},PH0="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e5e7eb"/><circle cx="20" cy="15" r="7" fill="#9ca3af"/><path d="M6 36c2-8 8-11 14-11s12 3 14 11z" fill="#9ca3af"/></svg>');
 const av=(id,z=40)=>`<img class="av" data-pid="${id}" src="${PH[id]||PH0}" style="width:${z}px;height:${z}px">`;
 function fillPhotos(){document.querySelectorAll("img[data-pid]").forEach(im=>{const id=im.dataset.pid;if(PH[id]){im.src=PH[id];return}if(PH[id]===null||PH["_"+id])return;PH["_"+id]=1;
  fs.collection("photos").doc(id).get().then(d=>{PH[id]=d.exists?d.data().v:null;if(PH[id])document.querySelectorAll(`img[data-pid="${id}"]`).forEach(x=>x.src=PH[id])}).catch(()=>{PH[id]=null})})}
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const z=240,c=document.createElement("canvas");c.width=c.height=z;const m=Math.min(im.width,im.height);
  c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);ok(c.toDataURL("image/jpeg",0.72))};im.src=r.result};r.readAsDataURL(file)})}
-async function savePhoto(id,file){if(!file)return;try{const v=await shrink(file);await fs.collection("photos").doc(id).set({v});PH[id]=v;fillPhotos()}catch(e){toast("Photo save nahi hui ("+(e.code||"error")+")")}}
+async function savePhoto(id,file){if(!file)return;try{const v=await shrink(file);await fs.collection("photos").doc(id).set({v});PH[id]=v;fillPhotos()}catch(e){toast("Photo not saved ("+(e.code||"error")+")")}}
 function delPhoto(id){delete PH[id];fs.collection("photos").doc(id).delete().catch(()=>{})}
 const slug=x=>String(x).toLowerCase().trim().replace(/[^a-z0-9._-]/g,"-");
 const API="https://identitytoolkit.googleapis.com/v1/accounts:";
@@ -137,7 +140,7 @@ async function makeAccount(email,pass,role,refId){
  const body=JSON.stringify({email,password:pass,returnSecureToken:true}),opt={method:"POST",headers:{"Content-Type":"application/json"},body};
  let r=await fetch(API+"signUp?key="+FB.apiKey,opt).then(r=>r.json()).catch(()=>({error:{message:"NETWORK"}}));
  if(r.error&&r.error.message=="EMAIL_EXISTS")r=await fetch(API+"signInWithPassword?key="+FB.apiKey,opt).then(r=>r.json()).catch(()=>({error:{message:"NETWORK"}}));
- if(r.error){toast(r.error.message.includes("PASSWORD")||r.error.message.includes("CREDENTIALS")?"Ye login pehle se kisi aur password se bana hai":"Login account nahi bana: "+r.error.message);return false}
+ if(r.error){toast(r.error.message.includes("PASSWORD")||r.error.message.includes("CREDENTIALS")?"This login already exists with a different password":"Login account not created: "+r.error.message);return false}
  await fs.collection("users").doc(r.localId).set({role,refId,email});return true}
 async function removeAccounts(refId){try{const q=await fs.collection("users").where("refId","==",refId).get();q.forEach(d=>d.ref.delete())}catch(e){}}
 const $=s=>document.querySelector(s);
@@ -163,13 +166,13 @@ function loginView(){
  <label>${lrole=="admin"||lrole=="teacher"?"Username":"Admission No."}</label><input id="lu">
  <label>${lrole=="admin"||lrole=="teacher"?"Password":"Date of Birth"}</label><input id="lp" type="${lrole=="admin"||lrole=="teacher"?"password":"date"}">
  <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
- <p class="muted">${lrole=="admin"?"Admin username: admin":lrole=="teacher"?"Teacher ka login Admin banata hai.":"Admission No. aur janm tithi se login karein."}</p></div></main>`;
+ <p class="muted">${lrole=="admin"?"Admin username: admin":lrole=="teacher"?"Teacher logins are created by the Admin.":"Login with Admission No. and date of birth."}</p></div></main>`;
 }
 async function doLogin(){
- const u=$("#lu").value.trim(),p=$("#lp").value.trim();if(!u||!p)return toast("Details bhariye");
+ const u=$("#lu").value.trim(),p=$("#lp").value.trim();if(!u||!p)return toast("Fill in the details");
  const email=lrole=="admin"?(u.includes("@")?u:slug(u)+"@"+DOMAIN):lrole=="teacher"?"t."+slug(u)+"@"+DOMAIN:"s."+slug(u)+"@"+DOMAIN;
- sessionStorage.setItem("gs_role",lrole);toast("Login ho raha hai...");
- try{await auth.signInWithEmailAndPassword(email,p)}catch(e){toast(e.code=="auth/network-request-failed"?"Internet check karein":"Galat login details")}
+ sessionStorage.setItem("gs_role",lrole);toast("Logging in...");
+ try{await auth.signInWithEmailAndPassword(email,p)}catch(e){toast(e.code=="auth/network-request-failed"?"Check your internet":"Wrong login details")}
 }
 function logout(){auth.signOut()}
 const WS="https://gaurishfuturisticschool.com",UP=WS+"/wp-content/uploads/";
@@ -192,7 +195,7 @@ function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-A
  <p><b>How to enroll:</b></p><ul><li><b>Visit our school</b> – tour our facilities and meet our caring and experienced teachers.</li><li><b>Complete the enrollment form</b> – submit the required documents, including your child's birth certificate and immunization records.</li><li><b>Secure your child's spot</b> – pay the registration fee to guarantee your child's place.</li></ul>
  <div class="lk"><a href="${WS}/admissions/" target="_blank">Apply Online / Enroll Now →</a></div></div></details>
  <details><summary>🎉 Events & Activities</summary><div class="bd"><ul><li>Annual Day Celebration 2025</li><li>Saraswati Puja Celebration 2025</li><li>Educational Tour 2024</li><li>Janmashtami Celebration 2024</li><li>Independence Day Celebration 2024</li><li>Teacher's Day Celebration 2024</li><li>Annual Science Exhibition 2023</li><li>School Assemblies</li></ul></div></details>
- <details><summary>🖼️ Photos & Videos</summary><div class="bd">${dateGal()}</div></details>
+ <details><summary>🖼️ School Gallery</summary><div class="bd"><div class="gal">${g.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy"></a>`).join("")}</div></div></details>
  <details><summary>📞 Contact Us</summary><div class="bd"><p>Gaurish Higher Secondary School<br>Near Govt. Middle School, Khekhada, District Singrauli (M.P.) 486886</p><div class="lk"><a href="tel:9713539713">📞 9713539713</a><a href="tel:8120820014">📞 8120820014</a><a href="https://www.google.com/maps/search/?api=1&query=Gaurish+Higher+Secondary+School+Khekhada+Singrauli" target="_blank">📍 View on Map</a></div></div></details>
  <details><summary>🔗 School Website</summary><div class="bd lk"><a href="${WS}/" target="_blank">Website Home</a><a href="${WS}/management-fees/" target="_blank">Pay School Fees</a><a href="${WS}/student-registration/" target="_blank">Student Registration</a><a href="${WS}/events/" target="_blank">Events</a><a href="${WS}/gallery/" target="_blank">Media News</a></div></details>
  <p class="muted" style="text-align:center;margin:16px">© Gaurish Higher Secondary School</p></div>`;document.body.appendChild(d);history.pushState({t:tab,s:1},"")}
@@ -200,27 +203,27 @@ function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-A
 auth.onAuthStateChanged(async u=>{
  if(!u){user=null;ready=false;if(prUnsub){prUnsub();prUnsub=null;PR=[]}if(unsub){unsub();unsub=null}loginView();return}
  let prof=null;const pk="gs_prof_"+u.uid;if(u.uid==ADMIN_UID)prof={role:"admin"};else{try{prof=JSON.parse(localStorage.getItem(pk))}catch(e){}if(!prof){try{const d=await fs.collection("users").doc(u.uid).get();if(d.exists){prof=d.data();localStorage.setItem(pk,JSON.stringify(prof))}}catch(e){}}}
- if(!prof){toast("Ye account active nahi hai");auth.signOut();return}
+ if(!prof){toast("This account is not active");auth.signOut();return}
  startSync(()=>{let r=prof.role;
   if(r=="admin")user={role:"admin",name:"Admin"};
   else if(r=="teacher"){const t=db.teachers.find(t=>t.id==prof.refId);user={role:"teacher",id:prof.refId,name:t?t.name:"Teacher"}}
-  else{const s=stu(prof.refId);if(!s){toast("Student record nahi mila");auth.signOut();return}const rr=sessionStorage.getItem("gs_role");user={role:rr=="parent"?"parent":"student",id:s.id,name:s.name}}
+  else{const s=stu(prof.refId);if(!s){toast("Student record not found");auth.signOut();return}const rr=sessionStorage.getItem("gs_role");user={role:rr=="parent"?"parent":"student",id:s.id,name:s.name}}
   tab="home";history.replaceState({t:"home"},"");render()})
 });
 
 // ---------- SHELL ----------
-const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️"};
-function go(k){sideNav(0);if(k==tab)return;tab=k;history.pushState({t:k},"");render();scrollTo(0,0)}
+const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️",busroute:"🚌",driver:"🧑‍✈️",gameperiod:"⚽",sporttime:"🏃",gallery:"🖼️",stafflist:"👩‍🏫"};
+function go(k){sideNav(0);if(k=="gallery"&&!go.k)ALB="";go.k=0;if(k==tab){if(k=="gallery")render();return}tab=k;history.pushState({t:k},"");render();scrollTo(0,0)}
 function back(){history.back()}
 addEventListener("popstate",e=>{const sh=document.querySelector(".sheet");if(sh){sh.remove();return}if(document.querySelector("#side.open")){sideNav(0)}if(!user)return;tab=(e.state&&e.state.t)||"home";render()});
 function sideNav(o){$("#side").classList.toggle("open",o);$("#navbg").classList.toggle("open",o)}
-const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"],["settings","Settings"]],
- teacher:[["home","Dashboard"],["attendance","Attendance"],["results","Marks"],["homework","Homework"],["notices","Notices"],["students","My Class"]],
- parent:[["home","Home"],["attendance","Attendance"],["fees","Fees"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]],
- student:[["home","Home"],["attendance","Attendance"],["results","Results"],["homework","Homework"],["timetable","Timetable"],["notices","Notices"]]};
+const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["settings","Settings"]],
+ teacher:[["home","Dashboard"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["students","My Class"]],
+ parent:[["home","Home"],["attendance","Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]],
+ student:[["home","Home"],["attendance","Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]]};
 function render(){
  noAuto=false;if(!user)return loginView();
- $("#app").innerHTML=`<header><button class="dots mb" onclick="sideNav(1)" aria-label="Menu">☰</button>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button onclick="logout()">Logout</button><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
+ $("#app").innerHTML=`<header><button class="dots mb" onclick="sideNav(1)" aria-label="Menu">☰</button>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
  <div class="navbg" id="navbg" onclick="sideNav(0)"></div><nav class="side" id="side"><div class="nh">${user.id?av(user.id,44):'<img src="logo.png">'}<div><b>${esc(user.name)}</b><br><small>${user.role}</small></div></div>${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="go('${k}')"><span>${TICON[k]||"•"}</span>${l}</button>`).join("")}<button onclick="logout()"><span>🚪</span>Logout</button></nav><main id="m"></main>`;
  const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab],tl=(TABS[user.role].find(x=>x[0]==tab)||[])[1]||"";$("#m").innerHTML=`<h2 class="pgt">${TICON[tab]||""} ${tl}</h2>`+(fn?fn():"");window.scrollTo(0,0);setTimeout(fillPhotos,0);
 }
@@ -234,171 +237,286 @@ VIEWS.admin_classes=()=>`<div class="card" style=""><h3>Class-wise students</h3>
 VIEWS.admin_summary=()=>{const tot=db.students.reduce((a,s)=>a+(+(db.feeStructure[s.cls]||0))-(+s.discount||0),0),col=db.payments.reduce((a,p)=>a+ +p.amt,0);
  const k=Object.keys(db.attendance).filter(k=>k.endsWith(today()));let pr=0,ab=0;k.forEach(x=>Object.values(db.attendance[x]).forEach(v=>v=="A"?ab++:pr++));
  return `<div class="grid"><div class="stat"><b>${db.students.length}</b><span>Students</span></div><div class="stat"><b>${db.teachers.length}</b><span>Teachers</span></div>
- <div class="stat"><b>${pr}/${pr+ab}</b><span>Aaj present</span></div><div class="stat"><b>${rs(col)}</b><span>Fees collected</span></div><div class="stat"><b style="color:var(--r)">${rs(tot-col)}</b><span>Fees baaki</span></div></div>`};
-VIEWS.admin_home=()=>` <div class="card"><h3>Latest notices</h3>${visibleNotices("all").slice(0,3).map(n=>`<div class="notice"><b>${esc(n.title)}</b><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`;
+ <div class="stat"><b>${pr}/${pr+ab}</b><span>Present today</span></div><div class="stat"><b>${rs(col)}</b><span>Fees collected</span></div><div class="stat"><b style="color:var(--r)">${rs(tot-col)}</b><span>Fees due</span></div></div>`};
+VIEWS.admin_home=()=>` <div class="card"><h3>Latest notices</h3>${visibleNotices("all").slice(0,3).map(n=>`<div class="notice"><b>${esc(n.title)}</b><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">No notices</p>'}</div>`;
 
 let sFilter="",editStu=null;
 VIEWS.admin_students=()=>{const s=editStu?stu(editStu):{};const list=db.students.filter(x=>!sFilter||x.cls==sFilter).sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(+a.roll||0)-(+b.roll||0));
- return `<div class="card"><h3>${editStu?"Student edit karein":"Naya student"}</h3>
- <div class="row"><div><label>Admission No.*</label><input id="s_adm" value="${esc(s.adm)}"></div><div><label>Naam*</label><input id="s_name" value="${esc(s.name)}"></div></div>
- <div class="row"><div><label>Class*</label><select id="s_cls">${clsOpts(s.cls)}</select></div><div><label>Section</label><input id="s_sec" value="${esc(s.sec||"A")}"></div><div><label>Roll No.</label><input id="s_roll" type="number" value="${esc(s.roll)}"></div></div>
- <div class="row"><div><label>Pita ka naam</label><input id="s_father" value="${esc(s.father)}"></div><div><label>Mata ka naam</label><input id="s_mother" value="${esc(s.mother)}"></div></div>
- <div class="row"><div><label>Mobile</label><input id="s_mob" type="tel" value="${esc(s.mobile)}"></div><div><label>Janm tithi* (login)</label><input id="s_dob" type="date" value="${esc(s.dob)}"></div><div><label>Fee chhoot (₹)</label><input id="s_disc" type="number" value="${esc(s.discount||0)}"></div></div>
- <label>Pata</label><input id="s_addr" value="${esc(s.address)}">
- <div class="row"><div><label>Student ki photo</label><div class="ph">${editStu?av(editStu,56):""}<input id="s_photo" type="file" accept="image/*"></div></div><div><label>Pita ki photo</label><div class="ph">${editStu?av(editStu+"_f",56):""}<input id="s_fphoto" type="file" accept="image/*"></div></div></div>
+ return `<div class="card"><h3>${editStu?"Edit student":"New student"}</h3>
+ <div class="row"><div><label>Admission No.*</label><input id="s_adm" value="${esc(s.adm)}"></div><div><label>Name*</label><input id="s_name" value="${esc(s.name)}"></div></div>
+ <div class="row"><div><label>Class*</label><select id="s_cls">${clsOpts(s.cls)}</select></div><div><label>Section</label><input id="s_sec" value="${esc(s.sec||"A")}"></div><div><label>Roll No.*</label><input id="s_roll" type="number" value="${esc(s.roll)}"></div></div>
+ <div class="row"><div><label>Father's name</label><input id="s_father" value="${esc(s.father)}"></div><div><label>Mother's name</label><input id="s_mother" value="${esc(s.mother)}"></div></div>
+ <div class="row"><div><label>Mobile</label><input id="s_mob" type="tel" value="${esc(s.mobile)}"></div><div><label>Date of Birth* (login)</label><input id="s_dob" type="date" value="${esc(s.dob)}"></div><div><label>Fee discount (₹)</label><input id="s_disc" type="number" value="${esc(s.discount||0)}"></div></div>
+ <label>Address</label><input id="s_addr" value="${esc(s.address)}">
+ <div class="row"><div><label>Bus Route</label><select id="s_bus"><option value="">No bus</option>${(db.busRoutes||[]).map(r=>`<option value="${r.id}" ${r.id==s.bus?"selected":""}>${esc(r.name)}</option>`).join("")}</select></div><div><label>Bus Stop (pickup point)</label><input id="s_stop" value="${esc(s.stop)}"></div></div>
+ <div class="row"><div><label>Student Photo</label><div class="ph">${editStu?av(editStu,56):""}<input id="s_photo" type="file" accept="image/*"></div></div><div><label>Father's Photo</label><div class="ph">${editStu?av(editStu+"_f",56):""}<input id="s_fphoto" type="file" accept="image/*"></div></div></div>
  <button class="btn g" onclick="saveStu()">Save</button> ${editStu?'<button class="btn o" onclick="editStu=null;render()">Cancel</button>':""}</div>
  <div class="card"><h3>Students (${list.length})</h3><select onchange="sFilter=this.value;render()">${clsOpts(sFilter,1)}</select>
- <div class="tw"><table><tr><th>Adm</th><th>Naam</th><th>Class</th><th>Roll</th><th>Mobile</th><th></th></tr>${list.map(x=>`<tr><td>${esc(x.adm)}</td><td><div class="ph">${av(x.id,36)}<div>${esc(x.name)}<br><span class="muted">${esc(x.father)}</span></div></div></td><td>${clsName(x.cls)}-${esc(x.sec)}</td><td>${esc(x.roll)}</td><td>${esc(x.mobile)}</td><td><button class="btn sm o" onclick="editStu='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delStu('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
-async function saveStu(){const g=i=>$("#"+i).value.trim();const pf=$("#s_photo").files[0],ff=$("#s_fphoto").files[0];if(!g("s_adm")||!g("s_name")||!g("s_dob"))return toast("Admission No., naam, janm tithi zaroori");
- if(db.students.some(x=>x.adm==g("s_adm")&&x.id!=editStu))return toast("Ye Admission No. pehle se hai");
- const o={adm:g("s_adm"),name:g("s_name"),cls:g("s_cls"),sec:g("s_sec"),roll:g("s_roll"),father:g("s_father"),mother:g("s_mother"),mobile:g("s_mob"),dob:g("s_dob"),discount:g("s_disc"),address:g("s_addr")};
+ <div class="tw"><table><tr><th>Adm</th><th>Name</th><th>Class</th><th>Roll</th><th>Mobile</th><th></th></tr>${list.map(x=>`<tr><td>${esc(x.adm)}</td><td><div class="ph">${av(x.id,36)}<div>${esc(x.name)}<br><span class="muted">${esc(x.father)}</span></div></div></td><td>${clsName(x.cls)}-${esc(x.sec)}</td><td>${esc(x.roll)}</td><td>${esc(x.mobile)}</td><td><button class="btn sm o" onclick="editStu='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delStu('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
+async function saveStu(){const g=i=>$("#"+i).value.trim();const pf=$("#s_photo").files[0],ff=$("#s_fphoto").files[0];if(!g("s_adm")||!g("s_name")||!g("s_dob")||!g("s_roll"))return toast("Admission No., name, roll no. and date of birth are required");
+ if(db.students.some(x=>x.adm==g("s_adm")&&x.id!=editStu))return toast("This Admission No. already exists");
+ const o={adm:g("s_adm"),name:g("s_name"),cls:g("s_cls"),sec:g("s_sec"),roll:g("s_roll"),father:g("s_father"),mother:g("s_mother"),mobile:g("s_mob"),dob:g("s_dob"),discount:g("s_disc"),address:g("s_addr"),bus:$("#s_bus").value,stop:g("s_stop")};
  let id=editStu,old=editStu?{...stu(editStu)}:null;
  if(editStu)Object.assign(stu(editStu),o);else{id=uid();db.students.push({id,...o})}save();editStu=null;render();await savePhoto(id,pf);await savePhoto(id+"_f",ff);
- if(!old||old.adm!=o.adm||old.dob!=o.dob){if(old&&old.adm!=o.adm)await removeAccounts(id);const ok=await makeAccount("s."+slug(o.adm)+"@"+DOMAIN,o.dob,"student",id);toast(ok?"Saved · login: "+o.adm+" + janm tithi":"Saved, par login nahi bana")}else toast("Saved")}
-function delStu(id){if(confirm("Student delete karein?")){db.students=db.students.filter(s=>s.id!=id);save();removeAccounts(id);delPhoto(id);render()}}
+ if(!old||old.adm!=o.adm||old.dob!=o.dob){if(old&&old.adm!=o.adm)await removeAccounts(id);const ok=await makeAccount("s."+slug(o.adm)+"@"+DOMAIN,o.dob,"student",id);toast(ok?"Saved · login: "+o.adm+" + date of birth":"Saved, but login was not created")}else toast("Saved")}
+function delStu(id){if(confirm("Delete this student?")){db.students=db.students.filter(s=>s.id!=id);save();removeAccounts(id);delPhoto(id);render()}}
 
 let editT=null;
 VIEWS.admin_teachers=()=>{const t=editT?db.teachers.find(x=>x.id==editT):{};
- return `<div class="card"><h3>${editT?"Teacher edit":"Naya teacher"}</h3>
- <div class="row"><div><label>Naam*</label><input id="t_name" value="${esc(t.name)}"></div><div><label>Mobile</label><input id="t_mob" value="${esc(t.mobile)}"></div></div>
+ return `<div class="card"><h3>${editT?"Edit teacher":"New teacher"}</h3>
+ <div class="row"><div><label>Name*</label><input id="t_name" value="${esc(t.name)}"></div><div><label>Mobile</label><input id="t_mob" value="${esc(t.mobile)}"></div></div>
  <div class="row"><div><label>Class Teacher of</label><select id="t_cls"><option value="">--</option>${clsOpts(t.cls)}</select></div><div><label>Subject</label><input id="t_sub" value="${esc(t.subject)}"></div></div>
  <div class="row"><div><label>Username*</label><input id="t_user" value="${esc(t.user)}"></div><div><label>Password*</label><input id="t_pass" value="${esc(t.pass)}"></div></div>
  <label>Photo</label><div class="ph">${editT?av(editT,56):""}<input id="t_photo" type="file" accept="image/*"></div>
  <button class="btn g" onclick="saveT()">Save</button> ${editT?'<button class="btn o" onclick="editT=null;render()">Cancel</button>':""}</div>
- <div class="card"><h3>Teachers (${db.teachers.length})</h3><div class="tw"><table><tr><th>Naam</th><th>Class</th><th>Subject</th><th>Login</th><th></th></tr>${db.teachers.map(x=>`<tr><td><div class="ph">${av(x.id,36)}<div>${esc(x.name)}<br><span class="muted">${esc(x.mobile)}</span></div></div></td><td>${x.cls?clsName(x.cls):"-"}</td><td>${esc(x.subject)}</td><td>${esc(x.user)}</td><td><button class="btn sm o" onclick="editT='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delT('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
-async function saveT(){const g=i=>$("#"+i).value.trim();const pf=$("#t_photo").files[0];if(!g("t_name")||!g("t_user")||!g("t_pass"))return toast("Naam, username, password zaroori");
- if(g("t_pass").length<6)return toast("Password kam se kam 6 akshar ka ho");
- if(db.teachers.some(x=>slug(x.user)==slug(g("t_user"))&&x.id!=editT))return toast("Username pehle se hai");
+ <div class="card"><h3>Teachers (${db.teachers.length})</h3><div class="tw"><table><tr><th>Name</th><th>Class</th><th>Subject</th><th>Login</th><th></th></tr>${db.teachers.map(x=>`<tr><td><div class="ph">${av(x.id,36)}<div>${esc(x.name)}<br><span class="muted">${esc(x.mobile)}</span></div></div></td><td>${x.cls?clsName(x.cls):"-"}</td><td>${esc(x.subject)}</td><td>${esc(x.user)}</td><td><button class="btn sm o" onclick="editT='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delT('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
+async function saveT(){const g=i=>$("#"+i).value.trim();const pf=$("#t_photo").files[0];if(!g("t_name")||!g("t_user")||!g("t_pass"))return toast("Name, username and password are required");
+ if(g("t_pass").length<6)return toast("Password must be at least 6 characters");
+ if(db.teachers.some(x=>slug(x.user)==slug(g("t_user"))&&x.id!=editT))return toast("Username already exists");
  const o={name:g("t_name"),mobile:g("t_mob"),cls:g("t_cls"),subject:g("t_sub"),user:slug(g("t_user")),pass:g("t_pass")};
  let id=editT,old=editT?{...db.teachers.find(x=>x.id==editT)}:null;
  if(editT)Object.assign(db.teachers.find(x=>x.id==editT),o);else{id=uid();db.teachers.push({id,...o})}save();editT=null;render();await savePhoto(id,pf);
- if(!old||old.user!=o.user||old.pass!=o.pass){if(old&&old.user!=o.user)await removeAccounts(id);const ok=await makeAccount("t."+o.user+"@"+DOMAIN,o.pass,"teacher",id);toast(ok?"Saved · login: "+o.user:"Saved, par login nahi bana. Naya username try karein")}else toast("Saved")}
+ if(!old||old.user!=o.user||old.pass!=o.pass){if(old&&old.user!=o.user)await removeAccounts(id);const ok=await makeAccount("t."+o.user+"@"+DOMAIN,o.pass,"teacher",id);toast(ok?"Saved · login: "+o.user:"Saved, but login was not created. Try a new username")}else toast("Saved")}
 function delT(id){if(confirm("Delete?")){db.teachers=db.teachers.filter(t=>t.id!=id);save();removeAccounts(id);delPhoto(id);render()}}
 
 // ---------- ATTENDANCE ----------
 let aCls="",aDate=today();
-function attendanceTaker(){const c=aCls||(user.role=="teacher"?myT().cls:"1");if(!c)return '<div class="card"><p class="muted">Aapko koi class assign nahi hai. Admin se class assign karwayein.</p></div>';
+function attendanceTaker(){const c=aCls||(user.role=="teacher"?myT().cls:"1");if(!c)return '<div class="card"><p class="muted">No class is assigned to you. Please ask the Admin to assign one.</p></div>';
  const k=c+"|"+aDate,rec=db.attendance[k]||{},list=stuOf(c);
  return `<div class="card"><h3>Attendance lagayein</h3><div class="row"><div><label>Class</label><select onchange="aCls=this.value;render()">${clsOpts(c)}</select></div><div><label>Date</label><input type="date" value="${aDate}" onchange="aDate=this.value;render()"></div></div>
- <div style="margin-top:10px"><button class="btn sm g" onclick="markAll('${c}','P')">Sab Present</button></div>
- <div class="tw"><table><tr><th>Roll</th><th>Naam</th><th>P / A / L</th></tr>${list.map(s=>`<tr><td>${esc(s.roll)}</td><td><div class="ph">${av(s.id,32)}${esc(s.name)}</div></td><td class="att">${["P","A","L"].map(v=>`<button class="${v} ${rec[s.id]==v?"on":""}" onclick="mark('${c}','${s.id}','${v}')">${v}</button>`).join("")}</td></tr>`).join("")||'<tr><td colspan=3 class="muted">Is class me student nahi</td></tr>'}</table></div>
- <p class="muted">P ${Object.values(rec).filter(v=>v=="P").length} · A ${Object.values(rec).filter(v=>v=="A").length} · L ${Object.values(rec).filter(v=>v=="L").length} — tap karte hi save hota hai</p></div>`}
+ <div style="margin-top:10px"><button class="btn sm g" onclick="markAll('${c}','P')">All Present</button></div>
+ <div class="tw"><table><tr><th>Roll</th><th>Name</th><th>P / A / L</th></tr>${list.map(s=>`<tr><td>${esc(s.roll)}</td><td><div class="ph">${av(s.id,32)}${esc(s.name)}</div></td><td class="att">${["P","A","L"].map(v=>`<button class="${v} ${rec[s.id]==v?"on":""}" onclick="mark('${c}','${s.id}','${v}')">${v}</button>`).join("")}</td></tr>`).join("")||'<tr><td colspan=3 class="muted">No students in this class</td></tr>'}</table></div>
+ <p class="muted">P ${Object.values(rec).filter(v=>v=="P").length} · A ${Object.values(rec).filter(v=>v=="A").length} · L ${Object.values(rec).filter(v=>v=="L").length} — saves on tap</p></div>`}
 function mark(c,id,v){const k=c+"|"+aDate;(db.attendance[k]=db.attendance[k]||{})[id]=v;save();render()}
 function markAll(c,v){const k=c+"|"+aDate;db.attendance[k]=db.attendance[k]||{};stuOf(c).forEach(s=>db.attendance[k][s.id]=v);save();render()}
 VIEWS.admin_attendance=()=>attendanceTaker()+attReport();
 VIEWS.teacher_attendance=()=>attendanceTaker()+attReport();
 function attReport(){const c=aCls||(user.role=="teacher"?myT().cls:"1");if(!c)return"";
- return `<div class="card"><h3>Attendance report – ${clsName(c)}</h3><div class="tw"><table><tr><th>Naam</th><th>Present</th><th>Total</th><th>%</th></tr>${stuOf(c).map(s=>{const a=attStats(s.id);return`<tr><td>${esc(s.name)}</td><td>${a.p}</td><td>${a.t}</td><td><span class="pill ${a.pct>=75?"P":"A"}">${a.pct}%</span></td></tr>`}).join("")}</table></div></div>`}
+ return `<div class="card"><h3>Attendance report – ${clsName(c)}</h3><div class="tw"><table><tr><th>Name</th><th>Present</th><th>Total</th><th>%</th></tr>${stuOf(c).map(s=>{const a=attStats(s.id);return`<tr><td>${esc(s.name)}</td><td>${a.p}</td><td>${a.t}</td><td><span class="pill ${a.pct>=75?"P":"A"}">${a.pct}%</span></td></tr>`}).join("")}</table></div></div>`}
 function myAttendance(){const s=myS(),a=attStats(s.id),rows=Object.keys(db.attendance).filter(k=>k.startsWith(s.cls+"|")&&db.attendance[k][s.id]).sort().reverse();
- return `<div class="grid"><div class="stat"><b>${a.pct}%</b><span>Attendance</span></div><div class="stat"><b>${a.p}</b><span>Present din</span></div><div class="stat"><b>${a.t-a.p}</b><span>Absent din</span></div></div>
- <div class="card" style="margin-top:12px"><h3>Din-wise</h3><table>${rows.map(k=>`<tr><td>${k.split("|")[1]}</td><td><span class="pill ${db.attendance[k][s.id]}">${{P:"Present",A:"Absent",L:"Leave"}[db.attendance[k][s.id]]}</span></td></tr>`).join("")||'<tr><td class="muted">Abhi record nahi</td></tr>'}</table></div>`}
+ return `<div class="grid"><div class="stat"><b>${a.pct}%</b><span>Attendance</span></div><div class="stat"><b>${a.p}</b><span>Present days</span></div><div class="stat"><b>${a.t-a.p}</b><span>Absent days</span></div></div>
+ <div class="card" style="margin-top:12px"><h3>Day-wise</h3><table>${rows.map(k=>`<tr><td>${k.split("|")[1]}</td><td><span class="pill ${db.attendance[k][s.id]}">${{P:"Present",A:"Absent",L:"Leave"}[db.attendance[k][s.id]]}</span></td></tr>`).join("")||'<tr><td class="muted">No record yet</td></tr>'}</table></div>`}
 VIEWS.parent_attendance=VIEWS.student_attendance=myAttendance;
 
 // ---------- FEES ----------
 let fStu="",fCls="";
 VIEWS.admin_fees=()=>{const s=fStu?stu(fStu):null;const list=fCls?stuOf(fCls):db.students;
- return prAdminCard()+`<div class="card"><h3>Class-wise saalana fees (${db.settings.session})</h3><div class="grid">${CLASSES.map(c=>`<div><label>${clsName(c)}</label><input type="number" value="${db.feeStructure[c]||""}" onchange="db.feeStructure['${c}']=+this.value;save()"></div>`).join("")}</div><p class="muted">Badlte hi save ho jata hai.</p></div>
- <div class="card"><h3>Fees jama karein</h3><div class="row"><div><label>Class</label><select onchange="fCls=this.value;fStu='';render()">${clsOpts(fCls,1)}</select></div><div><label>Student</label><select onchange="fStu=this.value;render()"><option value="">-- chunein --</option>${list.map(x=>`<option value="${x.id}" ${x.id==fStu?"selected":""}>${esc(x.name)} (${esc(x.adm)})</option>`).join("")}</select></div></div>
- ${s?`<p>Kul fees: <b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b> · Jama: <b style="color:var(--g)">${rs(paid(s.id))}</b> · Baaki: <b style="color:var(--r)">${rs(feeDue(s))}</b></p>
- <div class="row"><div><label>Rakam (₹)</label><input id="f_amt" type="number"></div><div><label>Date</label><input id="f_date" type="date" value="${today()}"></div><div><label>Mode</label><select id="f_mode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Cheque</option></select></div></div>
- <label>Note (jaise: April-June)</label><input id="f_note"><button class="btn g" onclick="payFee()">Jama karein + Receipt</button>${feeHistory(s.id,true)}`:""}</div>
- <div class="card"><h3>Baaki fees list</h3><div class="tw"><table><tr><th>Naam</th><th>Class</th><th>Mobile</th><th>Baaki</th></tr>${db.students.filter(x=>feeDue(x)>0).sort((a,b)=>feeDue(b)-feeDue(a)).map(x=>`<tr><td>${esc(x.name)}</td><td>${clsName(x.cls)}</td><td>${esc(x.mobile)}</td><td style="color:var(--r)"><b>${rs(feeDue(x))}</b></td></tr>`).join("")||'<tr><td colspan=4 class="muted">Sab fees jama hai 🎉</td></tr>'}</table></div></div>`};
+ return prAdminCard()+`<div class="card"><h3>Class-wise annual fees (${db.settings.session})</h3><div class="grid">${CLASSES.map(c=>`<div><label>${clsName(c)}</label><input type="number" value="${db.feeStructure[c]||""}" onchange="db.feeStructure['${c}']=+this.value;save()"></div>`).join("")}</div><p class="muted">Saves automatically when changed.</p></div>
+ <div class="card"><h3>Collect fees</h3><div class="row"><div><label>Class</label><select onchange="fCls=this.value;fStu='';render()">${clsOpts(fCls,1)}</select></div><div><label>Student</label><select onchange="fStu=this.value;render()"><option value="">-- Select --</option>${list.map(x=>`<option value="${x.id}" ${x.id==fStu?"selected":""}>${esc(x.name)} (${esc(x.adm)})</option>`).join("")}</select></div></div>
+ ${s?`<p>Total fees: <b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b> · Paid: <b style="color:var(--g)">${rs(paid(s.id))}</b> · Due: <b style="color:var(--r)">${rs(feeDue(s))}</b></p>
+ <div class="row"><div><label>Amount (₹)</label><input id="f_amt" type="number"></div><div><label>Date</label><input id="f_date" type="date" value="${today()}"></div><div><label>Mode</label><select id="f_mode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Cheque</option></select></div></div>
+ <label>Note (e.g. April-June)</label><input id="f_note"><button class="btn g" onclick="payFee()">Collect + Receipt</button>${feeHistory(s.id,true)}`:""}</div>
+ <div class="card"><h3>Pending fees list</h3><div class="tw"><table><tr><th>Name</th><th>Class</th><th>Mobile</th><th>Due</th></tr>${db.students.filter(x=>feeDue(x)>0).sort((a,b)=>feeDue(b)-feeDue(a)).map(x=>`<tr><td>${esc(x.name)}</td><td>${clsName(x.cls)}</td><td>${esc(x.mobile)}</td><td style="color:var(--r)"><b>${rs(feeDue(x))}</b></td></tr>`).join("")||'<tr><td colspan=4 class="muted">All fees paid 🎉</td></tr>'}</table></div></div>`};
 
 // ---------- ONLINE FEE (UPI) ----------
 const UPI_ID="lavleshkumarvaishy396-3@oksbi",UPI_NAME="Gaurish Higher Secondary School";let PR=[],prUnsub=null;
 function ensurePR(){if(prUnsub||!auth.currentUser)return;const q=user.role=="admin"?fs.collection("payreq"):fs.collection("payreq").where("by","==",auth.currentUser.uid);
  prUnsub=q.onSnapshot(sn=>{PR=[];sn.forEach(d=>PR.push({id:d.id,...d.data()}));PR.sort((a,b)=>(b.t||0)-(a.t||0));if(tab=="fees"&&!(document.activeElement&&document.activeElement.tagName=="INPUT"))render()},e=>{})}
 function upiLink(s,amt){return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Fee "+s.adm+" "+s.name)}`}
-function payOnline(){const s=myS(),amt=+$("#u_amt").value;if(!amt||amt<1)return toast("Rakam daalein");location.href=upiLink(s,amt)}
-async function sendPR(){const s=myS(),amt=+$("#u_amt").value,utr=$("#u_utr").value.trim();if(!amt)return toast("Rakam daalein");if(utr.length<6)return toast("UPI Transaction ID / UTR daalein");
- if(PR.some(p=>p.utr==utr))return toast("Ye transaction pehle hi bheja ja chuka hai");
- try{await fs.collection("payreq").add({stuId:s.id,name:s.name,adm:s.adm,cls:s.cls,amt,utr,date:today(),by:auth.currentUser.uid,status:"pending",t:Date.now()});toast("Bhej diya! School check karke jama kar dega");$("#u_utr").value=""}catch(e){toast("Nahi bhej paye ("+(e.code||"error")+")")}}
+function payOnline(){const s=myS(),amt=+$("#u_amt").value;if(!amt||amt<1)return toast("Enter the amount");location.href=upiLink(s,amt)}
+async function sendPR(){const s=myS(),amt=+$("#u_amt").value,utr=$("#u_utr").value.trim();if(!amt)return toast("Enter the amount");if(utr.length<6)return toast("Enter the UPI Transaction ID / UTR");
+ if(PR.some(p=>p.utr==utr))return toast("This transaction is already submitted");
+ try{await fs.collection("payreq").add({stuId:s.id,name:s.name,adm:s.adm,cls:s.cls,amt,utr,date:today(),by:auth.currentUser.uid,status:"pending",t:Date.now()});toast("Sent! School will verify and mark it paid");$("#u_utr").value=""}catch(e){toast("Could not send ("+(e.code||"error")+")")}}
 async function prOk(id){const r=PR.find(x=>x.id==id);if(!r)return;const p={id:uid(),stuId:r.stuId,amt:+r.amt,date:r.date||today(),mode:"UPI",note:"Online UTR "+r.utr,rcpt:++db.rc};db.payments.push(p);save();
- try{await fs.collection("payreq").doc(id).update({status:"approved",pay:p.id})}catch(e){}toast("Fees jama ho gayi ✅")}
-async function prNo(id){if(!confirm("Ye payment reject karein?"))return;try{await fs.collection("payreq").doc(id).update({status:"rejected"})}catch(e){}}
-function prBadge(st){return st=="approved"?'<span class="pill P">Jama ✅</span>':st=="rejected"?'<span class="pill A">Reject</span>':'<span class="pill L">Check ho raha hai</span>'}
+ try{await fs.collection("payreq").doc(id).update({status:"approved",pay:p.id})}catch(e){}toast("Fee marked paid ✅")}
+async function prNo(id){if(!confirm("Reject this payment?"))return;try{await fs.collection("payreq").doc(id).update({status:"rejected"})}catch(e){}}
+function prBadge(st){return st=="approved"?'<span class="pill" style="background:#dcfce7;color:#166534">Paid ✅</span>':st=="rejected"?'<span class="pill" style="background:#fee2e2;color:#991b1b">Rejected</span>':'<span class="pill" style="background:#fef9c3;color:#854d0e">Verifying</span>'}
 function onlinePayCard(s){ensurePR();const due=feeDue(s),mine=PR.filter(p=>p.stuId==s.id);
- return `<div class="card" style="margin-top:12px"><h3>📲 Online fees bharein (UPI)</h3>
- <label>Kitni rakam (₹)</label><input id="u_amt" type="number" value="${due>0?due:""}">
- <button class="btn g" onclick="payOnline()">GPay / PhonePe / Paytm se Pay karein</button>
- <p class="muted" style="margin-top:8px">Ya ye QR scan karein:</p><img src="upi-qr.png" alt="UPI QR" style="width:200px;max-width:70%;display:block;margin:6px auto;border-radius:8px"><p class="muted" style="text-align:center">UPI ID: <b>${UPI_ID}</b></p>
- <hr><p><b>Pay karne ke baad</b> UPI app mein dikhne wala Transaction ID / UTR yahan daal kar bhejein:</p>
- <input id="u_utr" placeholder="UTR / Transaction ID (12 ankon ka)"><button class="btn" onclick="sendPR()">Payment ki jankari bhejein</button>
- ${mine.length?`<div class="tw" style="margin-top:10px"><table><tr><th>Date</th><th>Rakam</th><th>UTR</th><th>Status</th></tr>${mine.map(p=>`<tr><td>${p.date}</td><td>${rs(p.amt)}</td><td>${esc(p.utr)}</td><td>${prBadge(p.status)}</td></tr>`).join("")}</table></div>`:""}</div>`}
+ return `<div class="card" style="margin-top:12px"><h3>📲 Pay Fees Online (UPI)</h3>
+ <label>Amount (₹)</label><input id="u_amt" type="number" value="${due>0?due:""}">
+ <button class="btn g" onclick="payOnline()">Pay with GPay / PhonePe / Paytm</button>
+ <p class="muted" style="margin-top:8px">Or scan this QR:</p><img src="upi-qr.png" alt="UPI QR" style="width:200px;max-width:70%;display:block;margin:6px auto;border-radius:8px"><p class="muted" style="text-align:center">UPI ID: <b>${UPI_ID}</b></p>
+ <hr><p><b>After paying</b>, enter the Transaction ID / UTR shown in your UPI app:</p>
+ <input id="u_utr" placeholder="UTR / Transaction ID (12 digits)"><button class="btn" onclick="sendPR()">Submit Payment Details</button>
+ ${mine.length?`<div class="tw" style="margin-top:10px"><table><tr><th>Date</th><th>Amount</th><th>UTR</th><th>Status</th></tr>${mine.map(p=>`<tr><td>${p.date}</td><td>${rs(p.amt)}</td><td>${esc(p.utr)}</td><td>${prBadge(p.status)}</td></tr>`).join("")}</table></div>`:""}</div>`}
 function prAdminCard(){ensurePR();const pend=PR.filter(p=>p.status=="pending");
- return `<div class="card"><h3>📲 Online payments – check karein (${pend.length})</h3>${pend.length?`<div class="tw"><table><tr><th>Student</th><th>Rakam</th><th>UTR</th><th>Date</th><th></th></tr>${pend.map(p=>`<tr><td>${esc(p.name)}<br><span class="muted">${esc(p.adm)} · ${clsName(p.cls)}</span></td><td><b>${rs(p.amt)}</b></td><td>${esc(p.utr)}</td><td>${p.date}</td><td><button class="btn sm g" onclick="prOk('${p.id}')">✔ Jama</button> <button class="btn sm r" onclick="prNo('${p.id}')">✕</button></td></tr>`).join("")}</table></div><p class="muted">Apne UPI app / bank mein UTR milakar "Jama" dabayein – parent ke app mein turant jama dikh jayega.</p>`:'<p class="muted">Koi naya online payment nahi</p>'}</div>`}
-function payFee(){const amt=+$("#f_amt").value;if(!amt)return toast("Rakam daalein");const p={id:uid(),stuId:fStu,amt,date:$("#f_date").value,mode:$("#f_mode").value,note:$("#f_note").value,rcpt:++db.rc};db.payments.push(p);save();receipt(p.id)}
+ return `<div class="card"><h3>📲 Online Payments to Verify (${pend.length})</h3>${pend.length?`<div class="tw"><table><tr><th>Student</th><th>Amount</th><th>UTR</th><th>Date</th><th></th></tr>${pend.map(p=>`<tr><td>${esc(p.name)}<br><span class="muted">${esc(p.adm)} · ${clsName(p.cls)}</span></td><td><b>${rs(p.amt)}</b></td><td>${esc(p.utr)}</td><td>${p.date}</td><td><button class="btn sm g" onclick="prOk('${p.id}')">✔ Paid</button> <button class="btn sm r" onclick="prNo('${p.id}')">✕</button></td></tr>`).join("")}</table></div><p class="muted">Match the UTR in your UPI/bank app, then tap "Paid" – it shows as paid in the parent's app instantly.</p>`:'<p class="muted">No new online payments</p>'}</div>`}
+function payFee(){const amt=+$("#f_amt").value;if(!amt)return toast("Enter the amount");const p={id:uid(),stuId:fStu,amt,date:$("#f_date").value,mode:$("#f_mode").value,note:$("#f_note").value,rcpt:++db.rc};db.payments.push(p);save();receipt(p.id)}
 function feeHistory(id,admin){const ps=db.payments.filter(p=>p.stuId==id).sort((a,b)=>b.date.localeCompare(a.date));
- return `<div class="tw" style="margin-top:10px"><table><tr><th>Receipt</th><th>Date</th><th>Rakam</th><th>Mode</th><th></th></tr>${ps.map(p=>`<tr><td>#${p.rcpt}</td><td>${p.date}</td><td>${rs(p.amt)}</td><td>${esc(p.mode)}</td><td><button class="btn sm o" onclick="receipt('${p.id}')">Receipt</button>${admin?` <button class="btn sm r" onclick="delPay('${p.id}')">✕</button>`:""}</td></tr>`).join("")||'<tr><td colspan=5 class="muted">Koi payment nahi</td></tr>'}</table></div>`}
-function delPay(id){if(confirm("Payment delete karein?")){db.payments=db.payments.filter(p=>p.id!=id);save();render()}}
+ return `<div class="tw" style="margin-top:10px"><table><tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Mode</th><th></th></tr>${ps.map(p=>`<tr><td>#${p.rcpt}</td><td>${p.date}</td><td>${rs(p.amt)}</td><td>${esc(p.mode)}</td><td><button class="btn sm o" onclick="receipt('${p.id}')">Receipt</button>${admin?` <button class="btn sm r" onclick="delPay('${p.id}')">✕</button>`:""}</td></tr>`).join("")||'<tr><td colspan=5 class="muted">No payments</td></tr>'}</table></div>`}
+function delPay(id){if(confirm("Delete this payment?")){db.payments=db.payments.filter(p=>p.id!=id);save();render()}}
 function receipt(pid){noAuto=true;history.pushState({t:tab,r:1},"");const p=db.payments.find(x=>x.id==pid),s=stu(p.stuId);
  $("#m").innerHTML=`<div class="card" style="max-width:480px;margin:auto;text-align:center"><h3 style="margin-bottom:2px">${SCHOOL.name}</h3><div class="muted">${SCHOOL.addr}</div><hr><b>FEE RECEIPT #${p.rcpt}</b>
- <table style="margin-top:10px;text-align:left"><tr><td>Date</td><td>${p.date}</td></tr><tr><td>Student</td><td>${esc(s.name)}</td></tr><tr><td>Adm No.</td><td>${esc(s.adm)}</td></tr><tr><td>Class</td><td>${clsName(s.cls)}-${esc(s.sec)}</td></tr><tr><td>Pita</td><td>${esc(s.father)}</td></tr><tr><td>Note</td><td>${esc(p.note)}</td></tr><tr><td>Mode</td><td>${esc(p.mode)}</td></tr><tr><td><b>Rakam</b></td><td><b>${rs(p.amt)}</b></td></tr><tr><td>Baaki fees</td><td>${rs(feeDue(s))}</td></tr></table>
- <p style="margin-top:40px;text-align:right">________________<br><b>Principal</b></p><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Wapas</button></div>`}
-VIEWS.parent_fees=()=>{const s=myS();return `<div class="grid"><div class="stat"><b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b><span>Kul fees</span></div><div class="stat"><b style="color:var(--g)">${rs(paid(s.id))}</b><span>Jama</span></div><div class="stat"><b style="color:var(--r)">${rs(feeDue(s))}</b><span>Baaki</span></div></div>${onlinePayCard(s)}<div class="card" style="margin-top:12px"><h3>Payment history</h3>${feeHistory(s.id,false)}</div>`};
+ <table style="margin-top:10px;text-align:left"><tr><td>Date</td><td>${p.date}</td></tr><tr><td>Student</td><td>${esc(s.name)}</td></tr><tr><td>Adm No.</td><td>${esc(s.adm)}</td></tr><tr><td>Class</td><td>${clsName(s.cls)}-${esc(s.sec)}</td></tr><tr><td>Father's Name</td><td>${esc(s.father)}</td></tr><tr><td>Note</td><td>${esc(p.note)}</td></tr><tr><td>Mode</td><td>${esc(p.mode)}</td></tr><tr><td><b>Amount</b></td><td><b>${rs(p.amt)}</b></td></tr><tr><td>Fees due</td><td>${rs(feeDue(s))}</td></tr></table>
+ <p style="margin-top:40px;text-align:right">________________<br><b>Principal</b></p><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Back</button></div>`}
+VIEWS.student_fees=()=>VIEWS.parent_fees();VIEWS.parent_fees=()=>{const s=myS();return `<div class="grid"><div class="stat"><b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b><span>Total fees</span></div><div class="stat"><b style="color:var(--g)">${rs(paid(s.id))}</b><span>Paid</span></div><div class="stat"><b style="color:var(--r)">${rs(feeDue(s))}</b><span>Due</span></div></div>${onlinePayCard(s)}<div class="card" style="margin-top:12px"><h3>Payment history</h3>${feeHistory(s.id,false)}</div>`};
 
-// ---------- RESULTS ----------
-let rExam="";
-function resultsAdmin(){const tcls=user.role=="teacher"?myT().cls:"";const exams=db.exams.filter(e=>!tcls||e.cls==tcls||user.role=="teacher");const e=db.exams.find(x=>x.id==rExam);
- return `${user.role=="admin"?`<div class="card"><h3>Naya exam</h3><div class="row"><div><label>Exam naam</label><input id="e_name" placeholder="Half Yearly"></div><div><label>Class</label><select id="e_cls">${clsOpts("")}</select></div><div><label>Max marks / subject</label><input id="e_max" type="number" value="100"></div></div>
- <label>Subjects (comma se alag)</label><input id="e_sub" value="Hindi, English, Maths, Science, Social Science"><button class="btn g" onclick="addExam()">Exam banayein</button></div>`:""}
- <div class="card"><h3>Marks entry</h3><select onchange="rExam=this.value;render()"><option value="">-- exam chunein --</option>${exams.map(x=>`<option value="${x.id}" ${x.id==rExam?"selected":""}>${esc(x.name)} – ${clsName(x.cls)}</option>`).join("")}</select>
- ${e?`<div class="tw" style="margin-top:10px"><table><tr><th>Naam</th>${e.subjects.map(s=>`<th>${esc(s)}</th>`).join("")}<th>Total</th></tr>${stuOf(e.cls).map(s=>{const m=(db.marks[e.id]||{})[s.id]||{};return `<tr><td>${esc(s.name)}</td>${e.subjects.map(sub=>`<td><input style="width:60px;padding:6px" type="number" max="${e.max}" value="${m[sub]??""}" onchange="setMark('${e.id}','${s.id}','${esc(sub)}',this.value)"></td>`).join("")}<td><b>${e.subjects.reduce((a,sub)=>a+(+m[sub]||0),0)}</b></td></tr>`}).join("")}</table></div>
- <p class="muted">Marks badlte hi save. <label style="display:inline"><input type="checkbox" style="width:auto" ${e.published?"checked":""} onchange="pubExam('${e.id}',this.checked)"> Parents/Students ko result dikhayein</label></p>
- ${user.role=="admin"?`<button class="btn sm r" onclick="delExam('${e.id}')">Exam delete</button>`:""}`:""}</div>`}
-function addExam(){const n=$("#e_name").value.trim(),subs=$("#e_sub").value.split(",").map(x=>x.trim()).filter(Boolean);if(!n||!subs.length)return toast("Naam aur subjects daalein");const e={id:uid(),name:n,cls:$("#e_cls").value,max:+$("#e_max").value||100,subjects:subs,published:false};db.exams.push(e);rExam=e.id;save();render()}
-function setMark(eid,sid,sub,v){db.marks[eid]=db.marks[eid]||{};(db.marks[eid][sid]=db.marks[eid][sid]||{})[sub]=v===""?"":+v;save()}
-function pubExam(id,v){db.exams.find(e=>e.id==id).published=v;save();toast(v?"Result publish hua":"Result chhupa diya")}
-function delExam(id){if(confirm("Exam aur marks delete?")){db.exams=db.exams.filter(e=>e.id!=id);delete db.marks[id];rExam="";save();render()}}
+// ---------- RESULTS (School Marksheet – exact paper format) ----------
+const MSC=["April","Jul.","Aug.","Sept.","Oct.","Nov.","Half Yr. Eva.","Jan.","Feb.","Annual Eva.","Project Work","Annual Result"];
+const MS_AC=["Hindi","Gen. English","Mathematics","Science","S. St.","Sanskrit","Computer","G.K."];
+const MS_CO=["Literary","Cultural","Scientific","Creativity","Games/Yoga/Scout/R.Cross"];
+const MS_IN=["Regularity","Punctuality","Cleanliness","Discipline","Co-Operative Understanding","Environmental Sensitivity","Leadership Ability","Truthfulness","Honesty","Aptitude"];
+const MSF=[["school","School Name"],["addr","School Address"],["session","Session (e.g. 2019-20)"],["cls","Class"],["dise","DISE Code"],["scholar","Scholar No."],["roll","Roll No.*"],["sssm","SSSM ID No."],["aadhar","Aadhar No."],["name","Student's Name*"],["father","Father's Name*"],["mother","Mother's Name"],["dob","Date of Birth (DD/MM/YYYY)"],["dobw","Date of Birth (In Words)"],["result","Annual Result (PASS/FAIL)"],["grade","Grade"],["pct","Percentage"],["inch","Exam Incharge (name/label)"],["head","Head Master (name/label)"]];
+const rowsOf=a=>a.map(n=>({n,g:Array(12).fill("")}));
+const msNew=c=>({id:uid(),cls:c,session:db.settings.session,school:"Gaurish Higher Secondary School",addr:"Khekhada, Distt.-Singrauli (M.P.)",dise:"23500215406",scholar:"",roll:"",sssm:"",aadhar:"",name:"",father:"",mother:"",dob:"",dobw:"",acad:rowsOf(MS_AC),co:rowsOf(MS_CO),ind:rowsOf(MS_IN),result:"",grade:"",pct:"",inch:"Exam Incharge",head:"Head Master"});
+const msAll=c=>(db.msheets||{})[c]||[];
+const msGet=(c,id)=>msAll(c).find(x=>x.id==id);
+let msC="1",msDraft=null;
+function msGrab(){if(!msDraft)return;document.querySelectorAll("[data-f]").forEach(x=>msDraft[x.dataset.f]=x.value.trim());
+ document.querySelectorAll("[data-s]").forEach(x=>{const r=msDraft[x.dataset.s][+x.dataset.i];if(x.dataset.j=="n")r.n=x.value.trim();else r.g[+x.dataset.j]=x.value.trim()})}
+function msGridEd(k,title){return `<h3 style="margin-top:12px">${title}</h3><div class="tw"><table class="xl"><tr><th>Subject / Activity</th>${MSC.map(c=>`<th>${c}</th>`).join("")}<th></th></tr>${msDraft[k].map((r,i)=>`<tr><td><input data-s="${k}" data-i="${i}" data-j="n" value="${esc(r.n)}" style="min-width:130px;text-align:left"></td>${r.g.map((g,j)=>`<td><input data-s="${k}" data-i="${i}" data-j="${j}" value="${esc(g)}" style="min-width:44px"></td>`).join("")}<td><button class="btn sm r" onclick="msGrab();msDraft.${k}.splice(${i},1);render()">✕</button></td></tr>`).join("")}</table></div><button class="btn sm o" onclick="msGrab();msDraft.${k}.push({n:'',g:Array(12).fill('')});render()">+ Add row</button>`}
+function msFill(id){msGrab();const s=stu(id);if(!s)return;Object.assign(msDraft,{name:s.name||"",father:s.father||"",mother:s.mother||"",roll:s.roll||"",scholar:s.adm||"",dob:s.dob?s.dob.split("-").reverse().join("/"):""});render()}
+function msSave(){msGrab();const d=msDraft;if(!d.name||!d.father||!d.roll)return toast("Student name, father's name and roll no. are required");
+ db.msheets=db.msheets||{};for(const c in db.msheets)db.msheets[c]=db.msheets[c].filter(x=>x.id!=d.id);(db.msheets[d.cls]=db.msheets[d.cls]||[]).push(JSON.parse(JSON.stringify(d)));
+ msC=d.cls;msDraft=null;save();toast("Marksheet saved");render()}
+function msDel(c,id){if(!confirm("Delete this marksheet?"))return;db.msheets[c]=msAll(c).filter(x=>x.id!=id);save();render()}
+function msCopy(c,id){const o=JSON.parse(JSON.stringify(msGet(c,id)));o.id=uid();msDraft=o;render()}
+function resultsAdmin(){if(msDraft){noAuto=true;const d=msDraft;
+ return `<div class="card"><h3>${msGet(d.cls,d.id)?"Edit marksheet":"New marksheet"}</h3>
+ <label>Fill student details from list (optional)</label><select onchange="msFill(this.value)"><option value="">-- Select student --</option>${db.students.slice().sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(+a.roll||0)-(+b.roll||0)).map(s=>`<option value="${s.id}">${esc(s.name)} · ${clsName(s.cls)} · Roll ${esc(s.roll)}</option>`).join("")}</select>
+ <div class="grid" style="margin-top:8px">${MSF.map(([k,l])=>`<div><label>${l}</label>${k=="cls"?`<select data-f="cls">${clsOpts(d.cls)}</select>`:`<input data-f="${k}" value="${esc(d[k])}">`}</div>`).join("")}</div>
+ ${msGridEd("acad","Academic Evaluation (Grade)")}${msGridEd("co","Evaluation of Co-Curricular Activities (Grade)")}${msGridEd("ind","Individual and Social Activities (Grade)")}
+ <p style="margin-top:12px"><button class="btn g" onclick="msSave()">Save marksheet</button> <button class="btn o" onclick="msGrab();msPreview()">Preview</button> <button class="btn r" onclick="msDraft=null;render()">Cancel</button></p></div><div id="msprev"></div>`}
+ const L=msAll(msC).slice().sort((a,b)=>(+a.roll||0)-(+b.roll||0)||a.name.localeCompare(b.name));
+ return `<div class="card"><div class="row"><div><label>Class</label><select onchange="msC=this.value;render()">${clsOpts(msC)}</select></div><div style="align-self:end"><button class="btn g" onclick="msDraft=msNew(msC);render()">+ New marksheet</button></div></div></div>
+ <div class="card"><h3>${clsName(msC)} marksheets (${L.length})</h3><div class="tw"><table><tr><th>Roll</th><th>Name</th><th>Father</th><th>Session</th><th>Result</th><th></th></tr>${L.map(r=>`<tr><td>${esc(r.roll)}</td><td>${esc(r.name)}</td><td>${esc(r.father)}</td><td>${esc(r.session)}</td><td>${esc(r.result)} ${esc(r.pct)}</td><td style="white-space:nowrap"><button class="btn sm" onclick="msDraft=JSON.parse(JSON.stringify(msGet('${msC}','${r.id}')));render()">✎</button> <button class="btn sm o" onclick="msCopy('${msC}','${r.id}')" title="Copy">⧉</button> <button class="btn sm g" onclick="msPdf('${msC}','${r.id}')">PDF</button> <button class="btn sm r" onclick="msDel('${msC}','${r.id}')">✕</button></td></tr>`).join("")||'<tr><td colspan="6" class="muted">No marksheets for this class yet</td></tr>'}</table></div></div>`}
+function msPreview(){const e=$("#msprev");if(e){e.innerHTML=`<div class="card tw">${msSheet(msDraft)}</div>`;e.scrollIntoView({behavior:"smooth"})}}
 VIEWS.admin_results=VIEWS.teacher_results=resultsAdmin;
-function grade(p){return p>=91?"A1":p>=81?"A2":p>=71?"B1":p>=61?"B2":p>=51?"C1":p>=41?"C2":p>=33?"D":"E (Fail)"}
-function myResults(){const s=myS(),ex=db.exams.filter(e=>e.cls==s.cls&&e.published);
- return ex.map(e=>{const m=(db.marks[e.id]||{})[s.id]||{},tot=e.subjects.reduce((a,x)=>a+(+m[x]||0),0),max=e.max*e.subjects.length,pct=max?Math.round(tot*1000/max)/10:0;
- return `<div class="card ms" id="ms_${e.id}"><div class="msh"><img src="logo.png" alt=""><div><b>Gaurish Higher Secondary School</b><small>Khekhada, Distt. Singrauli (M.P.) 486886</small><div class="mst">MARKSHEET – ${esc(e.name)}</div></div></div>
- <div class="ph msi">${av(s.id,64)}<div><b>${esc(s.name)}</b><br>Father: ${esc(s.father||"-")}<br>Class: ${clsName(s.cls)}-${esc(s.sec||"A")} · Roll No: <b>${esc(s.roll||"-")}</b> · Adm: ${esc(s.adm||"-")}${s.dob?" · DOB: "+esc(s.dob):""}</div></div><table><tr><th>Subject</th><th>Marks</th><th>Max</th></tr>${e.subjects.map(x=>`<tr><td>${esc(x)}</td><td>${m[x]??"-"}</td><td>${e.max}</td></tr>`).join("")}<tr><th>Total</th><th>${tot}</th><th>${max}</th></tr></table><p><b>${pct}%</b> · Grade <b>${grade(pct)}</b> · ${pct>=33?'<span class="pill P">PASS</span>':'<span class="pill A">FAIL</span>'}</p><div class="sig"><span>Class Teacher</span><span>Principal</span></div><button class="btn sm o np" onclick="printMs('${e.id}')">🖨️ Print / Download</button></div>`}).join("")||'<div class="card muted">Abhi koi result publish nahi hua</div>'}
-function printMs(id){document.querySelectorAll(".ms").forEach(x=>x.classList.toggle("pon",x.id=="ms_"+id));document.body.classList.add("prm");setTimeout(()=>{print();document.body.classList.remove("prm")},100)}
+
+function msSheet(r){const B="#1d4ed8",cell=`border:1px solid ${B};padding:2px 3px;text-align:center;font-size:11px;height:19px`,hw="font-family:'Comic Sans MS','Segoe Print',cursive;color:#111;font-size:13px",lb=`color:${B};font-weight:700`;
+ const grid=(t,rows)=>`<tr><td colspan="13" style="${cell};text-align:left;${lb};font-size:13px">${t}</td></tr>${rows.map(x=>`<tr><td style="${cell};text-align:left;${lb};font-size:11px">${esc(x.n).toUpperCase()}</td>${x.g.map(g=>`<td style="${cell};${hw}">${esc(g||"–")}</td>`).join("")}</tr>`).join("")}`;
+ const line=(l,v)=>`<div style="display:flex;align-items:flex-end;gap:6px;margin:5px 0"><span style="${lb};font-size:12px;white-space:nowrap">${l} :</span><span style="flex:1;border-bottom:1px dotted ${B};${hw};font-size:15px;padding-left:6px">${esc(v)}</span></div>`;
+ return `<div style="width:740px;box-sizing:border-box;background:#fff;border:3px solid ${B};padding:10px;color:#111;font-family:Arial,sans-serif;margin:auto">
+ <div style="display:flex;align-items:center;gap:10px"><img src="logo.png" style="width:78px;height:78px;border-radius:50%"><div style="flex:1;text-align:center"><div style="color:${B};font-size:26px;font-weight:900;line-height:1.1">${esc(r.school).toUpperCase()}</div><div style="color:${B};font-size:14px;margin-top:3px">${esc(r.addr).toUpperCase()}</div><div style="color:${B};font-size:17px;font-weight:800;margin-top:4px">MARK SHEET - <span style="${hw};font-size:17px">${esc(r.session)}</span></div></div></div>
+ <table style="width:100%;border-collapse:collapse;margin-top:8px"><tr>${["CLASS","DISE CODE","SCHOLAR No.","ROLL No.","SSSM ID NO.","AADHAR No."].map(h=>`<td style="${cell};${lb};font-size:11px">${h}</td>`).join("")}</tr><tr>${[clsName(r.cls),r.dise,r.scholar,r.roll,r.sssm,r.aadhar].map(v=>`<td style="${cell};${hw}">${esc(v)}</td>`).join("")}</tr></table>
+ <div style="margin:6px 4px">${line("STUDENT'S NAME",r.name)}${line("FATHER'S NAME",r.father)}${line("MOTHER'S NAME",r.mother)}${line("DATE OF BIRTH",r.dob+(r.dobw?"   (In Words) "+r.dobw:""))}</div>
+ <table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:170px">${MSC.map(()=>"<col>").join("")}</colgroup>
+ <tr><td style="${cell};${lb};font-size:13px">SUBJECT</td>${MSC.map(c=>`<td style="${cell};${lb};font-size:9px">${c.toUpperCase()}</td>`).join("")}</tr>
+ ${grid("ACADEMIC EVALUATION (GRADE)",r.acad||[])}${grid("EVALUATION OF CO-CURRICULAR ACTIVITIES (GRADE)",r.co||[])}${grid("INDIVIDUAL AND SOCIAL ACTIVITIES (GRADE)",r.ind||[])}
+ <tr><td colspan="13" style="${cell};text-align:left;${lb};font-size:13px">GRAND TOTAL</td></tr></table>
+ <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px">${[["ANNUAL RESULT",r.result],["GRADE",r.grade],["PERCENTAGE",r.pct]].map(([l,v])=>`<div style="display:flex;border:1px solid ${B}"><span style="${lb};font-size:12px;padding:5px 8px;border-right:1px solid ${B}">${l}</span><span style="${hw};padding:4px 12px;min-width:60px">${esc(v)}</span></div>`).join("")}</div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:46px;font-size:13px;font-weight:700"><span>${esc(r.inch)}</span><span style="border:2px dashed #7c3aed;border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;color:#7c3aed">Seal School</span><span style="color:${B}">${esc(r.head)}</span></div></div>`}
+
+let H2P=null;
+function msPdf(c,id){const r=msGet(c,id)||msDraft;if(!r)return;toast("Preparing PDF...");
+ const go=()=>html2pdf().set({margin:5,filename:`Marksheet-${slug(r.name)}-${slug(clsName(r.cls))}.pdf`,image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(msSheet(r),"string").save().catch(()=>toast("PDF failed, use Print"));
+ if(window.html2pdf)return go();if(!H2P){H2P=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+ H2P.then(go).catch(()=>{H2P=null;toast("Check your internet and try again")})}
+
+let msQ=null,msHit=null;
+function msNorm(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function msFind(){const q={cls:$("#q_cls").value,name:$("#q_name").value,father:$("#q_father").value,roll:$("#q_roll").value};msQ=q;
+ if(!q.name.trim()||!q.father.trim()||!q.roll.trim())return toast("Enter name, father's name and roll no.");
+ const r=msAll(q.cls).find(x=>msNorm(x.name)==msNorm(q.name)&&msNorm(x.father)==msNorm(q.father)&&msNorm(x.roll)==msNorm(q.roll));
+ msHit=r?{c:q.cls,id:r.id}:null;if(!r)toast("No marksheet found for these details");render()}
+function myResults(){const s=myS(),q=msQ||{cls:s.cls,name:s.name,father:s.father,roll:s.roll};const r=msHit&&msGet(msHit.c,msHit.id);
+ return `<div class="card"><h3>Get your marksheet</h3><p class="muted">Choose the class and enter your details exactly as on the marksheet.</p>
+ <div class="row"><div><label>Class*</label><select id="q_cls">${clsOpts(q.cls)}</select></div><div><label>Roll No.*</label><input id="q_roll" value="${esc(q.roll)}"></div></div>
+ <div class="row"><div><label>Student's Name*</label><input id="q_name" value="${esc(q.name)}"></div><div><label>Father's Name*</label><input id="q_father" value="${esc(q.father)}"></div></div>
+ <button class="btn g" onclick="msFind()">Get Marksheet</button></div>
+ ${r?`<div class="card"><button class="btn g" onclick="msPdf('${msHit.c}','${r.id}')">⬇️ Download PDF</button><div class="tw" style="margin-top:10px">${msSheet(r)}</div></div>`:""}`}
 VIEWS.parent_results=VIEWS.student_results=myResults;
 
 // ---------- HOMEWORK ----------
-function hwAdmin(){const c=user.role=="teacher"?myT().cls:"";return `<div class="card"><h3>Homework dein</h3><div class="row"><div><label>Class</label><select id="h_cls">${clsOpts(c)}</select></div><div><label>Subject</label><input id="h_sub" value="${esc(user.role=="teacher"?myT().subject||"":"")}"></div><div><label>Jama karne ki date</label><input id="h_due" type="date"></div></div>
- <label>Homework</label><textarea id="h_text"></textarea><button class="btn g" onclick="addHw()">Bhejein</button></div>
- <div class="card"><h3>Recent homework</h3>${db.homework.slice().reverse().slice(0,30).map(h=>`<div class="notice"><b>${clsName(h.cls)} · ${esc(h.sub)}</b>${esc(h.text)}<br><span class="muted">${h.date}${h.due?" · Due "+h.due:""}</span> <button class="btn sm r" onclick="db.homework=db.homework.filter(x=>x.id!='${h.id}');save();render()">✕</button></div>`).join("")||'<p class="muted">Kuch nahi</p>'}</div>`}
-function addHw(){const t=$("#h_text").value.trim();if(!t)return toast("Homework likhein");db.homework.push({id:uid(),cls:$("#h_cls").value,sub:$("#h_sub").value,due:$("#h_due").value,text:t,date:today()});save();toast("Homework bheja");render()}
+function hwAdmin(){const c=user.role=="teacher"?myT().cls:"";return `<div class="card"><h3>Give homework</h3><div class="row"><div><label>Class</label><select id="h_cls">${clsOpts(c)}</select></div><div><label>Subject</label><input id="h_sub" value="${esc(user.role=="teacher"?myT().subject||"":"")}"></div><div><label>Submission date</label><input id="h_due" type="date"></div></div>
+ <label>Homework</label><textarea id="h_text"></textarea><button class="btn g" onclick="addHw()">Send</button></div>
+ <div class="card"><h3>Recent homework</h3>${db.homework.slice().reverse().slice(0,30).map(h=>`<div class="notice"><b>${clsName(h.cls)} · ${esc(h.sub)}</b>${esc(h.text)}<br><span class="muted">${h.date}${h.due?" · Due "+h.due:""}</span> <button class="btn sm r" onclick="db.homework=db.homework.filter(x=>x.id!='${h.id}');save();render()">✕</button></div>`).join("")||'<p class="muted">Nothing yet</p>'}</div>`}
+function addHw(){const t=$("#h_text").value.trim();if(!t)return toast("Write the homework");db.homework.push({id:uid(),cls:$("#h_cls").value,sub:$("#h_sub").value,due:$("#h_due").value,text:t,date:today()});save();toast("Homework sent");render()}
 VIEWS.admin_homework=VIEWS.teacher_homework=hwAdmin;
-const myHw=()=>{const s=myS();return `<div class="card"><h3>Homework – ${clsName(s.cls)}</h3>${db.homework.filter(h=>h.cls==s.cls).reverse().map(h=>`<div class="notice"><b>${esc(h.sub)}</b>${esc(h.text)}<br><span class="muted">${h.date}${h.due?" · Jama: "+h.due:""}</span></div>`).join("")||'<p class="muted">Koi homework nahi</p>'}</div>`};
+const myHw=()=>{const s=myS();return `<div class="card"><h3>Homework – ${clsName(s.cls)}</h3>${db.homework.filter(h=>h.cls==s.cls).reverse().map(h=>`<div class="notice"><b>${esc(h.sub)}</b>${esc(h.text)}<br><span class="muted">${h.date}${h.due?" · Submit by: "+h.due:""}</span></div>`).join("")||'<p class="muted">No homework</p>'}</div>`};
 VIEWS.parent_homework=VIEWS.student_homework=myHw;
 
-// ---------- TIMETABLE ----------
-let ttCls="1";
-VIEWS.admin_timetable=()=>`<div class="card"><h3>Timetable</h3><select onchange="ttCls=this.value;render()">${clsOpts(ttCls)}</select><label>${clsName(ttCls)} ka timetable (har line ek period)</label><textarea style="min-height:220px" id="tt">${esc(db.timetable[ttCls]||"")}</textarea><button class="btn g" onclick="db.timetable[ttCls]=$('#tt').value;save();toast('Saved')">Save</button></div>`;
-VIEWS.parent_timetable=VIEWS.student_timetable=()=>{const s=myS();return `<div class="card"><h3>Timetable – ${clsName(s.cls)}</h3><pre style="white-space:pre-wrap;font-family:inherit">${esc(db.timetable[s.cls]||"Abhi timetable nahi dala gaya")}</pre></div>`};
+// ---------- TIMETABLE (Excel-style grid) ----------
+let ttCls="1";const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat"];
+function ttData(c){let t=db.timetable[c];if(!t)return[];if(typeof t=="string")return t.split("\n").filter(x=>x.trim()).map((x,i)=>({p:String(i+1),time:x.trim()}));return t}
+function ttGrid(c,edit){const rows=ttData(c);if(!rows.length&&!edit)return '<p class="muted">Time table not added yet</p>';
+ return `<div class="tw"><table class="xl"><tr><th>Period</th><th>Time</th>${DAYS.map(d=>`<th>${d}</th>`).join("")}${edit?"<th></th>":""}</tr>${rows.map((r,i)=>`<tr><td>${edit?`<input data-r="${i}" data-k="p" value="${esc(r.p)}">`:esc(r.p)}</td>${["time",...DAYS].map(k=>`<td>${edit?`<input data-r="${i}" data-k="${k}" value="${esc(r[k])}">`:esc(r[k]||"")}</td>`).join("")}${edit?`<td><button class="btn sm r" onclick="ttRow(${i})">✕</button></td>`:""}</tr>`).join("")}</table></div>`}
+function ttCollect(){const rows=ttData(ttCls).map(r=>({...r}));document.querySelectorAll(".xl input[data-r]").forEach(x=>rows[+x.dataset.r][x.dataset.k]=x.value.trim());return rows}
+function ttRow(del){const rows=ttCollect();if(del===undefined)rows.push({p:String(rows.length+1),time:""});else rows.splice(del,1);db.timetable[ttCls]=rows;save();render()}
+VIEWS.admin_timetable=()=>`<div class="card"><h3>Class Lecture Time Table</h3><select onchange="ttCls=this.value;render()">${clsOpts(ttCls)}</select><p class="muted">Fill it like an Excel sheet: one row per period, subject/teacher under each day.</p>${ttGrid(ttCls,1)}
+ <button class="btn o" onclick="ttRow()">+ Add period</button> <button class="btn g" onclick="db.timetable[ttCls]=ttCollect();save();toast('Saved')">Save</button></div>`;
+VIEWS.parent_timetable=VIEWS.student_timetable=()=>{const s=myS();return `<div class="card"><h3>Time Table – ${clsName(s.cls)}</h3>${ttGrid(s.cls)}</div>`};
 
 // ---------- NOTICES ----------
-function noticesAdmin(){return `<div class="card"><h3>Naya notice</h3><label>Title</label><input id="n_t"><label>Vivaran</label><textarea id="n_b"></textarea><label>Kisko</label><select id="n_to"><option value="all">Sabko</option><option value="parent">Parents</option><option value="student">Students</option><option value="teacher">Teachers</option></select><button class="btn g" onclick="addNotice()">Publish</button></div>
- <div class="card"><h3>Sabhi notices</h3>${db.notices.slice().reverse().map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date} · ${n.to} · ${esc(n.by)}</span> ${user.role=="admin"?`<button class="btn sm r" onclick="db.notices=db.notices.filter(x=>x.id!='${n.id}');save();render()">✕</button>`:""}</div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`}
-function addNotice(){const t=$("#n_t").value.trim();if(!t)return toast("Title likhein");db.notices.push({id:uid(),title:t,body:$("#n_b").value,to:$("#n_to").value,date:today(),by:user.name});save();toast("Notice publish");render()}
+function noticesAdmin(){return `<div class="card"><h3>New notice</h3><label>Title</label><input id="n_t"><label>Description</label><textarea id="n_b"></textarea><label>To</label><select id="n_to"><option value="all">Everyone</option><option value="parent">Parents</option><option value="student">Students</option><option value="teacher">Teachers</option></select><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="n_wa" type="checkbox" checked style="width:auto"> Also send to WhatsApp group</label><button class="btn g" onclick="addNotice()">Publish</button></div>
+ <div class="card"><h3>Sabhi notices</h3>${db.notices.slice().reverse().map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date} · ${n.to} · ${esc(n.by)}</span> <button class="btn sm g" onclick="waNotice('${n.id}')">WhatsApp</button> ${user.role=="admin"?`<button class="btn sm r" onclick="db.notices=db.notices.filter(x=>x.id!='${n.id}');save();render()">✕</button>`:""}</div>`).join("")||'<p class="muted">No notices</p>'}</div>`}
+function waNotice(id){const n=db.notices.find(x=>x.id==id);if(!n)return;const t="📢 *"+SCHOOL.name+"*\n\n*"+n.title+"*\n"+(n.body||"")+"\n\nDate: "+n.date;location.href="https://wa.me/?text="+encodeURIComponent(t)}
+function addNotice(){const t=$("#n_t").value.trim();if(!t)return toast("Enter a title");const n={id:uid(),title:t,body:$("#n_b").value,to:$("#n_to").value,date:today(),by:user.name};db.notices.push(n);save();toast("Notice published");render();if($("#n_wa")&&$("#n_wa").checked)waNotice(n.id)}
 VIEWS.admin_notices=noticesAdmin;
-VIEWS.teacher_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("teacher").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`;
-VIEWS.parent_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("parent").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`;
-VIEWS.student_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("student").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">Koi notice nahi</p>'}</div>`;
+VIEWS.teacher_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("teacher").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">No notices</p>'}</div>`;
+VIEWS.parent_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("parent").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">No notices</p>'}</div>`;
+VIEWS.student_notices=()=>`<div class="card"><h3>Notices</h3>${visibleNotices("student").map(n=>`<div class="notice"><b>${esc(n.title)}</b>${esc(n.body)}<br><span class="muted">${n.date}</span></div>`).join("")||'<p class="muted">No notices</p>'}</div>`;
+
+
+// ---------- GAME PERIOD / SPORT TIME (class-wise text) ----------
+let gpCls="1";
+function clsTextAdmin(key,title){return `<div class="card"><h3>${title}</h3><select onchange="gpCls=this.value;render()">${clsOpts(gpCls)}</select><label>${clsName(gpCls)} – ${title} (one entry per line, e.g. Monday 11:00-11:40 Kabaddi)</label><textarea style="min-height:180px" id="ctx">${esc((db[key]||{})[gpCls]||"")}</textarea><button class="btn g" onclick="db['${key}']=db['${key}']||{};db['${key}'][gpCls]=$('#ctx').value;save();toast('Saved')">Save</button></div>`}
+function clsTextView(key,title){const c=user.role=="teacher"?(myT().cls||"1"):myS().cls;if(user.role=="teacher"&&!myT().cls)return Object.keys(db[key]||{}).map(k=>`<div class="card"><h3>${title} – ${clsName(k)}</h3><pre style="white-space:pre-wrap;font-family:inherit">${esc(db[key][k])}</pre></div>`).join("")||'<div class="card"><p class="muted">Nothing added yet</p></div>';
+ return `<div class="card"><h3>${title} – ${clsName(c)}</h3><pre style="white-space:pre-wrap;font-family:inherit">${esc((db[key]||{})[c]||"Nothing added yet")}</pre></div>`}
+VIEWS.admin_gameperiod=()=>clsTextAdmin("gamePeriod","Game Period");
+VIEWS.admin_sporttime=()=>clsTextAdmin("sportTime","Sport Time");
+VIEWS.gameperiod=()=>clsTextView("gamePeriod","Game Period");
+VIEWS.sporttime=()=>clsTextView("sportTime","Sport Time");
+VIEWS.teacher_timetable=()=>{const c=myT().cls;return c?`<div class="card"><h3>Time Table – ${clsName(c)}</h3>${ttGrid(c)}</div>`:Object.keys(db.timetable).map(k=>`<div class="card"><h3>${clsName(k)}</h3>${ttGrid(k)}</div>`).join("")||'<div class="card"><p class="muted">Time table not added yet</p></div>'};
+
+// ---------- TEACHERS LIST (read-only) ----------
+VIEWS.stafflist=()=>`<div class="card"><h3>Teachers</h3><div class="tw"><table><tr><th>Name</th><th>Subject</th><th>Class Teacher</th><th>Mobile</th></tr>${db.teachers.map(t=>`<tr><td><div class="ph">${av(t.id,32)}${esc(t.name)}</div></td><td>${esc(t.subject)}</td><td>${t.cls?clsName(t.cls):"-"}</td><td><a href="tel:${esc(t.mobile)}">${esc(t.mobile)}</a></td></tr>`).join("")||'<tr><td colspan="4" class="muted">No teachers</td></tr>'}</table></div></div>`;
+
+// ---------- BUS DRIVER ----------
+let editDr=null;
+const drName=id=>{const d=(db.drivers||[]).find(x=>x.id==id);return d?d.name:"-"};const drOf=id=>(db.drivers||[]).find(x=>x.id==id)||{};
+function driverTable(adm){return `<div class="card"><h3>Bus Drivers</h3><div class="tw"><table><tr><th>Name</th><th>Mobile</th><th>Bus No.</th><th>License</th>${adm?"<th></th>":""}</tr>${(db.drivers||[]).map(d=>`<tr><td>${esc(d.name)}</td><td><a href="tel:${esc(d.mobile)}">${esc(d.mobile)}</a></td><td>${esc(d.bus)}</td><td>${esc(d.lic)}</td>${adm?`<td><button class="btn sm" onclick="editDr='${d.id}';render()">✎</button> <button class="btn sm r" onclick="if(confirm('Delete?')){db.drivers=db.drivers.filter(x=>x.id!='${d.id}');save();render()}">✕</button></td>`:""}</tr>`).join("")||`<tr><td colspan="5" class="muted">No drivers</td></tr>`}</table></div></div>`}
+VIEWS.admin_driver=()=>{const d=editDr?(db.drivers||[]).find(x=>x.id==editDr)||{}:{};return `<div class="card"><h3>${editDr?"Edit driver":"New driver"}</h3>
+ <div class="row"><div><label>Name*</label><input id="d_name" value="${esc(d.name)}"></div><div><label>Mobile</label><input id="d_mob" value="${esc(d.mobile)}"></div></div>
+ <div class="row"><div><label>Bus No.</label><input id="d_bus" value="${esc(d.bus)}"></div><div><label>License No.</label><input id="d_lic" value="${esc(d.lic)}"></div></div>
+ <button class="btn g" onclick="saveDr()">Save</button> ${editDr?`<button class="btn o" onclick="editDr=null;render()">Cancel</button>`:""}</div>`+driverTable(1)};
+function saveDr(){const g=i=>$("#"+i).value.trim();if(!g("d_name"))return toast("Enter a name");db.drivers=db.drivers||[];const o={id:editDr||uid(),name:g("d_name"),mobile:g("d_mob"),bus:g("d_bus"),lic:g("d_lic")};
+ if(editDr)db.drivers=db.drivers.map(x=>x.id==editDr?o:x);else db.drivers.push(o);editDr=null;save();toast("Saved");render()}
+VIEWS.driver=()=>driverTable(0);
+
+// ---------- BUS ROUTE ----------
+let editBr=null;
+function routeTable(adm){return (db.busRoutes||[]).map(r=>`<div class="card"><h3>🚌 ${esc(r.name)} ${r.bus?`<span class="muted">· Bus ${esc(r.bus)}</span>`:""}</h3><p class="muted">Driver: ${esc(drName(r.driver))}${drOf(r.driver).mobile?` · <a href="tel:${esc(drOf(r.driver).mobile)}">📞 ${esc(drOf(r.driver).mobile)}</a>`:""} · Morning: ${esc(r.am)} · Return: ${esc(r.pm)}</p><pre style="white-space:pre-wrap;font-family:inherit">${esc(r.stops)}</pre>${adm?`<button class="btn sm" onclick="editBr='${r.id}';render()">✎ Edit</button> <button class="btn sm r" onclick="if(confirm('Delete?')){db.busRoutes=db.busRoutes.filter(x=>x.id!='${r.id}');save();render()}">✕</button>`:""}</div>`).join("")||'<div class="card"><p class="muted">No bus routes</p></div>'}
+VIEWS.admin_busroute=()=>{const r=editBr?(db.busRoutes||[]).find(x=>x.id==editBr)||{}:{};return `<div class="card"><h3>${editBr?"Edit route":"New bus route"}</h3>
+ <div class="row"><div><label>Route name/no.*</label><input id="r_name" value="${esc(r.name)}"></div><div><label>Bus No.</label><input id="r_bus" value="${esc(r.bus)}"></div></div>
+ <div class="row"><div><label>Driver</label><select id="r_drv"><option value="">--</option>${(db.drivers||[]).map(d=>`<option value="${d.id}" ${d.id==r.driver?"selected":""}>${esc(d.name)}</option>`).join("")}</select></div><div><label>Morning pickup time</label><input id="r_am" value="${esc(r.am)}"></div></div>
+ <label>Return drop time</label><input id="r_pm" value="${esc(r.pm)}">
+ <label>Stops (one stop per line, with time)</label><textarea id="r_stops" style="min-height:140px">${esc(r.stops)}</textarea>
+ <button class="btn g" onclick="saveBr()">Save</button> ${editBr?`<button class="btn o" onclick="editBr=null;render()">Cancel</button>`:""}</div>`+routeTable(1)};
+function saveBr(){const g=i=>$("#"+i).value.trim();if(!g("r_name"))return toast("Enter route name");db.busRoutes=db.busRoutes||[];const o={id:editBr||uid(),name:g("r_name"),bus:g("r_bus"),driver:$("#r_drv").value,am:g("r_am"),pm:g("r_pm"),stops:$("#r_stops").value};
+ if(editBr)db.busRoutes=db.busRoutes.map(x=>x.id==editBr?o:x);else db.busRoutes.push(o);editBr=null;save();toast("Saved");render()}
+VIEWS.busroute=()=>routeTable(0);
+function myBus(){const s=myS(),r=(db.busRoutes||[]).find(x=>x.id==s.bus);if(!r)return '<div class="card"><p class="muted">No bus route is assigned to you. Please contact the school office.</p></div>';const d=drOf(r.driver);
+ return `<div class="card"><h3>🚌 My Bus – ${esc(r.name)}</h3><div class="tw"><table><tr><td>My Pickup Stop</td><td><b>${esc(s.stop||"-")}</b></td></tr><tr><td>Bus No.</td><td><b>${esc(r.bus||d.bus||"-")}</b></td></tr><tr><td>Driver</td><td><b>${esc(d.name||"-")}</b></td></tr><tr><td>Driver Mobile</td><td>${d.mobile?`<a href="tel:${esc(d.mobile)}">📞 ${esc(d.mobile)}</a> · <a href="https://wa.me/91${esc(String(d.mobile).replace(/\D/g,"").slice(-10))}" target="_blank">WhatsApp</a>`:"-"}</td></tr><tr><td>Morning Pickup</td><td>${esc(r.am||"-")}</td></tr><tr><td>Return Drop</td><td>${esc(r.pm||"-")}</td></tr></table></div>
+ <h3 style="margin-top:12px">All stops on this route</h3><pre style="white-space:pre-wrap;font-family:inherit">${esc(r.stops||"")}</pre></div>`}
+VIEWS.student_busroute=VIEWS.parent_busroute=myBus;
+
+// ---------- GALLERY (date-wise photos & videos from media/gallery.json) ----------
+let MEDIA=null,MLOAD=0;
+function loadMedia(){if(MEDIA||MLOAD)return;MLOAD=1;fetch("media/gallery.json?v="+Date.now()).then(r=>r.json()).then(j=>{MEDIA=j}).catch(()=>{MEDIA=[]}).finally(()=>{if(user&&(tab=="gallery"||tab=="home"))render()})}
+function fmtD(d){try{return new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
+let ALB="";
+function oldMemHTML(items){const g={};items.forEach(x=>(g[x.date]=g[x.date]||[]).push(x));
+ return Object.keys(g).sort().reverse().map(d=>`<div class="card"><h3>📅 ${fmtD(d)}</h3>${g[d][0].title?`<p class="muted">${esc(g[d][0].title)}</p>`:""}<div class="mgal">${g[d].map(x=>x.type=="video"?`<video src="media/${x.file}" controls preload="metadata" playsinline></video>`:`<a href="media/${x.file}" target="_blank"><img src="media/${x.file}" loading="lazy" alt=""></a>`).join("")}</div></div>`).join("")}
+function openAlb(a){ALB=a;render();scrollTo(0,0)}
+VIEWS.gallery=()=>{loadMedia();const all=(MEDIA||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),items=all.filter(x=>x.src!='instagram'),ig=all.filter(x=>x.src=='instagram');
+ const back=`<p><button class="btn o sm" onclick="openAlb('')">← All Albums</button></p>`;
+ if(ALB=="old")return back+`<div class="card"><h3>📁 Old Memories</h3><p class="muted">${items.length?items.filter(x=>x.type=="photo").length+" photos · "+items.filter(x=>x.type=="video").length+" videos":(MEDIA?"No items":"Loading…")}</p></div>`+oldMemHTML(items);
+ if(ALB=="ig")return back+`<div class="card"><h3>📷 Instagram</h3><p class="muted">${ig.filter(x=>x.type=="photo").length} photos · ${ig.filter(x=>x.type=="video").length} videos</p></div>`+oldMemHTML(ig);
+ if(ALB=="school")return back+`<div class="card"><h3>🏫 School Gallery</h3><div class="gal">${GAL.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy" alt=""></a>`).join("")}</div></div>`;
+ const cov=(items.find(x=>x.type=="photo")||{}).file;
+ return `<div class="albs"><div class="alb" onclick="openAlb('old')">${cov?`<img src="media/${cov}" alt="">`:`<div class="ph0">📁</div>`}<b>📁 Old Memories</b><span class="muted">${MEDIA?items.length+" photos & videos":"Loading…"}</span></div>
+ ${ig.length?`<div class="alb" onclick="openAlb('ig')"><img src="media/${(ig.find(x=>x.type=="photo")||{}).file}" alt=""><b>📷 Instagram</b><span class="muted">${ig.length} photos & videos</span></div>`:""}
+ <div class="alb" onclick="openAlb('school')"><img src="${UP}${GAL[0]}" alt=""><b>🏫 School Gallery</b><span class="muted">${GAL.length} photos</span></div></div>`};
+function memHome(){loadMedia();const ph=(MEDIA||[]).filter(x=>x.type=="photo"&&x.src!="instagram").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ return `<h3 style="margin-top:14px">📁 Old Memories</h3>${ph.length?`<div class="gal">${ph.map(x=>`<a href="media/${x.file}" target="_blank"><img src="media/${x.file}" loading="lazy" alt=""></a>`).join("")}</div>`:""}<p><button class="btn sm" onclick="go.k=1;ALB='old';go('gallery')">🖼️ Open Old Memories (${(MEDIA||[]).filter(x=>x.src!="instagram").length||"…"})</button></p>`}
 
 // ---------- TEACHER / PARENT / STUDENT HOME ----------
 VIEWS.teacher_home=()=>{const t=myT(),c=t.cls,rec=c?db.attendance[c+"|"+today()]||{}:{};
- return `<div class="grid"><div class="stat"><b>${c?clsName(c):"-"}</b><span>Meri class</span></div><div class="stat"><b>${c?stuOf(c).length:0}</b><span>Students</span></div><div class="stat"><b>${Object.keys(rec).length?Object.values(rec).filter(v=>v!="A").length+"/"+Object.keys(rec).length:"Baaki"}</b><span>Aaj attendance</span></div></div>`+VIEWS.teacher_notices()};
-VIEWS.teacher_students=()=>{const c=myT().cls;return `<div class="card"><h3>${c?clsName(c):"Class assign nahi"}</h3><div class="tw"><table><tr><th>Roll</th><th>Naam</th><th>Pita</th><th>Mobile</th><th>Att.</th></tr>${(c?stuOf(c):[]).map(s=>`<tr><td>${esc(s.roll)}</td><td><div class="ph">${av(s.id,32)}${esc(s.name)}</div></td><td>${esc(s.father)}</td><td><a href="tel:${esc(s.mobile)}">${esc(s.mobile)}</a></td><td>${attStats(s.id).pct}%</td></tr>`).join("")}</table></div></div>`};
-function kidHome(){const s=myS(),a=attStats(s.id);return `<div class="card ph">${av(s.id,72)}<div><h3>${esc(s.name)}</h3><p class="muted">${clsName(s.cls)}-${esc(s.sec)} · Roll ${esc(s.roll)} · Adm ${esc(s.adm)}</p><div class="ph" style="margin-top:6px">${av(s.id+"_f",40)}<span>Pita: <b>${esc(s.father)}</b></span></div></div></div>
- <div class="grid"><div class="stat"><b>${a.pct}%</b><span>Attendance</span></div>${user.role=="parent"?`<div class="stat"><b style="color:${feeDue(s)>0?"var(--r)":"var(--g)"}">${rs(feeDue(s))}</b><span>Fees baaki</span></div>`:""}<div class="stat"><b>${db.homework.filter(h=>h.cls==s.cls&&h.date==today()).length}</b><span>Aaj ka homework</span></div></div>`+VIEWS[user.role+"_notices"]()}
+ return `<div class="grid"><div class="stat"><b>${c?clsName(c):"-"}</b><span>My class</span></div><div class="stat"><b>${c?stuOf(c).length:0}</b><span>Students</span></div><div class="stat"><b>${Object.keys(rec).length?Object.values(rec).filter(v=>v!="A").length+"/"+Object.keys(rec).length:"Pending"}</b><span>Today attendance</span></div></div>`+VIEWS.teacher_notices()};
+VIEWS.teacher_students=()=>{const c=myT().cls;return `<div class="card"><h3>${c?clsName(c):"No class assigned"}</h3><div class="tw"><table><tr><th>Roll</th><th>Name</th><th>Father</th><th>Mobile</th><th>Att.</th></tr>${(c?stuOf(c):[]).map(s=>`<tr><td>${esc(s.roll)}</td><td><div class="ph">${av(s.id,32)}${esc(s.name)}</div></td><td>${esc(s.father)}</td><td><a href="tel:${esc(s.mobile)}">${esc(s.mobile)}</a></td><td>${attStats(s.id).pct}%</td></tr>`).join("")}</table></div></div>`};
+function kidHome(){const s=myS(),a=attStats(s.id);return `<div class="card ph">${av(s.id,72)}<div><h3>${esc(s.name)}</h3><p class="muted">${clsName(s.cls)}-${esc(s.sec)} · Roll ${esc(s.roll)} · Adm ${esc(s.adm)}</p><div class="ph" style="margin-top:6px">${av(s.id+"_f",40)}<span>Father: <b>${esc(s.father)}</b></span></div></div></div>
+ <div class="grid"><div class="stat"><b>${a.pct}%</b><span>Attendance</span></div><div class="stat"><b style="color:${feeDue(s)>0?"var(--r)":"var(--g)"}">${rs(feeDue(s))}</b><span>Fees due</span></div><div class="stat"><b>${db.homework.filter(h=>h.cls==s.cls&&h.date==today()).length}</b><span>Today homework</span></div></div>`+VIEWS[user.role+"_notices"]()}
 VIEWS.parent_home=VIEWS.student_home=kidHome;
 const GAL=["2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg","2025/07/GFPS-Topper-2025-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2024/09/4-1-1024x461.jpeg","2024/09/1-1024x405.jpg"];
+const ABG=["media/2024-03-23-new-session-01.jpg","media/2018-04-12-varshikotsav-01.jpg","media/2019-10-22-puraskar-vitaran-01.jpg","media/2026-11-10-rangoli-03.jpg","media/2024-12-25-ground-work-02.jpg","media/2026-11-10-rangoli-10.jpg","media/2024-03-23-new-session-02.jpg"].concat(GAL.map(x=>UP+x));
 let heroT=null;
-const FBG=[{"d":"2026-11-30","t":"Cricket Tournament Final & Prize Distribution","p":["2026-11-30_1.jpg","2026-11-30_2.jpg","2026-11-30_3.jpg","2026-11-30_4.jpg","2026-11-30_5.jpg","2026-11-30_6.jpg","2026-11-30_7.jpg","2026-11-30_8.jpg","2026-11-30_9.jpg"],"v":[]},{"d":"2026-11-29","t":"Cricket Competition Opening","p":[],"v":["2026-11-29_1"]},{"d":"2026-01-27","t":"Republic Day Celebration","p":["2026-01-27_1.jpg","2026-01-27_2.jpg","2026-01-27_3.jpg","2026-01-27_4.jpg","2026-01-27_5.jpg","2026-01-27_6.jpg","2026-01-27_7.jpg","2026-01-27_8.jpg","2026-01-27_9.jpg","2026-01-27_10.jpg","2026-01-27_11.jpg","2026-01-27_12.jpg","2026-01-27_13.jpg","2026-01-27_14.jpg","2026-01-27_15.jpg","2026-01-27_16.jpg"],"v":[]},{"d":"2026-01-10","t":"Cricket Champion Tournament Final","p":[],"v":["2026-01-10_1"]},{"d":"2024-10-26","t":"Rangoli & Deep Competition","p":["2024-10-26_1.jpg","2024-10-26_2.jpg","2024-10-26_3.jpg","2024-10-26_4.jpg","2024-10-26_5.jpg","2024-10-26_6.jpg","2024-10-26_7.jpg","2024-10-26_8.jpg","2024-10-26_9.jpg"],"v":[]},{"d":"2024-08-09","t":"New School Bus","p":["2024-08-09_1.jpg","2024-08-09_2.jpg","2024-08-09_3.jpg"],"v":[]},{"d":"2020-10-17","t":"Navratri Greetings","p":["2020-10-17_1.jpg"],"v":[]},{"d":"2020-02-16","t":"Annual Function","p":[],"v":["2020-02-16_1"]},{"d":"2019-06-08","t":"Free Admission Open","p":["2019-06-08_1.jpg","2019-06-08_2.jpg","2019-06-08_3.jpg"],"v":[]}];
-const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function fdt(d){const a=d.split("-");return +a[2]+" "+MN[a[1]-1]+" "+a[0]}
-function dateGal(){return FBG.map(x=>`<div class="dg"><div class="dh">📅 ${fdt(x.d)} · ${x.t}</div>${x.v.map(v=>`<video controls preload="none" playsinline poster="videos/${v}.jpg" src="videos/${v}.mp4"></video>`).join("")}${x.p.length?`<div class="gal">${x.p.map(p=>`<a href="gallery/${p}" target="_blank"><img src="gallery/${p}" loading="lazy" alt=""></a>`).join("")}</div>`:""}</div>`).join("")+`<div class="dg"><div class="dh">🌐 From school website</div><div class="gal">${GAL.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy" alt=""></a>`).join("")}</div></div>`}
-const HERO=FBG.flatMap(x=>x.p.slice(0,3).map(p=>"gallery/"+p)).slice(0,9).concat(GAL.map(x=>UP+x));
-function schoolHero(){clearInterval(heroT);heroT=setInterval(()=>{const e=document.querySelector(".hero .sl");if(!e){clearInterval(heroT);return}const w=e.clientWidth,n=Math.round(e.scrollLeft/w)+1;e.scrollTo({left:(n>=HERO.length?0:n)*w,behavior:"smooth"})},3500);
- return `<div class="hero"><div class="sl">${HERO.map(x=>`<img src="${x}" loading="lazy" alt="">`).join("")}</div><div class="cap"><b>Gaurish Higher Secondary School</b><small>Khekhada, Singrauli (M.P.) · Since 2014</small></div></div>`}
-function schoolInfo(){return `<div class="card offc"><h3>🏫 About the School</h3>
+function schoolHero(){clearInterval(heroT);heroT=setInterval(()=>{const e=document.querySelector(".hero .sl");if(!e){clearInterval(heroT);return}const w=e.clientWidth,n=Math.round(e.scrollLeft/w)+1;e.scrollTo({left:(n>=ABG.length?0:n)*w,behavior:"smooth"})},3500);
+ return `<div class="hero"><div class="sl">${ABG.map(x=>`<img src="${x}" loading="lazy" alt="">`).join("")}</div><div class="cap"><b>Gaurish Higher Secondary School</b><small>Khekhada, Singrauli (M.P.) · Since 2014</small></div></div>`}
+let abT=null;
+function aboutSlide(){clearInterval(abT);abT=setInterval(()=>{const e=document.querySelector(".abt .sl");if(!e){clearInterval(abT);return}const w=e.clientWidth,n=Math.round(e.scrollLeft/w)+1;e.scrollTo({left:(n>=ABG.length?0:n)*w,behavior:"smooth"})},3000);
+ return `<div class="hero abt" style="margin:-14px -14px 12px"><div class="sl">${ABG.map(x=>`<img src="${x}" loading="lazy" alt="">`).join("")}</div><div class="cap"><b>🏫 About the School</b><small>Gaurish Higher Secondary School · Khekhada</small></div></div>`}
+function schoolInfo(){return `<div class="card offc" style="overflow:hidden">${aboutSlide()}
  <p style="font-size:14px;line-height:1.55;color:#334155">Gaurish Higher Secondary School, Bargawan, Singrauli was established in 2014 in the premises of GFPS. It is an English Medium, co-educational school providing quality education to the children of the surrounding locality. Set in the midst of verdant grounds, the school has grown to become a premier institution not only in the nearby areas but also at the district level.</p>
  <div class="tw"><table>
  <tr><td>School Name</td><td><b>Gaurish Higher Secondary School</b></td></tr>
@@ -414,31 +532,57 @@ function schoolInfo(){return `<div class="card offc"><h3>🏫 About the School</
  <tr><td>Website</td><td><a href="${WS}/" target="_blank">gaurishfuturisticschool.com</a></td></tr>
  </table></div>
  <div class="lead"><div><img src="${UP}2024/09/WhatsApp-Image-2024-09-30-at-9.51.50-AM-1-230x300.jpeg" loading="lazy"><b>Gaurav Pratap Singh</b><br><span class="muted">Chairman</span><br><a href="https://m.facebook.com/gauravpratap.singh.986/" target="_blank" style="font-size:12px">📘 Facebook</a></div><div><img src="${UP}2024/09/WhatsApp-Image-2024-09-26-at-6.22.41-PM-257x300.jpeg" loading="lazy"><b>N.S. Rajput</b><br><span class="muted">Principal</span></div></div>
- <h3 style="margin-top:14px">🖼️ Photos & Videos (date-wise)</h3>${dateGal()}
+ <h3 style="margin-top:14px">🖼️ School Gallery</h3><div class="gal">${GAL.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy" alt=""></a>`).join("")}</div>
+ ${memHome()}
  <p style="margin-top:10px"><button class="btn o sm" onclick="info()">More Information ⋮</button></p></div>`}
-["admin_home","teacher_home","parent_home","student_home"].forEach(k=>{const f=VIEWS[k];if(f)VIEWS[k]=()=>schoolHero()+f()+schoolInfo()});
+let bgT=null;
+function homeBg(){clearInterval(bgT);let i=0;setTimeout(()=>{const L=document.querySelectorAll(".hbg img");if(!L.length)return;L[0].classList.add("on");bgT=setInterval(()=>{const L=document.querySelectorAll(".hbg img");if(!L.length||tab!="home"){clearInterval(bgT);return}L[i].classList.remove("on");i=(i+1)%L.length;L[i].classList.add("on")},4000)},50);
+ return `<div class="hbg">${ABG.map(x=>`<img src="${x}" alt="">`).join("")}</div>`}
+function terms(){return `<div class="card tnc"><h3>📜 Terms & Conditions</h3>
+<ol style="padding-left:18px;font-size:13px;line-height:1.55">
+<li>This app is the official app of Gaurish Higher Secondary School, Khekhada, Singrauli (M.P.). It is meant only for the school's students, parents, teachers and staff.</li>
+<li>Your login ID and password are personal. Do not share them with anyone. You are responsible for all activity done from your account.</li>
+<li>Attendance, fees, homework, timetable, notices and marksheets are entered by the school. If you find any mistake, please inform the school office. The office records will be treated as final.</li>
+<li>Marksheets downloaded from this app are for information only. For admission, scholarship or any official work, please collect the signed and stamped marksheet from the school.</li>
+<li>Fees must be paid on time as per the school fee structure. The fee status in the app may take some time to update after payment.</li>
+<li>Bus routes, stops and timings may change. Any change will be shared through notices. Parents should keep their mobile number updated with the school.</li>
+<li>Photos and videos in the gallery belong to the school. Please do not copy, edit or use them for any other purpose without permission.</li>
+<li>Students' personal details are kept private and are used only for school work. They are never sold or shared with outside parties.</li>
+<li>Misuse of the app, sharing wrong information or disrespectful behaviour may lead to the account being blocked.</li>
+<li>The school may update these terms at any time. By using this app, you agree to these terms.</li>
+</ol><p class="muted" style="font-size:12px">For any query, contact the school office: 9713539713, 8120820014.</p></div>`}
+function appDl(){return /GaurishApp/.test(navigator.userAgent)?"":`<p style="text-align:center;margin:14px 0 0"><a class="btn" href="https://github.com/lavlesh-vaishy/gaurish-school-app/releases/download/apk/gaurish-school.apk">📲 Download Android App</a></p>`}
+function social(){const I=(c,p)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="${c}"><path d="${p}"/></svg>`;
+ return `<div class="soc"><a href="https://www.facebook.com/profile.php?id=61569805948370" target="_blank" rel="noopener" aria-label="Facebook" style="background:#1877f2">${I("#fff","M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z")}</a>
+ <a href="https://www.instagram.com/gaurish_school_khekhada_14" target="_blank" rel="noopener" aria-label="Instagram" style="background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)">${I("#fff","M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM16.5 2h-9A5.5 5.5 0 0 0 2 7.5v9A5.5 5.5 0 0 0 7.5 22h9a5.5 5.5 0 0 0 5.5-5.5v-9A5.5 5.5 0 0 0 16.5 2zm3.7 14.5a3.7 3.7 0 0 1-3.7 3.7h-9a3.7 3.7 0 0 1-3.7-3.7v-9a3.7 3.7 0 0 1 3.7-3.7h9a3.7 3.7 0 0 1 3.7 3.7z")}</a>
+ <a href="https://wa.me/918120820014" target="_blank" rel="noopener" aria-label="WhatsApp" style="background:#25d366">${I("#fff","M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z")}</a></div>`}
+["admin_home","teacher_home","parent_home","student_home"].forEach(k=>{const f=VIEWS[k];if(f)VIEWS[k]=()=>homeBg()+schoolHero()+f()+schoolInfo()+terms()+appDl()+social()});
 
 
 // ---------- SETTINGS ----------
-VIEWS.admin_settings=()=>`<div class="card"><h3>Admin password badlein</h3><label>Naya password (kam se kam 6 akshar)</label><input id="a_p" type="password"><button class="btn g" onclick="chPass()">Password badlein</button></div>
+VIEWS.admin_settings=()=>`<div class="card"><h3>Change admin password</h3><label>New password (at least 6 characters)</label><input id="a_p" type="password"><button class="btn g" onclick="chPass()">Change password</button></div>
  <div class="card"><h3>Session</h3><input id="a_s" value="${esc(db.settings.session)}"><button class="btn g" onclick="db.settings.session=$('#a_s').value;save();toast('Saved')">Save</button></div>
- ${localStorage.getItem(KEY)?`<div class="card"><h3>Purana data</h3><p class="muted">Is phone me purane version ka data mila hai.</p><button class="btn" onclick="migrate()">Cloud par upload karein</button></div>`:""}
- <div class="card"><h3>Backup</h3><p class="muted">Data Google Firebase cloud par save hota hai. Phir bhi mahine me ek baar backup download kar lein.</p><button class="btn" onclick="backup()">Backup download</button> <label class="btn o" style="display:inline-block">Restore<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div>
- <div class="card"><h3>Demo data</h3><button class="btn o" onclick="demo()">Sample data daalein</button> <button class="btn r" onclick="if(confirm('Saara data delete hoga!')){db=blank();save();render()}">Sab reset</button></div>`;
-async function chPass(){const p=$("#a_p").value;if(p.length<6)return toast("Kam se kam 6 akshar");try{await auth.currentUser.updatePassword(p);toast("Password badal gaya")}catch(e){toast(e.code=="auth/requires-recent-login"?"Logout karke dobara login karein, phir badlein":"Nahi badla ("+e.code+")")}}
-async function migrate(){if(!confirm("Purana data cloud par jayega aur abhi ka data badal jayega. Theek hai?"))return;try{const L=JSON.parse(localStorage.getItem(KEY));db=Object.assign(blank(),L);save();toast("Upload ho raha hai...");await syncAccounts();localStorage.removeItem(KEY);toast("Purana data upload ho gaya");render()}catch(e){toast("Upload nahi hua")}}
+ ${localStorage.getItem(KEY)?`<div class="card"><h3>Old data</h3><p class="muted">Old version data was found on this phone.</p><button class="btn" onclick="migrate()">Upload to cloud</button></div>`:""}
+ <div class="card"><h3>Backup</h3><p class="muted">Data is saved on Google Firebase cloud. Still, download a backup once a month.</p><button class="btn" onclick="backup()">Backup download</button> <label class="btn o" style="display:inline-block">Restore<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div>
+ <div class="card"><h3>Demo data</h3><button class="btn o" onclick="demo()">Add sample data</button> <button class="btn r" onclick="if(confirm('All data will be deleted!')){db=blank();save();render()}">Reset all</button></div>`;
+async function chPass(){const p=$("#a_p").value;if(p.length<6)return toast("At least 6 characters");try{await auth.currentUser.updatePassword(p);toast("Password changed")}catch(e){toast(e.code=="auth/requires-recent-login"?"Logout, login again, then change it":"Not changed ("+e.code+")")}}
+async function migrate(){if(!confirm("Old data will go to the cloud and replace current data. OK?"))return;try{const L=JSON.parse(localStorage.getItem(KEY));db=Object.assign(blank(),L);save();toast("Uploading...");await syncAccounts();localStorage.removeItem(KEY);toast("Old data uploaded");render()}catch(e){toast("Upload failed")}}
 async function syncAccounts(){for(const t of db.teachers)if(t.user&&t.pass&&t.pass.length>=6)await makeAccount("t."+slug(t.user)+"@"+DOMAIN,t.pass,"teacher",t.id);for(const s of db.students)if(s.adm&&s.dob)await makeAccount("s."+slug(s.adm)+"@"+DOMAIN,s.dob,"student",s.id)}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="gaurish-school-backup-"+today()+".json";a.click()}
-function restore(f){const r=new FileReader();r.onload=async()=>{try{db=Object.assign(blank(),JSON.parse(r.result));save();toast("Restore ho raha hai...");await syncAccounts();toast("Restore ho gaya");render()}catch(e){toast("Galat file")}};r.readAsText(f)}
+function restore(f){const r=new FileReader();r.onload=async()=>{try{db=Object.assign(blank(),JSON.parse(r.result));save();toast("Restoring...");await syncAccounts();toast("Restore complete");render()}catch(e){toast("Invalid file")}};r.readAsText(f)}
 async function demo(){const n=["Aarav Singh","Priya Sharma","Rohit Kumar","Neha Gupta","Aman Yadav","Pooja Patel","Vikas Tiwari","Sneha Mishra"];
- ["5","10"].forEach((c,ci)=>n.forEach((x,i)=>db.students.push({id:uid(),adm:"GH"+(ci+1)+String(i+1).padStart(2,"0"),name:x,cls:c,sec:"A",roll:i+1,father:"Shri "+x.split(" ")[1],mobile:"98765432"+ci+i,dob:"2015-01-0"+(i+1),discount:0})));
+ ["5","10"].forEach((c,ci)=>n.forEach((x,i)=>db.students.push({id:uid(),adm:"GH"+(ci+1)+String(i+1).padStart(2,"0"),name:x,cls:c,sec:"A",roll:i+1,father:"Mr. "+x.split(" ")[1],mobile:"98765432"+ci+i,dob:"2015-01-0"+(i+1),discount:0})));
  db.feeStructure={...db.feeStructure,"5":6000,"10":9000};db.teachers.push({id:uid(),name:"Ramesh Verma",user:"ramesh",pass:"1234",cls:"5",subject:"Maths",mobile:"9000000000"});
  db.teachers[db.teachers.length-1].pass="123456";
- db.notices.push({id:uid(),title:"Shitkalin avkash",body:"25 Dec se 1 Jan tak school band rahega.",to:"all",date:today(),by:"Admin"});save();render();toast("Demo logins ban rahe hain...");await syncAccounts();toast("Demo ready: student GH101 + 2015-01-01 · teacher ramesh / 123456")}
+ db.notices.push({id:uid(),title:"Winter vacation",body:"School will remain closed from 25 Dec to 1 Jan.",to:"all",date:today(),by:"Admin"});save();render();toast("Creating demo logins...");await syncAccounts();toast("Demo ready: student GH101 + 2015-01-01 · teacher ramesh / 123456")}
 
 // ---------- BOOT ----------
 
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script>
+<script>(function(){const ok=e=>e.target&&e.target.closest&&e.target.closest("input,textarea,select,[contenteditable]");
+["copy","cut","contextmenu","selectstart","dragstart"].forEach(t=>document.addEventListener(t,e=>{if(!ok(e))e.preventDefault()}));
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&/^[acsup]$/i.test(e.key)&&!ok(e))e.preventDefault();if(e.key=="PrintScreen"){try{navigator.clipboard.writeText("")}catch(x){}}});
+})();</script>
 </body>
 </html>
