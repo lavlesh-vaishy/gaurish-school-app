@@ -510,7 +510,20 @@ function schoolInfo(){return `<div class="card offc" style="overflow:hidden">${a
 let bgT=null;
 function homeBg(){clearInterval(bgT);let i=0;setTimeout(()=>{const L=document.querySelectorAll(".hbg img");if(!L.length)return;L[0].classList.add("on");bgT=setInterval(()=>{const L=document.querySelectorAll(".hbg img");if(!L.length||tab!="home"){clearInterval(bgT);return}L[i].classList.remove("on");i=(i+1)%L.length;L[i].classList.add("on")},4000)},50);
  return `<div class="hbg">${ABG.map(x=>`<img src="${x}" alt="">`).join("")}</div>`}
-["admin_home","teacher_home","parent_home","student_home"].forEach(k=>{const f=VIEWS[k];if(f)VIEWS[k]=()=>homeBg()+schoolHero()+f()+schoolInfo()});
+function terms(){return `<div class="card tnc"><h3>📜 Terms & Conditions</h3>
+<ol style="padding-left:18px;font-size:13px;line-height:1.55">
+<li>This app is the official app of Gaurish Higher Secondary School, Khekhada, Singrauli (M.P.). It is meant only for the school's students, parents, teachers and staff.</li>
+<li>Your login ID and password are personal. Do not share them with anyone. You are responsible for all activity done from your account.</li>
+<li>Attendance, fees, homework, timetable, notices and marksheets are entered by the school. If you find any mistake, please inform the school office. The office records will be treated as final.</li>
+<li>Marksheets downloaded from this app are for information only. For admission, scholarship or any official work, please collect the signed and stamped marksheet from the school.</li>
+<li>Fees must be paid on time as per the school fee structure. The fee status in the app may take some time to update after payment.</li>
+<li>Bus routes, stops and timings may change. Any change will be shared through notices. Parents should keep their mobile number updated with the school.</li>
+<li>Photos and videos in the gallery belong to the school. Please do not copy, edit or use them for any other purpose without permission.</li>
+<li>Students' personal details are kept private and are used only for school work. They are never sold or shared with outside parties.</li>
+<li>Misuse of the app, sharing wrong information or disrespectful behaviour may lead to the account being blocked.</li>
+<li>The school may update these terms at any time. By using this app, you agree to these terms.</li>
+</ol><p class="muted" style="font-size:12px">For any query, contact the school office: 9713539713, 8120820014.</p></div>`}
+["admin_home","teacher_home","parent_home","student_home"].forEach(k=>{const f=VIEWS[k];if(f)VIEWS[k]=()=>homeBg()+schoolHero()+f()+schoolInfo()+terms()});
 
 
 // ---------- SETTINGS ----------
