@@ -191,12 +191,15 @@ function loginView(){
  <main><div class="card login"><h3>Login</h3>
  <div class="roles">${["admin","teacher","parent","student"].map(r=>`<button class="${r==lrole?"on":""}" onclick="lrole='${r}';loginView()">${{admin:"🛡️ Admin",teacher:"👩‍🏫 Teacher",parent:"👪 Parent",student:"🎒 Student"}[r]}</button>`).join("")}</div>
  <label>${lrole=="admin"||lrole=="teacher"?"Username":"Admission No."}</label><input id="lu">
- <label>${lrole=="admin"||lrole=="teacher"?"Password":"Date of Birth"}</label><input id="lp" type="${lrole=="admin"||lrole=="teacher"?"password":"date"}">
+ <label>${lrole=="admin"||lrole=="teacher"?"Password":"Date of Birth"}</label>${lrole=="admin"||lrole=="teacher"?'<input id="lp" type="password">':'<input id="lp" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="dobFmt(this)">'}
  <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
  <p class="muted">${lrole=="admin"?"Admin username: admin":lrole=="teacher"?"Teacher logins are created by the Admin.":"Login with Admission No. and date of birth."}</p></div></main>`;
 }
+function dobFmt(e){let d=e.value.replace(/\D/g,"").slice(0,8);if(d.length>4)d=d.slice(0,2)+"-"+d.slice(2,4)+"-"+d.slice(4);else if(d.length>2)d=d.slice(0,2)+"-"+d.slice(2);e.value=d}
+function ymd(v){v=String(v||"").trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=v.match(/^(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{4})$/);if(!m)return "";const dd=+m[1],mm=+m[2];if(dd<1||dd>31||mm<1||mm>12)return "";return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")}
+function dmy(v){const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:(v||"")}
 async function doLogin(){
- const u=$("#lu").value.trim(),p=$("#lp").value.trim();if(!u||!p)return toast("Fill in the details");
+ const u=$("#lu").value.trim();let p=$("#lp").value.trim();if(!u||!p)return toast("Fill in the details");if(lrole=="parent"||lrole=="student"){p=ymd(p);if(!p)return toast("Date of birth: type as DD-MM-YYYY (e.g. 05-08-2015)")}
  const email=lrole=="admin"?(u.includes("@")?u:slug(u)+"@"+DOMAIN):lrole=="teacher"?"t."+slug(u)+"@"+DOMAIN:"s."+slug(u)+"@"+DOMAIN;
  sessionStorage.setItem("gs_role",lrole);toast("Logging in...");
  try{await auth.signInWithEmailAndPassword(email,p)}catch(e){toast(e.code=="auth/network-request-failed"?"Check your internet":"Wrong login details")}
@@ -280,7 +283,7 @@ VIEWS.admin_students=()=>{const s=editStu?stu(editStu):{};const list=db.students
  <div class="row"><div><label>Admission No.*</label><input id="s_adm" value="${esc(s.adm)}"></div><div><label>Name*</label><input id="s_name" value="${esc(s.name)}"></div></div>
  <div class="row"><div><label>Class*</label><select id="s_cls">${clsOpts(s.cls)}</select></div><div><label>Section</label><input id="s_sec" value="${esc(s.sec||"A")}"></div><div><label>Roll No.*</label><input id="s_roll" type="number" value="${esc(s.roll)}"></div></div>
  <div class="row"><div><label>Father's name</label><input id="s_father" value="${esc(s.father)}"></div><div><label>Mother's name</label><input id="s_mother" value="${esc(s.mother)}"></div></div>
- <div class="row"><div><label>Mobile</label><input id="s_mob" type="tel" value="${esc(s.mobile)}"></div><div><label>Date of Birth* (login)</label><input id="s_dob" type="date" value="${esc(s.dob)}"></div><div><label>Fee discount (₹)</label><input id="s_disc" type="number" value="${esc(s.discount||0)}"></div></div>
+ <div class="row"><div><label>Mobile</label><input id="s_mob" type="tel" value="${esc(s.mobile)}"></div><div><label>Date of Birth* (login)</label><input id="s_dob" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="dobFmt(this)" value="${esc(dmy(s.dob))}"></div><div><label>Fee discount (₹)</label><input id="s_disc" type="number" value="${esc(s.discount||0)}"></div></div>
  <label>Address</label><input id="s_addr" value="${esc(s.address)}">
  <label>Blood Group</label><input id="s_blood" value="${esc(s.blood)}" placeholder="e.g. B+">
  <div class="row"><div><label>Bus Route</label><select id="s_bus"><option value="">No bus</option>${(db.busRoutes||[]).map(r=>`<option value="${r.id}" ${r.id==s.bus?"selected":""}>${esc(r.name)}</option>`).join("")}</select></div><div><label>Bus Stop (pickup point)</label><input id="s_stop" value="${esc(s.stop)}"></div></div>
@@ -288,9 +291,9 @@ VIEWS.admin_students=()=>{const s=editStu?stu(editStu):{};const list=db.students
  <button class="btn g" onclick="saveStu()">Save</button> ${editStu?'<button class="btn o" onclick="editStu=null;render()">Cancel</button>':""}</div>
  <div class="card"><h3>Students (${list.length})</h3><select onchange="sFilter=this.value;render()">${clsOpts(sFilter,1)}</select>
  <div class="tw"><table><tr><th>Adm</th><th>Name</th><th>Class</th><th>Roll</th><th>Mobile</th><th></th></tr>${list.map(x=>`<tr><td>${esc(x.adm)}</td><td><div class="ph">${av(x.id,36)}<div>${esc(x.name)}<br><span class="muted">${esc(x.father)}</span></div></div></td><td>${clsName(x.cls)}-${esc(x.sec)}</td><td>${esc(x.roll)}</td><td>${esc(x.mobile)}</td><td><button class="btn sm o" onclick="editStu='${x.id}';render()">Edit</button> <button class="btn sm r" onclick="delStu('${x.id}')">✕</button></td></tr>`).join("")}</table></div></div>`};
-async function saveStu(){const g=i=>$("#"+i).value.trim();const pf=$("#s_photo").files[0],ff=$("#s_fphoto").files[0];if(!g("s_adm")||!g("s_name")||!g("s_dob")||!g("s_roll"))return toast("Admission No., name, roll no. and date of birth are required");
+async function saveStu(){const g=i=>$("#"+i).value.trim();const pf=$("#s_photo").files[0],ff=$("#s_fphoto").files[0];if(!g("s_adm")||!g("s_name")||!g("s_dob")||!g("s_roll"))return toast("Admission No., name, roll no. and date of birth are required");if(!ymd(g("s_dob")))return toast("Date of birth: type as DD-MM-YYYY (e.g. 05-08-2015)");
  if(db.students.some(x=>x.adm==g("s_adm")&&x.id!=editStu))return toast("This Admission No. already exists");
- const o={adm:g("s_adm"),name:g("s_name"),cls:g("s_cls"),sec:g("s_sec"),roll:g("s_roll"),father:g("s_father"),mother:g("s_mother"),mobile:g("s_mob"),dob:g("s_dob"),discount:g("s_disc"),address:g("s_addr"),blood:g("s_blood"),bus:$("#s_bus").value,stop:g("s_stop")};
+ const o={adm:g("s_adm"),name:g("s_name"),cls:g("s_cls"),sec:g("s_sec"),roll:g("s_roll"),father:g("s_father"),mother:g("s_mother"),mobile:g("s_mob"),dob:ymd(g("s_dob")),discount:g("s_disc"),address:g("s_addr"),blood:g("s_blood"),bus:$("#s_bus").value,stop:g("s_stop")};
  let id=editStu,old=editStu?{...stu(editStu)}:null;
  if(editStu)Object.assign(stu(editStu),o);else{id=uid();db.students.push({id,...o})}save();editStu=null;render();await savePhoto(id,pf);await savePhoto(id+"_f",ff);
  if(!old||old.adm!=o.adm||old.dob!=o.dob){if(old&&old.adm!=o.adm)await removeAccounts(id);const ok=await makeAccount("s."+slug(o.adm)+"@"+DOMAIN,o.dob,"student",id);toast(ok?"Saved · login: "+o.adm+" + date of birth":"Saved, but login was not created")}else toast("Saved")}
@@ -370,7 +373,7 @@ function delPay(id){if(confirm("Delete this payment?")){db.payments=db.payments.
 function receipt(pid){noAuto=true;history.pushState({t:tab,r:1},"");const p=db.payments.find(x=>x.id==pid),s=stu(p.stuId);
  $("#m").innerHTML=`<div class="card" style="max-width:480px;margin:auto;text-align:center"><h3 style="margin-bottom:2px">${SCHOOL.name}</h3><div class="muted">${SCHOOL.addr}</div><hr><b>FEE RECEIPT #${p.rcpt}</b>
  <table style="margin-top:10px;text-align:left"><tr><td>Date</td><td>${p.date}</td></tr><tr><td>Student</td><td>${esc(s.name)}</td></tr><tr><td>Adm No.</td><td>${esc(s.adm)}</td></tr><tr><td>Class</td><td>${clsName(s.cls)}-${esc(s.sec)}</td></tr><tr><td>Father's Name</td><td>${esc(s.father)}</td></tr><tr><td>Note</td><td>${esc(p.note)}</td></tr><tr><td>Mode</td><td>${esc(p.mode)}</td></tr><tr><td><b>Amount</b></td><td><b>${rs(p.amt)}</b></td></tr><tr><td>Fees due</td><td>${rs(feeDue(s))}</td></tr></table>
- <div style="margin-top:20px;text-align:right"><img src="sign.png" alt="" style="width:120px;display:block;margin:0 0 -8px auto">________________<br><b>Principal</b></div><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Back</button></div>`}
+ <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:flex-end"><img src="seal.png" alt="Seal" style="width:90px"><div style="text-align:right"><img src="sign.png" alt="" style="width:120px;display:block;margin:0 0 -8px auto">________________<br><b>Principal</b></div></div><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Back</button></div>`}
 VIEWS.student_fees=()=>VIEWS.parent_fees();VIEWS.parent_fees=()=>{const s=myS();return `<div class="grid"><div class="stat"><b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b><span>Total fees</span></div><div class="stat"><b style="color:var(--g)">${rs(paid(s.id))}</b><span>Paid</span></div><div class="stat"><b style="color:var(--r)">${rs(feeDue(s))}</b><span>Due</span></div></div>${onlinePayCard(s)}<div class="card" style="margin-top:12px"><h3>Payment history</h3>${feeHistory(s.id,false)}</div>`};
 
 // ---------- RESULTS (School Marksheet – exact paper format) ----------
@@ -417,11 +420,15 @@ function msSheet(r){const B="#1d4ed8",cell=`border:1px solid ${B};padding:2px 3p
  ${grid("ACADEMIC EVALUATION (GRADE)",r.acad||[])}${grid("EVALUATION OF CO-CURRICULAR ACTIVITIES (GRADE)",r.co||[])}${grid("INDIVIDUAL AND SOCIAL ACTIVITIES (GRADE)",r.ind||[])}
  <tr><td colspan="13" style="${cell};text-align:left;${lb};font-size:13px">GRAND TOTAL</td></tr></table>
  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px">${[["ANNUAL RESULT",r.result],["GRADE",r.grade],["PERCENTAGE",r.pct]].map(([l,v])=>`<div style="display:flex;border:1px solid ${B}"><span style="${lb};font-size:12px;padding:5px 8px;border-right:1px solid ${B}">${l}</span><span style="${hw};padding:4px 12px;min-width:60px">${esc(v)}</span></div>`).join("")}</div>
- <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:46px;font-size:13px;font-weight:700"><span>${esc(r.inch)}</span><span style="border:2px dashed #7c3aed;border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;color:#7c3aed">Seal School</span><span style="color:${B};text-align:center"><img src="sign.png" alt="" style="width:110px;display:block;margin:0 auto -6px">${esc(r.head)}</span></div></div>`}
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px;font-size:13px;font-weight:700;page-break-inside:avoid"><span style="color:${B};text-align:center;min-width:140px"><span style="display:block;height:40px"></span><span style="display:block;border-top:1px dotted ${B};padding-top:2px">${esc(r.inch||"Exam Incharge")}</span></span><img src="seal.png" alt="Seal" style="width:110px;height:auto"><span style="color:${B};text-align:center;min-width:140px"><img src="sign.png" alt="" style="width:110px;display:block;margin:0 auto -6px"><span style="display:block;border-top:1px dotted ${B};padding-top:2px">${esc(r.head||"Head Master")}</span></span></div></div>`}
 
 let H2P=null;
 function msPdf(c,id){const r=msGet(c,id)||msDraft;if(!r)return;toast("Preparing PDF...");
- const go=()=>html2pdf().set({margin:5,filename:`Marksheet-${slug(r.name)}-${slug(clsName(r.cls))}.pdf`,image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(msSheet(r),"string").save().catch(()=>toast("PDF failed, use Print"));
+ const go=async()=>{const w=document.createElement("div");w.style.cssText="position:absolute;left:0;top:0;z-index:-9;background:#fff";w.innerHTML=msSheet(r);document.body.appendChild(w);const el=w.firstElementChild;
+  await Promise.all([...w.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?0:new Promise(o=>{i.onload=i.onerror=o;setTimeout(o,4000)})));
+  const ph=Math.max(297,Math.ceil(el.offsetHeight*200/el.offsetWidth)+14);
+  try{await html2pdf().set({margin:5,filename:`Marksheet-${slug(r.name)}-${slug(clsName(r.cls))}.pdf`,image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:[210,ph],orientation:"portrait"},pagebreak:{mode:"avoid-all"}}).from(el).save()}catch(e){toast("PDF failed, use Print")}
+  w.remove()};
  if(window.html2pdf)return go();if(!H2P){H2P=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
  H2P.then(go).catch(()=>{H2P=null;toast("Check your internet and try again")})}
 
@@ -602,12 +609,12 @@ VIEWS.syllabus=()=>{if(user.role=="teacher"){const c=myT().cls;if(c)return syVie
 let idk="";
 function idCard(kind){const s=myS(),r=(db.busRoutes||[]).find(x=>x.id==s.bus)||{},d=drOf(r.driver)||{};
  const T={id:"IDENTITY CARD",bus:"BUS CARD",lib:"LIBRARY CARD",health:"HEALTH CARD",admit:"ADMIT CARD"}[kind];
- const rows={id:[["Class",clsName(s.cls)+"-"+(s.sec||"")],["Roll No.",s.roll],["Adm No.",s.adm],["DOB",s.dob],["Father",s.father],["Mother",s.mother],["Mobile",s.mobile],["Address",s.address]],
+ const rows={id:[["Class",clsName(s.cls)+"-"+(s.sec||"")],["Roll No.",s.roll],["Adm No.",s.adm],["DOB",dmy(s.dob)],["Father",s.father],["Mother",s.mother],["Mobile",s.mobile],["Address",s.address]],
   bus:[["Class",clsName(s.cls)],["Adm No.",s.adm],["Route",r.name||"Not assigned"],["Bus No.",r.bus||d.bus||"-"],["Pickup Stop",s.stop||"-"],["Morning",r.am||"-"],["Driver",d.name||"-"],["Driver Mob.",d.mobile||"-"]],
   lib:[["Card No.","LIB-"+(s.adm||"")],["Class",clsName(s.cls)+"-"+(s.sec||"")],["Roll No.",s.roll],["Session",db.settings.session||""],["Valid till","31 March"],["Books allowed","2 at a time"]],
-  health:[["Class",clsName(s.cls)],["DOB",s.dob],["Blood Group",s.blood||"-"],["Parent",s.father],["Emergency Mob.",s.mobile],["School Phone","9713539713"]],
-  admit:[["Exam",db.settings.admitExam||"ANNUAL EXAMINATION"],["Session",db.settings.session||""],["Class",clsName(s.cls)+"-"+(s.sec||"")],["Roll No.",s.roll],["Adm No.",s.adm],["DOB",s.dob],["Father",s.father]]}[kind];
- const qd=["GAURISH HIGHER SECONDARY SCHOOL",T,"Name: "+(s.name||""),"Adm No: "+(s.adm||""),"Class: "+clsName(s.cls)+"-"+(s.sec||""),"Roll: "+(s.roll||""),"DOB: "+(s.dob||""),"Mobile: "+(s.mobile||""),kind=="bus"?"Route: "+(r.name||"-")+" / Stop: "+(s.stop||"-"):"",kind=="health"?"Blood: "+(s.blood||"-"):"","Session: "+(db.settings.session||"")].filter(Boolean).join("\n");
+  health:[["Class",clsName(s.cls)],["DOB",dmy(s.dob)],["Blood Group",s.blood||"-"],["Parent",s.father],["Emergency Mob.",s.mobile],["School Phone","9713539713"]],
+  admit:[["Exam",db.settings.admitExam||"ANNUAL EXAMINATION"],["Session",db.settings.session||""],["Class",clsName(s.cls)+"-"+(s.sec||"")],["Roll No.",s.roll],["Adm No.",s.adm],["DOB",dmy(s.dob)],["Father",s.father]]}[kind];
+ const qd=["GAURISH HIGHER SECONDARY SCHOOL",T,"Name: "+(s.name||""),"Adm No: "+(s.adm||""),"Class: "+clsName(s.cls)+"-"+(s.sec||""),"Roll: "+(s.roll||""),"DOB: "+dmy(s.dob),"Mobile: "+(s.mobile||""),kind=="bus"?"Route: "+(r.name||"-")+" / Stop: "+(s.stop||"-"):"",kind=="health"?"Blood: "+(s.blood||"-"):"","Session: "+(db.settings.session||"")].filter(Boolean).join("\n");
  return `<div class="noprint" style="margin-bottom:10px"><button class="btn o" onclick="idk='';render()">‹ Back</button> <button class="btn" onclick="print()">🖨️ Print</button></div>
  <div class="idc"><div class="top"><img src="logo.png"><div><b>${SCHOOL.name}</b><br><small>${SCHOOL.addr}</small></div></div><div class="bar">${T}</div>
  <div class="ph0">${av(s.id,90)}<h3 style="margin:6px 0 0">${esc(s.name)}</h3></div><table style="margin:8px auto 4px">${rows.map(([k,v])=>`<tr><td class="muted">${k}</td><td><b>${esc(v||"-")}</b></td></tr>`).join("")}</table><div style="text-align:center;margin-bottom:8px">${qrImg(qd)}<small class="muted">Scan to verify</small></div>
