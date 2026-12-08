@@ -53,7 +53,8 @@ nav.side button{display:flex;align-items:center;gap:12px;width:100%;text-align:l
 nav.side button.on{background:#eef2ff;color:var(--p);font-weight:600;border-left-color:var(--p)}
 nav.side button span{width:24px;text-align:center;font-size:18px}
 .navbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:39;display:none}.navbg.open{display:block}
-.pgt{margin:4px 0 10px;font-size:18px;color:var(--p)}
+.pgt{margin:4px 0 10px;font-size:18px;color:var(--p);display:flex;align-items:center;gap:8px}.pgt .bk{background:#f78625;color:#fff;border:0;border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.sx td,.sx th{padding:0;border:1px solid #cbd5e1;min-width:110px}.sx th{background:#1974a8}.sx input{border:0;border-radius:0;margin:0;padding:8px;width:100%;box-sizing:border-box;background:transparent;font-size:14px}.sx th input{color:#fff;font-weight:700}.sx td.n{min-width:34px;text-align:center;background:#f1f5f9;font-size:12px}.sx tr:nth-child(even) td{background:#f8fafc}.qr{display:block;margin:6px auto 0;width:96px;height:96px;image-rendering:pixelated}
 @media(min-width:800px){nav.side{transform:none;top:66px;box-shadow:none;border-right:1px solid #e2e8f0;z-index:3}nav.side .nh{display:none}#m{margin-left:250px}.navbg{display:none!important}header button.mb{display:none}}
 .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
 .card h3{margin:0 0 10px;font-size:16px;color:var(--p)}
@@ -122,6 +123,7 @@ body:has(.hbg) .card,body:has(.hbg) .notice,body:has(.hbg) .stat,body:has(.hbg) 
 <body>
 <div class="splash" id="splash"><img src="logo.png" alt=""><span class="w">Welcome to</span><b>Gaurish Higher Secondary School</b></div><div id="app"></div>
 <script>setTimeout(()=>{const e=document.getElementById("splash");if(e){e.classList.add("out");setTimeout(()=>e.remove(),350)}},1300)</script>
+<script src="qrcode.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -133,9 +135,9 @@ const FB={apiKey:"AIzaSyALrG9dvPDBxOxP7Ri03M38ULMogSBSC40",authDomain:"gaurish-s
 firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const ADMIN_UID="NYoY4sVVldOSCilyhBvLmzp0UQI3",DOMAIN="gaurish.school";
-const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc","busRoutes","drivers","gamePeriod","sportTime"];
+const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc","busRoutes","drivers","gamePeriod","sportTime","syllabus"];
 let db=blank(),user=null,tab="home",synced={},ready=false,unsub=null,noAuto=false;
-function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000,busRoutes:[],drivers:[],gamePeriod:{},sportTime:{},msheets:{}}}
+function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000,busRoutes:[],drivers:[],gamePeriod:{},sportTime:{},msheets:{},syllabus:{}}}
 function toDocs(d){const o={};SIMPLE.forEach(k=>o["k_"+k]=JSON.stringify(d[k]));
  const att={};for(const k in d.attendance){const m="att_"+(k.split("|")[1]||"0000-00").slice(0,7);(att[m]=att[m]||{})[k]=d.attendance[k]}for(const m in att)o[m]=JSON.stringify(att[m]);
  const pay={};(d.payments||[]).forEach(p=>{const m="pay_"+(p.date||"0000-00").slice(0,7);(pay[m]=pay[m]||[]).push(p)});for(const m in pay)o[m]=JSON.stringify(pay[m]);
@@ -237,15 +239,16 @@ auth.onAuthStateChanged(async u=>{
 });
 
 // ---------- SHELL ----------
-const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️",busroute:"🚌",driver:"🧑‍✈️",gameperiod:"⚽",sporttime:"🏃",gallery:"🖼️",idcards:"🪪",stafflist:"👩‍🏫"};
+const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️",busroute:"🚌",driver:"🧑‍✈️",gameperiod:"⚽",sporttime:"🏃",gallery:"🖼️",idcards:"🪪",stafflist:"👩‍🏫",syllabus:"📘"};
 function go(k){sideNav(0);idk="";if(k=="gallery"&&!go.k)ALB="";go.k=0;if(k==tab){if(k=="gallery")render();return}tab=k;history.pushState({t:k},"");render();scrollTo(0,0)}
 function back(){history.back()}
+function goBack(){if(idk){idk="";render();return}if(typeof ALB!="undefined"&&ALB&&tab=="gallery"){ALB="";render();return}if(history.state&&history.state.t&&history.state.t!="home")history.back();else{tab="home";history.replaceState({t:"home"},"");render()}}
 addEventListener("popstate",e=>{const sh=document.querySelector(".sheet");if(sh){sh.remove();return}if(document.querySelector("#side.open")){sideNav(0)}if(!user)return;tab=(e.state&&e.state.t)||"home";render()});
 function sideNav(o){$("#side").classList.toggle("open",o);$("#navbg").classList.toggle("open",o)}
-const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["settings","Settings"]],
- teacher:[["home","Dashboard"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["students","My Class"]],
- parent:[["home","Home"],["attendance","Attendance"],["idcards","ID Cards"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]],
- student:[["home","Home"],["attendance","Attendance"],["idcards","ID Cards"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]]};
+const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["settings","Settings"]],
+ teacher:[["home","Dashboard"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["students","My Class"]],
+ parent:[["home","Home"],["attendance","Attendance"],["idcards","ID Cards"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]],
+ student:[["home","Home"],["attendance","Attendance"],["idcards","ID Cards"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]]};
 
 // ---------- ADMIN: always CAPITAL letters ----------
 const NOUP=["t_user","t_pass","a_p","bq"];
@@ -256,7 +259,7 @@ function render(){
  noAuto=false;if(!user)return loginView();
  $("#app").innerHTML=`<header><button class="dots mb" onclick="sideNav(1)" aria-label="Menu">☰</button>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
  <div class="navbg" id="navbg" onclick="sideNav(0)"></div><nav class="side" id="side"><div class="nh">${user.id?av(user.id,44):'<img src="logo.png">'}<div><b>${esc(user.name)}</b><br><small>${user.role}</small></div></div>${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="go('${k}')"><span>${TICON[k]||"•"}</span>${l}</button>`).join("")}<button onclick="logout()"><span>🚪</span>Logout</button></nav><main id="m"></main>`;
- const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab],tl=(TABS[user.role].find(x=>x[0]==tab)||[])[1]||"";$("#m").innerHTML=`<h2 class="pgt">${TICON[tab]||""} ${tl}</h2>`+(fn?fn():"");window.scrollTo(0,0);setTimeout(fillPhotos,0);if(user.role=="admin")document.querySelectorAll("#m input,#m textarea").forEach(t=>{if(capOk(t))t.setAttribute("autocapitalize","characters")});
+ const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab],tl=(TABS[user.role].find(x=>x[0]==tab)||[])[1]||"";$("#m").innerHTML=`<h2 class="pgt noprint">${tab!="home"?'<button class="bk" onclick="goBack()" aria-label="Back">‹ Back</button>':""}${TICON[tab]||""} ${tl}</h2>`+(fn?fn():"");window.scrollTo(0,0);setTimeout(fillPhotos,0);if(user.role=="admin")document.querySelectorAll("#m input,#m textarea").forEach(t=>{if(capOk(t))t.setAttribute("autocapitalize","characters")});
 }
 const myT=()=>db.teachers.find(t=>t.id==user.id)||{};
 const myS=()=>stu(user.id)||{};
@@ -534,7 +537,7 @@ VIEWS.teacher_students=()=>{const c=myT().cls;return `<div class="card"><h3>${c?
 
 // ---------- STUDENT TILE DASHBOARD ----------
 let kSeg="ac";
-const KT={ac:[["notices","📢","Notice"],["homework","📚","Homework"],["attendance","📅","Attendance"],["idcards","🪪","ID / Admit Cards"],["timetable","🗓️","Time Table"],["results","📊","School Marksheet"],["stafflist","👩‍🏫","Teachers"],["gameperiod","⚽","Game Period"],["sporttime","🏃","Sport Time"]],
+const KT={ac:[["notices","📢","Notice"],["homework","📚","Homework"],["syllabus","📘","Syllabus"],["attendance","📅","Attendance"],["idcards","🪪","ID / Admit Cards"],["timetable","🗓️","Time Table"],["results","📊","School Marksheet"],["stafflist","👩‍🏫","Teachers"],["gameperiod","⚽","Game Period"],["sporttime","🏃","Sport Time"]],
  fee:[["fees","📲","Pay Fees Online"],["fees","💰","Fee Details"],["fees","🧾","Fee Receipts"]],
  fac:[["busroute","🚌","Bus Route"],["driver","🧑‍✈️","Bus Driver"],["idcards","🪪","Bus / Library Card"],["gallery","🖼️","Gallery"]]};
 function kidHome(){const s=myS(),a=attStats(s.id);
@@ -571,19 +574,46 @@ function myBus(){const s=myS(),all=db.busRoutes||[],q=bq.toLowerCase();
  <div class="card"><input id="bq" placeholder="🔎 Search route, time, place or driver..." value="${esc(bq)}" oninput="bq=this.value;clearTimeout(window._bt);window._bt=setTimeout(()=>{render();const e=$('#bq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},400)"><button class="btn o" style="width:100%" onclick="bq='';render()">Clear</button></div>
  ${list.map(r=>routeCard(r,r.id==s.bus)).join("")||'<div class="card"><p class="muted">No route found</p></div>'}`}
 
+
+// ---------- SYLLABUS (Excel-type grid, admin edits, others view) ----------
+let syCls="1";
+const SYC=["SUBJECT","CHAPTER / UNIT","TOPICS","MONTH","MARKS"];
+function syOf(c){const x=(db.syllabus||{})[c];return x&&x.cols?x:{cols:SYC.slice(),rows:[]}}
+function syGrab(){const t=syOf(syCls),cols=[...document.querySelectorAll("#syt th input")].map(i=>i.value),rows=[...document.querySelectorAll("#syt tr.r")].map(tr=>[...tr.querySelectorAll("input")].map(i=>i.value));return{cols:cols.length?cols:t.cols,rows}}
+function sySet(o){db.syllabus=db.syllabus||{};db.syllabus[syCls]=o;render()}
+function syAddRow(){const o=syGrab();o.rows.push(o.cols.map(()=>""));sySet(o)}
+function syAddCol(){const o=syGrab();o.cols.push("NEW COLUMN");o.rows.forEach(r=>r.push(""));sySet(o)}
+function syDelRow(i){if(!confirm("Delete row "+(i+1)+"?"))return;const o=syGrab();o.rows.splice(i,1);sySet(o)}
+function syDelCol(){const o=syGrab();if(o.cols.length<2)return;if(!confirm("Delete last column \""+o.cols[o.cols.length-1]+"\"?"))return;o.cols.pop();o.rows.forEach(r=>r.pop());sySet(o)}
+function sySave(){const o=syGrab();o.rows=o.rows.filter(r=>r.some(v=>v.trim()));db.syllabus=db.syllabus||{};db.syllabus[syCls]=o;save();toast("Syllabus saved");render()}
+function syPaste(){const v=$("#syp").value.replace(/\r/g,"").trim();if(!v)return toast("Paste rows from Excel first");const o=syGrab(),L=v.split("\n").map(l=>l.split("\t"));
+ L.forEach(r=>{while(r.length>o.cols.length){o.cols.push("COLUMN "+(o.cols.length+1));o.rows.forEach(x=>x.push(""))}o.rows.push(o.cols.map((_,i)=>(r[i]||"").trim().toUpperCase()))});sySet(o);toast(L.length+" rows added – press Save")}
+function syCsv(){const o=syGrab(),q=v=>'"'+String(v).replace(/"/g,'""')+'"',t=[o.cols,...o.rows].map(r=>r.map(q).join(",")).join("\n");const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent("\ufeff"+t);a.download="Syllabus-"+clsName(syCls)+".csv";a.click()}
+VIEWS.admin_syllabus=()=>{const o=syOf(syCls);return `<div class="card"><label>Class</label><select onchange="syGrab&&(db.syllabus=db.syllabus||{});syCls=this.value;render()">${clsOpts(syCls)}</select>
+ <p class="muted" style="margin:6px 0">Type in any cell like Excel. Add rows/columns, then press <b>Save</b>.</p>
+ <div class="tw"><table class="sx" id="syt"><tr><th style="min-width:34px;background:#0f4c75;color:#fff">#</th>${o.cols.map(c=>`<th><input value="${esc(c)}"></th>`).join("")}<th style="min-width:40px;background:#0f4c75"></th></tr>
+ ${o.rows.map((r,i)=>`<tr class="r"><td class="n">${i+1}</td>${o.cols.map((_,j)=>`<td><input value="${esc(r[j]||"")}"></td>`).join("")}<td class="n"><button style="border:0;background:none;color:#dc2626;font-size:16px" onclick="syDelRow(${i})">✕</button></td></tr>`).join("")}</table></div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"><button class="btn" onclick="syAddRow()">➕ Row</button><button class="btn" onclick="syAddCol()">➕ Column</button><button class="btn o" onclick="syDelCol()">➖ Column</button><button class="btn g" onclick="sySave()">💾 Save</button><button class="btn" onclick="syCsv()">⬇️ Excel (CSV)</button></div></div>
+ <div class="card"><h3>Paste from Excel</h3><p class="muted">Copy rows in Excel / Google Sheets and paste here.</p><textarea id="syp" style="min-height:90px"></textarea><button class="btn" onclick="syPaste()">Add rows</button></div>`};
+function syView(c){const o=syOf(c);return `<div class="card"><h3>Syllabus – ${clsName(c)}</h3>${o.rows.length?`<div class="tw"><table><tr><th>#</th>${o.cols.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>${o.rows.map((r,i)=>`<tr><td>${i+1}</td>${o.cols.map((_,j)=>`<td>${esc(r[j]||"")}</td>`).join("")}</tr>`).join("")}</table></div>`:'<p class="muted">Syllabus not added yet</p>'}</div>`}
+VIEWS.syllabus=()=>{if(user.role=="teacher"){const c=myT().cls;if(c)return syView(c);return `<div class="card"><select onchange="syCls=this.value;render()">${clsOpts(syCls)}</select></div>`+syView(syCls)}return syView(myS().cls)};
+
 // ---------- ID CARDS ----------
 let idk="";
 function idCard(kind){const s=myS(),r=(db.busRoutes||[]).find(x=>x.id==s.bus)||{},d=drOf(r.driver)||{};
- const T={id:"IDENTITY CARD",bus:"BUS CARD",lib:"LIBRARY CARD",health:"HEALTH CARD"}[kind];
+ const T={id:"IDENTITY CARD",bus:"BUS CARD",lib:"LIBRARY CARD",health:"HEALTH CARD",admit:"ADMIT CARD"}[kind];
  const rows={id:[["Class",clsName(s.cls)+"-"+(s.sec||"")],["Roll No.",s.roll],["Adm No.",s.adm],["DOB",s.dob],["Father",s.father],["Mother",s.mother],["Mobile",s.mobile],["Address",s.address]],
   bus:[["Class",clsName(s.cls)],["Adm No.",s.adm],["Route",r.name||"Not assigned"],["Bus No.",r.bus||d.bus||"-"],["Pickup Stop",s.stop||"-"],["Morning",r.am||"-"],["Driver",d.name||"-"],["Driver Mob.",d.mobile||"-"]],
   lib:[["Card No.","LIB-"+(s.adm||"")],["Class",clsName(s.cls)+"-"+(s.sec||"")],["Roll No.",s.roll],["Session",db.settings.session||""],["Valid till","31 March"],["Books allowed","2 at a time"]],
-  health:[["Class",clsName(s.cls)],["DOB",s.dob],["Blood Group",s.blood||"-"],["Parent",s.father],["Emergency Mob.",s.mobile],["School Phone","9713539713"]]}[kind];
+  health:[["Class",clsName(s.cls)],["DOB",s.dob],["Blood Group",s.blood||"-"],["Parent",s.father],["Emergency Mob.",s.mobile],["School Phone","9713539713"]],
+  admit:[["Exam",db.settings.admitExam||"ANNUAL EXAMINATION"],["Session",db.settings.session||""],["Class",clsName(s.cls)+"-"+(s.sec||"")],["Roll No.",s.roll],["Adm No.",s.adm],["DOB",s.dob],["Father",s.father]]}[kind];
+ const qd=["GAURISH HIGHER SECONDARY SCHOOL",T,"Name: "+(s.name||""),"Adm No: "+(s.adm||""),"Class: "+clsName(s.cls)+"-"+(s.sec||""),"Roll: "+(s.roll||""),"DOB: "+(s.dob||""),"Mobile: "+(s.mobile||""),kind=="bus"?"Route: "+(r.name||"-")+" / Stop: "+(s.stop||"-"):"",kind=="health"?"Blood: "+(s.blood||"-"):"","Session: "+(db.settings.session||"")].filter(Boolean).join("\n");
  return `<div class="noprint" style="margin-bottom:10px"><button class="btn o" onclick="idk='';render()">‹ Back</button> <button class="btn" onclick="print()">🖨️ Print</button></div>
  <div class="idc"><div class="top"><img src="logo.png"><div><b>${SCHOOL.name}</b><br><small>${SCHOOL.addr}</small></div></div><div class="bar">${T}</div>
- <div class="ph0">${av(s.id,90)}<h3 style="margin:6px 0 0">${esc(s.name)}</h3></div><table style="margin:8px auto 12px">${rows.map(([k,v])=>`<tr><td class="muted">${k}</td><td><b>${esc(v||"-")}</b></td></tr>`).join("")}</table>
+ <div class="ph0">${av(s.id,90)}<h3 style="margin:6px 0 0">${esc(s.name)}</h3></div><table style="margin:8px auto 4px">${rows.map(([k,v])=>`<tr><td class="muted">${k}</td><td><b>${esc(v||"-")}</b></td></tr>`).join("")}</table><div style="text-align:center;margin-bottom:8px">${qrImg(qd)}<small class="muted">Scan to verify</small></div>
  <div style="display:flex;justify-content:space-between;padding:0 14px 12px;font-size:12px" class="muted"><span>Session ${esc(db.settings.session||"")}</span><span style="text-align:center"><img src="sign.png" alt="" style="width:80px;display:block;margin:0 auto -4px">Principal</span></div></div>`}
-VIEWS.idcards=()=>idk?idCard(idk):`<div class="tiles">${[["bus","🚌","View Bus Card"],["id","🪪","View Identity Card"],["lib","🏛️","View Library Card"],["health","🩺","View Health Card"]].map(([k,i,l])=>`<button class="tile" onclick="idk='${k}';render()"><i>${i}</i><span>${l}</span></button>`).join("")}</div>`;
+function qrImg(t){try{const q=qrcode(0,"M");q.addData(unescape(encodeURIComponent(t)));q.make();return `<img class="qr" alt="QR" src="${q.createDataURL(4,1)}">`}catch(e){return ""}}
+VIEWS.idcards=()=>idk?idCard(idk):`<div class="tiles">${[["admit","📝","View Admit Card"],["bus","🚌","View Bus Card"],["id","🪪","View Identity Card"],["lib","🏛️","View Library Card"],["health","🩺","View Health Card"]].map(([k,i,l])=>`<button class="tile" onclick="idk='${k}';render()"><i>${i}</i><span>${l}</span></button>`).join("")}</div>`;
 VIEWS.parent_home=VIEWS.student_home=kidHome;
 const GAL=["2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg","2025/07/GFPS-Topper-2025-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2024/09/4-1-1024x461.jpeg","2024/09/1-1024x405.jpg"];
 const ABG=["media/2024-03-23-new-session-01.jpg","media/2018-04-12-varshikotsav-01.jpg","media/2019-10-22-puraskar-vitaran-01.jpg","media/2026-11-10-rangoli-03.jpg","media/2024-12-25-ground-work-02.jpg","media/2026-11-10-rangoli-10.jpg","media/2024-03-23-new-session-02.jpg"].concat(GAL.map(x=>UP+x));
@@ -637,7 +667,7 @@ function social(){const I=(c,p)=>`<svg viewBox="0 0 24 24" width="26" height="26
 
 
 // ---------- SETTINGS ----------
-VIEWS.admin_settings=()=>`<div class="card"><h3>Change admin password</h3><label>New password (at least 6 characters)</label><input id="a_p" type="password"><button class="btn g" onclick="chPass()">Change password</button></div>
+VIEWS.admin_settings=()=>`<div class="card"><h3>Admit Card</h3><label>Exam name (shown on Admit Card)</label><input id="a_ex" value="${esc(db.settings.admitExam||"ANNUAL EXAMINATION")}"><button class="btn g" onclick="db.settings.admitExam=$('#a_ex').value.trim();save();toast('Saved')">Save</button></div><div class="card"><h3>Change admin password</h3><label>New password (at least 6 characters)</label><input id="a_p" type="password"><button class="btn g" onclick="chPass()">Change password</button></div>
  <div class="card"><h3>Session</h3><input id="a_s" value="${esc(db.settings.session)}"><button class="btn g" onclick="db.settings.session=$('#a_s').value;save();toast('Saved')">Save</button></div>
  ${localStorage.getItem(KEY)?`<div class="card"><h3>Old data</h3><p class="muted">Old version data was found on this phone.</p><button class="btn" onclick="migrate()">Upload to cloud</button></div>`:""}
  <div class="card"><h3>Backup</h3><p class="muted">Data is saved on Google Firebase cloud. Still, download a backup once a month.</p><button class="btn" onclick="backup()">Backup download</button> <label class="btn o" style="display:inline-block">Restore<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div>
