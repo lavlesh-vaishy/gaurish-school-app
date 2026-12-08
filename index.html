@@ -87,6 +87,8 @@ th{background:#f8fafc;font-size:12px;color:var(--m)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;z-index:99;font-size:14px}
 @media print{header,nav,.btn,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
 .dg{margin-top:12px}.dh{font-weight:700;font-size:14px;color:#0b3d91;margin-bottom:6px}.dg video{width:100%;max-height:360px;border-radius:10px;background:#000;margin-bottom:6px}
+.msh{display:flex;gap:10px;align-items:center;border-bottom:2px solid #0b3d91;padding-bottom:8px;margin-bottom:10px}.msh img{width:54px;height:54px;object-fit:contain}.msh small{display:block;color:#555}.mst{font-weight:700;color:#0b3d91;margin-top:2px}.msi{margin-bottom:10px;line-height:1.5}.sig{display:flex;justify-content:space-between;margin:28px 4px 8px;font-size:13px}.sig span{border-top:1px solid #333;padding-top:4px;min-width:110px;text-align:center}
+@media print{body.prm *{visibility:hidden}body.prm .ms.pon,body.prm .ms.pon *{visibility:visible}body.prm .ms.pon{position:absolute;left:0;top:0;width:100%;box-shadow:none}body.prm .np{display:none}}
 </style>
 </head>
 <body>
@@ -328,7 +330,9 @@ VIEWS.admin_results=VIEWS.teacher_results=resultsAdmin;
 function grade(p){return p>=91?"A1":p>=81?"A2":p>=71?"B1":p>=61?"B2":p>=51?"C1":p>=41?"C2":p>=33?"D":"E (Fail)"}
 function myResults(){const s=myS(),ex=db.exams.filter(e=>e.cls==s.cls&&e.published);
  return ex.map(e=>{const m=(db.marks[e.id]||{})[s.id]||{},tot=e.subjects.reduce((a,x)=>a+(+m[x]||0),0),max=e.max*e.subjects.length,pct=max?Math.round(tot*1000/max)/10:0;
- return `<div class="card"><h3>${esc(e.name)}</h3><table><tr><th>Subject</th><th>Marks</th><th>Max</th></tr>${e.subjects.map(x=>`<tr><td>${esc(x)}</td><td>${m[x]??"-"}</td><td>${e.max}</td></tr>`).join("")}<tr><th>Total</th><th>${tot}</th><th>${max}</th></tr></table><p><b>${pct}%</b> · Grade <b>${grade(pct)}</b> · ${pct>=33?'<span class="pill P">PASS</span>':'<span class="pill A">FAIL</span>'}</p><button class="btn sm o" onclick="print()">Print</button></div>`}).join("")||'<div class="card muted">Abhi koi result publish nahi hua</div>'}
+ return `<div class="card ms" id="ms_${e.id}"><div class="msh"><img src="logo.png" alt=""><div><b>Gaurish Higher Secondary School</b><small>Khekhada, Distt. Singrauli (M.P.) 486886</small><div class="mst">MARKSHEET – ${esc(e.name)}</div></div></div>
+ <div class="ph msi">${av(s.id,64)}<div><b>${esc(s.name)}</b><br>Father: ${esc(s.father||"-")}<br>Class: ${clsName(s.cls)}-${esc(s.sec||"A")} · Roll No: <b>${esc(s.roll||"-")}</b> · Adm: ${esc(s.adm||"-")}${s.dob?" · DOB: "+esc(s.dob):""}</div></div><table><tr><th>Subject</th><th>Marks</th><th>Max</th></tr>${e.subjects.map(x=>`<tr><td>${esc(x)}</td><td>${m[x]??"-"}</td><td>${e.max}</td></tr>`).join("")}<tr><th>Total</th><th>${tot}</th><th>${max}</th></tr></table><p><b>${pct}%</b> · Grade <b>${grade(pct)}</b> · ${pct>=33?'<span class="pill P">PASS</span>':'<span class="pill A">FAIL</span>'}</p><div class="sig"><span>Class Teacher</span><span>Principal</span></div><button class="btn sm o np" onclick="printMs('${e.id}')">🖨️ Print / Download</button></div>`}).join("")||'<div class="card muted">Abhi koi result publish nahi hua</div>'}
+function printMs(id){document.querySelectorAll(".ms").forEach(x=>x.classList.toggle("pon",x.id=="ms_"+id));document.body.classList.add("prm");setTimeout(()=>{print();document.body.classList.remove("prm")},100)}
 VIEWS.parent_results=VIEWS.student_results=myResults;
 
 // ---------- HOMEWORK ----------
