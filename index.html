@@ -525,11 +525,12 @@ function terms(){return `<div class="card tnc"><h3>📜 Terms & Conditions</h3>
 <li>Misuse of the app, sharing wrong information or disrespectful behaviour may lead to the account being blocked.</li>
 <li>The school may update these terms at any time. By using this app, you agree to these terms.</li>
 </ol><p class="muted" style="font-size:12px">For any query, contact the school office: 9713539713, 8120820014.</p></div>`}
+function appDl(){return /GaurishApp/.test(navigator.userAgent)?"":`<p style="text-align:center;margin:14px 0 0"><a class="btn" href="https://github.com/lavlesh-vaishy/gaurish-school-app/releases/download/apk/gaurish-school.apk">📲 Download Android App</a></p>`}
 function social(){const I=(c,p)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="${c}"><path d="${p}"/></svg>`;
  return `<div class="soc"><a href="https://www.facebook.com/profile.php?id=61569805948370" target="_blank" rel="noopener" aria-label="Facebook" style="background:#1877f2">${I("#fff","M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z")}</a>
  <a href="https://www.instagram.com/gaurish_school_khekhada_14" target="_blank" rel="noopener" aria-label="Instagram" style="background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)">${I("#fff","M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM16.5 2h-9A5.5 5.5 0 0 0 2 7.5v9A5.5 5.5 0 0 0 7.5 22h9a5.5 5.5 0 0 0 5.5-5.5v-9A5.5 5.5 0 0 0 16.5 2zm3.7 14.5a3.7 3.7 0 0 1-3.7 3.7h-9a3.7 3.7 0 0 1-3.7-3.7v-9a3.7 3.7 0 0 1 3.7-3.7h9a3.7 3.7 0 0 1 3.7 3.7z")}</a>
  <a href="https://wa.me/918120820014" target="_blank" rel="noopener" aria-label="WhatsApp" style="background:#25d366">${I("#fff","M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z")}</a></div>`}
-["admin_home","teacher_home","parent_home","student_home"].forEach(k=>{const f=VIEWS[k];if(f)VIEWS[k]=()=>homeBg()+schoolHero()+f()+schoolInfo()+terms()+social()});
+["admin_home","teacher_home","parent_home","student_home"].forEach(k=>{const f=VIEWS[k];if(f)VIEWS[k]=()=>homeBg()+schoolHero()+f()+schoolInfo()+terms()+appDl()+social()});
 
 
 // ---------- SETTINGS ----------
