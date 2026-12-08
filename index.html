@@ -465,15 +465,17 @@ let ALB="";
 function oldMemHTML(items){const g={};items.forEach(x=>(g[x.date]=g[x.date]||[]).push(x));
  return Object.keys(g).sort().reverse().map(d=>`<div class="card"><h3>📅 ${fmtD(d)}</h3>${g[d][0].title?`<p class="muted">${esc(g[d][0].title)}</p>`:""}<div class="mgal">${g[d].map(x=>x.type=="video"?`<video src="media/${x.file}" controls preload="metadata" playsinline></video>`:`<a href="media/${x.file}" target="_blank"><img src="media/${x.file}" loading="lazy" alt=""></a>`).join("")}</div></div>`).join("")}
 function openAlb(a){ALB=a;render();scrollTo(0,0)}
-VIEWS.gallery=()=>{loadMedia();const items=(MEDIA||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+VIEWS.gallery=()=>{loadMedia();const all=(MEDIA||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),items=all.filter(x=>x.src!='instagram'),ig=all.filter(x=>x.src=='instagram');
  const back=`<p><button class="btn o sm" onclick="openAlb('')">← All Albums</button></p>`;
  if(ALB=="old")return back+`<div class="card"><h3>📁 Old Memories</h3><p class="muted">${items.length?items.filter(x=>x.type=="photo").length+" photos · "+items.filter(x=>x.type=="video").length+" videos":(MEDIA?"No items":"Loading…")}</p></div>`+oldMemHTML(items);
+ if(ALB=="ig")return back+`<div class="card"><h3>📷 Instagram</h3><p class="muted">${ig.filter(x=>x.type=="photo").length} photos · ${ig.filter(x=>x.type=="video").length} videos</p></div>`+oldMemHTML(ig);
  if(ALB=="school")return back+`<div class="card"><h3>🏫 School Gallery</h3><div class="gal">${GAL.map(x=>`<a href="${UP}${x}" target="_blank"><img src="${UP}${x}" loading="lazy" alt=""></a>`).join("")}</div></div>`;
  const cov=(items.find(x=>x.type=="photo")||{}).file;
  return `<div class="albs"><div class="alb" onclick="openAlb('old')">${cov?`<img src="media/${cov}" alt="">`:`<div class="ph0">📁</div>`}<b>📁 Old Memories</b><span class="muted">${MEDIA?items.length+" photos & videos":"Loading…"}</span></div>
+ ${ig.length?`<div class="alb" onclick="openAlb('ig')"><img src="media/${(ig.find(x=>x.type=="photo")||{}).file}" alt=""><b>📷 Instagram</b><span class="muted">${ig.length} photos & videos</span></div>`:""}
  <div class="alb" onclick="openAlb('school')"><img src="${UP}${GAL[0]}" alt=""><b>🏫 School Gallery</b><span class="muted">${GAL.length} photos</span></div></div>`};
-function memHome(){loadMedia();const ph=(MEDIA||[]).filter(x=>x.type=="photo").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
- return `<h3 style="margin-top:14px">📁 Old Memories</h3>${ph.length?`<div class="gal">${ph.map(x=>`<a href="media/${x.file}" target="_blank"><img src="media/${x.file}" loading="lazy" alt=""></a>`).join("")}</div>`:""}<p><button class="btn sm" onclick="go.k=1;ALB='old';go('gallery')">🖼️ Open Old Memories (${(MEDIA||[]).length||"…"})</button></p>`}
+function memHome(){loadMedia();const ph=(MEDIA||[]).filter(x=>x.type=="photo"&&x.src!="instagram").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ return `<h3 style="margin-top:14px">📁 Old Memories</h3>${ph.length?`<div class="gal">${ph.map(x=>`<a href="media/${x.file}" target="_blank"><img src="media/${x.file}" loading="lazy" alt=""></a>`).join("")}</div>`:""}<p><button class="btn sm" onclick="go.k=1;ALB='old';go('gallery')">🖼️ Open Old Memories (${(MEDIA||[]).filter(x=>x.src!="instagram").length||"…"})</button></p>`}
 
 // ---------- TEACHER / PARENT / STUDENT HOME ----------
 VIEWS.teacher_home=()=>{const t=myT(),c=t.cls,rec=c?db.attendance[c+"|"+today()]||{}:{};
