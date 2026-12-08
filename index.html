@@ -246,11 +246,17 @@ const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classe
  teacher:[["home","Dashboard"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["students","My Class"]],
  parent:[["home","Home"],["attendance","Attendance"],["idcards","ID Cards"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]],
  student:[["home","Home"],["attendance","Attendance"],["idcards","ID Cards"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]]};
+
+// ---------- ADMIN: always CAPITAL letters ----------
+const NOUP=["t_user","t_pass","a_p","bq"];
+function capOk(t){return user&&user.role=="admin"&&t&&!NOUP.includes(t.id)&&(t.tagName=="TEXTAREA"||(t.tagName=="INPUT"&&(!t.getAttribute("type")||t.type=="text"||t.type=="search")))}
+document.addEventListener("focusin",e=>{if(capOk(e.target))e.target.setAttribute("autocapitalize","characters")});
+document.addEventListener("input",e=>{const t=e.target;if(!capOk(t))return;const v=t.value.toUpperCase();if(v!=t.value){const p=t.selectionStart;t.value=v;try{t.setSelectionRange(p,p)}catch(_){}}});
 function render(){
  noAuto=false;if(!user)return loginView();
  $("#app").innerHTML=`<header><button class="dots mb" onclick="sideNav(1)" aria-label="Menu">☰</button>${user.id?av(user.id,36):'<img src="logo.png">'}<div class="ttl"><b>${SCHOOL.name}</b><small>${esc(user.name)} · ${user.role}</small></div><button class="dots" onclick="info()" aria-label="Menu">⋮</button></header>
  <div class="navbg" id="navbg" onclick="sideNav(0)"></div><nav class="side" id="side"><div class="nh">${user.id?av(user.id,44):'<img src="logo.png">'}<div><b>${esc(user.name)}</b><br><small>${user.role}</small></div></div>${TABS[user.role].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="go('${k}')"><span>${TICON[k]||"•"}</span>${l}</button>`).join("")}<button onclick="logout()"><span>🚪</span>Logout</button></nav><main id="m"></main>`;
- const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab],tl=(TABS[user.role].find(x=>x[0]==tab)||[])[1]||"";$("#m").innerHTML=`<h2 class="pgt">${TICON[tab]||""} ${tl}</h2>`+(fn?fn():"");window.scrollTo(0,0);setTimeout(fillPhotos,0);
+ const fn=VIEWS[user.role+"_"+tab]||VIEWS[tab],tl=(TABS[user.role].find(x=>x[0]==tab)||[])[1]||"";$("#m").innerHTML=`<h2 class="pgt">${TICON[tab]||""} ${tl}</h2>`+(fn?fn():"");window.scrollTo(0,0);setTimeout(fillPhotos,0);if(user.role=="admin")document.querySelectorAll("#m input,#m textarea").forEach(t=>{if(capOk(t))t.setAttribute("autocapitalize","characters")});
 }
 const myT=()=>db.teachers.find(t=>t.id==user.id)||{};
 const myS=()=>stu(user.id)||{};
@@ -361,7 +367,7 @@ function delPay(id){if(confirm("Delete this payment?")){db.payments=db.payments.
 function receipt(pid){noAuto=true;history.pushState({t:tab,r:1},"");const p=db.payments.find(x=>x.id==pid),s=stu(p.stuId);
  $("#m").innerHTML=`<div class="card" style="max-width:480px;margin:auto;text-align:center"><h3 style="margin-bottom:2px">${SCHOOL.name}</h3><div class="muted">${SCHOOL.addr}</div><hr><b>FEE RECEIPT #${p.rcpt}</b>
  <table style="margin-top:10px;text-align:left"><tr><td>Date</td><td>${p.date}</td></tr><tr><td>Student</td><td>${esc(s.name)}</td></tr><tr><td>Adm No.</td><td>${esc(s.adm)}</td></tr><tr><td>Class</td><td>${clsName(s.cls)}-${esc(s.sec)}</td></tr><tr><td>Father's Name</td><td>${esc(s.father)}</td></tr><tr><td>Note</td><td>${esc(p.note)}</td></tr><tr><td>Mode</td><td>${esc(p.mode)}</td></tr><tr><td><b>Amount</b></td><td><b>${rs(p.amt)}</b></td></tr><tr><td>Fees due</td><td>${rs(feeDue(s))}</td></tr></table>
- <p style="margin-top:40px;text-align:right">________________<br><b>Principal</b></p><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Back</button></div>`}
+ <div style="margin-top:20px;text-align:right"><img src="sign.png" alt="" style="width:120px;display:block;margin:0 0 -8px auto">________________<br><b>Principal</b></div><button class="btn" onclick="print()">Print</button> <button class="btn o" onclick="back()">Back</button></div>`}
 VIEWS.student_fees=()=>VIEWS.parent_fees();VIEWS.parent_fees=()=>{const s=myS();return `<div class="grid"><div class="stat"><b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b><span>Total fees</span></div><div class="stat"><b style="color:var(--g)">${rs(paid(s.id))}</b><span>Paid</span></div><div class="stat"><b style="color:var(--r)">${rs(feeDue(s))}</b><span>Due</span></div></div>${onlinePayCard(s)}<div class="card" style="margin-top:12px"><h3>Payment history</h3>${feeHistory(s.id,false)}</div>`};
 
 // ---------- RESULTS (School Marksheet – exact paper format) ----------
@@ -408,7 +414,7 @@ function msSheet(r){const B="#1d4ed8",cell=`border:1px solid ${B};padding:2px 3p
  ${grid("ACADEMIC EVALUATION (GRADE)",r.acad||[])}${grid("EVALUATION OF CO-CURRICULAR ACTIVITIES (GRADE)",r.co||[])}${grid("INDIVIDUAL AND SOCIAL ACTIVITIES (GRADE)",r.ind||[])}
  <tr><td colspan="13" style="${cell};text-align:left;${lb};font-size:13px">GRAND TOTAL</td></tr></table>
  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px">${[["ANNUAL RESULT",r.result],["GRADE",r.grade],["PERCENTAGE",r.pct]].map(([l,v])=>`<div style="display:flex;border:1px solid ${B}"><span style="${lb};font-size:12px;padding:5px 8px;border-right:1px solid ${B}">${l}</span><span style="${hw};padding:4px 12px;min-width:60px">${esc(v)}</span></div>`).join("")}</div>
- <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:46px;font-size:13px;font-weight:700"><span>${esc(r.inch)}</span><span style="border:2px dashed #7c3aed;border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;color:#7c3aed">Seal School</span><span style="color:${B}">${esc(r.head)}</span></div></div>`}
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:46px;font-size:13px;font-weight:700"><span>${esc(r.inch)}</span><span style="border:2px dashed #7c3aed;border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;color:#7c3aed">Seal School</span><span style="color:${B};text-align:center"><img src="sign.png" alt="" style="width:110px;display:block;margin:0 auto -6px">${esc(r.head)}</span></div></div>`}
 
 let H2P=null;
 function msPdf(c,id){const r=msGet(c,id)||msDraft;if(!r)return;toast("Preparing PDF...");
@@ -576,7 +582,7 @@ function idCard(kind){const s=myS(),r=(db.busRoutes||[]).find(x=>x.id==s.bus)||{
  return `<div class="noprint" style="margin-bottom:10px"><button class="btn o" onclick="idk='';render()">‹ Back</button> <button class="btn" onclick="print()">🖨️ Print</button></div>
  <div class="idc"><div class="top"><img src="logo.png"><div><b>${SCHOOL.name}</b><br><small>${SCHOOL.addr}</small></div></div><div class="bar">${T}</div>
  <div class="ph0">${av(s.id,90)}<h3 style="margin:6px 0 0">${esc(s.name)}</h3></div><table style="margin:8px auto 12px">${rows.map(([k,v])=>`<tr><td class="muted">${k}</td><td><b>${esc(v||"-")}</b></td></tr>`).join("")}</table>
- <div style="display:flex;justify-content:space-between;padding:0 14px 12px;font-size:12px" class="muted"><span>Session ${esc(db.settings.session||"")}</span><span>Principal</span></div></div>`}
+ <div style="display:flex;justify-content:space-between;padding:0 14px 12px;font-size:12px" class="muted"><span>Session ${esc(db.settings.session||"")}</span><span style="text-align:center"><img src="sign.png" alt="" style="width:80px;display:block;margin:0 auto -4px">Principal</span></div></div>`}
 VIEWS.idcards=()=>idk?idCard(idk):`<div class="tiles">${[["bus","🚌","View Bus Card"],["id","🪪","View Identity Card"],["lib","🏛️","View Library Card"],["health","🩺","View Health Card"]].map(([k,i,l])=>`<button class="tile" onclick="idk='${k}';render()"><i>${i}</i><span>${l}</span></button>`).join("")}</div>`;
 VIEWS.parent_home=VIEWS.student_home=kidHome;
 const GAL=["2025/03/Gaurish-Higher-Secondary-School-1024x528.jpg","2025/07/GFPS-Topper-2025-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2024/09/4-1-1024x461.jpeg","2024/09/1-1024x405.jpg"];
