@@ -15,6 +15,12 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if isAdmin();
     }
+    match /payreq/{rid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid);
+      allow create: if isMember() && request.resource.data.by == request.auth.uid
+        && request.resource.data.status == 'pending' && request.resource.data.amt is number;
+      allow update, delete: if isAdmin();
+    }
     match /data/{docId} {
       allow read: if isMember();
       allow write: if isAdmin()
