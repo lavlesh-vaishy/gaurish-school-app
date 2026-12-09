@@ -1,0 +1,20 @@
+name: Nightly Firestore backup
+on:
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install google-auth requests
+      - run: python tools/backup.py
+        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
+      - name: Encrypt
+        env: { BACKUP_KEY: '${{ secrets.BACKUP_KEY }}' }
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in backup.json.gz -out firestore-backup-$(date +%F).enc -pass env:BACKUP_KEY
+          rm backup.json.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: 'firestore-backup', path: 'firestore-backup-*.enc', retention-days: 30 }

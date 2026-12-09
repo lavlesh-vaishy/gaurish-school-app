@@ -15,15 +15,12 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: '8.11.1' }
-      - name: Create signing key (first run only)
-        run: |
-          if [ ! -f android/app/gaurish.keystore ]; then
-            keytool -genkeypair -v -keystore android/app/gaurish.keystore -alias gaurish -keyalg RSA -keysize 2048 -validity 10000 -storepass gaurish2014 -keypass gaurish2014 -dname "CN=Gaurish School, O=Gaurish Higher Secondary School, L=Singrauli, C=IN"
-            git config user.name "github-actions"; git config user.email "actions@github.com"
-            git add android/app/gaurish.keystore; git commit -m "Add APK signing key [skip ci]"; git push
-          fi
+      - name: Restore signing key
+        env: { KEYSTORE_B64: '${{ secrets.KEYSTORE_B64 }}' }
+        run: echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
       - name: Build APK
         working-directory: android
+        env: { KS_PASS: '${{ secrets.KS_PASS }}' }
         run: gradle assembleRelease bundleRelease --no-daemon
       - name: Publish release
         env: { GH_TOKEN: '${{ github.token }}' }

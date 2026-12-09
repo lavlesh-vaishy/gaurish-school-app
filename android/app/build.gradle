@@ -11,7 +11,7 @@ android {
     versionName = "1." + rn
   }
   signingConfigs {
-    app { storeFile file('gaurish.keystore'); storePassword 'gaurish2014'; keyAlias 'gaurish'; keyPassword 'gaurish2014' }
+    app { storeFile file('release.keystore'); storeType 'pkcs12'; storePassword System.getenv('KS_PASS'); keyAlias 'gaurish'; keyPassword System.getenv('KS_PASS') }
   }
   buildTypes {
     release { minifyEnabled false; signingConfig signingConfigs.app }
