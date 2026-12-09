@@ -21,6 +21,20 @@ service cloud.firestore {
         && request.resource.data.status == 'pending' && request.resource.data.amt is number;
       allow update, delete: if isAdmin();
     }
+    match /faces/{tid} {
+      allow read: if isAdmin() || (isTeacher() && profile().refId == tid);
+      allow create, update: if isAdmin() || (isTeacher() && profile().refId == tid
+        && request.resource.data.status == 'pending' && request.resource.data.tid == tid
+        && (resource == null || resource.data.status != 'ok'));
+      allow delete: if isAdmin();
+    }
+    match /tatt/{rid} {
+      allow read: if isAdmin() || (isTeacher() && resource.data.tid == profile().refId);
+      allow create: if isAdmin() || (isTeacher() && request.resource.data.tid == profile().refId
+        && rid == request.resource.data.date + '_' + profile().refId
+        && get(/databases/$(database)/documents/faces/$(profile().refId)).data.status == 'ok');
+      allow update, delete: if isAdmin();
+    }
     match /data/{docId} {
       allow read: if isMember();
       allow write: if isAdmin()
