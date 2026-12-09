@@ -242,7 +242,7 @@ auth.onAuthStateChanged(async u=>{
 });
 
 // ---------- SHELL ----------
-const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️",busroute:"🚌",driver:"🧑‍✈️",gameperiod:"⚽",sporttime:"🏃",gallery:"🖼️",idcards:"🪪",stafflist:"👩‍🏫",syllabus:"📘",tattend:"🧑‍🏫",myatt:"📍",classinfo:"🏢"};
+const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️",busroute:"🚌",driver:"🧑‍✈️",gameperiod:"⚽",sporttime:"🏃",gallery:"🖼️",idcards:"🪪",stafflist:"👩‍🏫",syllabus:"📘",tattend:"🧑‍🏫",myatt:"📍",classinfo:"🏢",admissions:"📝"};
 function go(k){sideNav(0);idk="";if(k=="gallery"&&!go.k)ALB="";go.k=0;if(k==tab){if(k=="gallery")render();return}tab=k;history.pushState({t:k},"");render();scrollTo(0,0)}
 function back(){history.back()}
 function profView(pid){const id=String(pid).replace(/_f$/,"");const s=stu(id),t=s?null:db.teachers.find(x=>x.id==id);if(!s&&!t)return;
@@ -259,7 +259,7 @@ document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closes
 function goBack(){if(document.querySelector(".sheet")){history.back();return}if(idk){idk="";render();return}if(typeof ALB!="undefined"&&ALB&&tab=="gallery"){ALB="";render();return}if(history.state&&history.state.t&&history.state.t!="home")history.back();else{tab="home";history.replaceState({t:"home"},"");render()}}
 addEventListener("popstate",e=>{const sh=[...document.querySelectorAll(".sheet")].pop();if(sh){sh.remove();return}if(document.querySelector("#side.open")){sideNav(0)}if(!user)return;tab=(e.state&&e.state.t)||"home";render()});
 function sideNav(o){$("#side").classList.toggle("open",o);$("#navbg").classList.toggle("open",o)}
-const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["classinfo","Class Details"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["tattend","Teacher Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["settings","Settings"]],
+const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["classinfo","Class Details"],["students","Students"],["admissions","Admissions"],["teachers","Teachers"],["attendance","Attendance"],["tattend","Teacher Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["settings","Settings"]],
  teacher:[["home","Dashboard"],["myatt","My Attendance"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["classinfo","Class Details"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["students","My Class"]],
  parent:[["home","Home"],["attendance","Attendance"],["idcards","ID Cards"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["classinfo","Class Details"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]],
  student:[["home","Home"],["attendance","Attendance"],["idcards","ID Cards"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["classinfo","Class Details"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"]]};
@@ -713,6 +713,95 @@ async function scanAtt(c){camBox("📷 Scan Student ID Card — "+clsName(c)+" �
   if(SCN)SCN.t=setTimeout(loop,det?250:350)};
  loop()}
 function markRest(c,v){const k=c+"|"+aDate;db.attendance[k]=db.attendance[k]||{};stuOf(c).forEach(s=>{if(!db.attendance[k][s.id])db.attendance[k][s.id]=v});save();render();toast("Remaining students marked "+(v=="A"?"Absent":v))}
+
+
+// ---------- v28: ONLINE ADMISSION ----------
+const ADM_DEF=[
+ {k:"h1",l:"Student Details",t:"head"},
+ {k:"name",l:"Student Full Name (as in Birth Certificate)",t:"text",req:1},
+ {k:"cls",l:"Admission in Class",t:"class",req:1},
+ {k:"dob",l:"Date of Birth (DD-MM-YYYY)",t:"dob",req:1},
+ {k:"gender",l:"Gender",t:"select",o:"Male,Female,Other",req:1},
+ {k:"aadhaar",l:"Student Aadhaar Number",t:"aadhaar",req:1},
+ {k:"samagra",l:"Samagra ID (Family / Member)",t:"text",req:1},
+ {k:"category",l:"Category",t:"select",o:"General,OBC,SC,ST,EWS",req:1},
+ {k:"religion",l:"Religion",t:"text",req:1},
+ {k:"nationality",l:"Nationality",t:"text",req:1,d:"Indian"},
+ {k:"blood",l:"Blood Group",t:"select",o:"Don't know,A+,A-,B+,B-,O+,O-,AB+,AB-"},
+ {k:"h2",l:"Parent Details",t:"head"},
+ {k:"father",l:"Father's Name",t:"text",req:1},
+ {k:"focc",l:"Father's Occupation",t:"text",req:1},
+ {k:"mother",l:"Mother's Name",t:"text",req:1},
+ {k:"mocc",l:"Mother's Occupation",t:"text"},
+ {k:"mobile",l:"Mobile Number",t:"tel",req:1},
+ {k:"mobile2",l:"Alternate Mobile Number",t:"tel"},
+ {k:"income",l:"Annual Family Income (₹)",t:"number"},
+ {k:"h3",l:"Address",t:"head"},
+ {k:"address",l:"Full Address (House, Mohalla, Village)",t:"textarea",req:1},
+ {k:"post",l:"Post Office",t:"text",req:1},
+ {k:"district",l:"District",t:"text",req:1,d:"Singrauli"},
+ {k:"pin",l:"PIN Code",t:"pin",req:1},
+ {k:"h4",l:"Previous School",t:"head"},
+ {k:"prevschool",l:"Previous School Name (write NEW if first admission)",t:"text",req:1},
+ {k:"prevclass",l:"Last Class Passed",t:"text"},
+ {k:"prevresult",l:"Result / Percentage",t:"text"},
+ {k:"tc",l:"TC Number",t:"text"},
+ {k:"bus",l:"School Bus Needed?",t:"select",o:"No,Yes",req:1},
+ {k:"stop",l:"Bus Stop (if Yes)",t:"text"},
+ {k:"h5",l:"Documents (take clear photos)",t:"head"},
+ {k:"p_photo",l:"Student Passport Photo",t:"photo",req:1},
+ {k:"p_fphoto",l:"Father / Parent Photo",t:"photo",req:1},
+ {k:"p_birth",l:"Birth Certificate",t:"photo",req:1},
+ {k:"p_aadhaar",l:"Student Aadhaar Card",t:"photo",req:1},
+ {k:"p_samagra",l:"Samagra ID Print",t:"photo"},
+ {k:"p_tc",l:"Previous Marksheet / TC",t:"photo"},
+ {k:"p_caste",l:"Caste Certificate",t:"photo"},
+ {k:"decl",l:"I declare that all the information given above is true. I will follow the rules of the school.",t:"check",req:1}];
+const ADM_LINK=location.origin+location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/")+"admission.html";
+const ADM_TY=[["text","Text"],["number","Number"],["tel","Mobile (10 digit)"],["dob","Date (DD-MM-YYYY)"],["select","Dropdown"],["class","Class list"],["textarea","Long text"],["aadhaar","Aadhaar (12 digit)"],["pin","PIN code"],["email","Email"],["photo","Photo / Document"],["check","Tick box"],["head","Section heading"]];
+let ADL=null,ADC=null,admF="pending",admMode="list";
+async function admLoad(){try{const [q,c]=await Promise.all([fs.collection("admissions").get(),fs.collection("admform").doc("config").get()]);ADL=[];q.forEach(d=>ADL.push({id:d.id,...d.data()}));ADL.sort((a,b)=>(b.created||0)-(a.created||0));ADC=c.exists?c.data():{open:true,fields:JSON.parse(JSON.stringify(ADM_DEF))};if(!ADC.fields||!ADC.fields.length)ADC.fields=JSON.parse(JSON.stringify(ADM_DEF))}catch(e){ADL=ADL||[];ADC=ADC||{open:true,fields:JSON.parse(JSON.stringify(ADM_DEF))};toast("Admissions: "+(e.code||e.message))}if(tab=="admissions")render()}
+VIEWS.admin_admissions=()=>{if(!ADL||!ADC){admLoad();return '<div class="card"><p class="muted">Loading…</p></div>'}
+ const cnt=s=>ADL.filter(a=>a.status==s).length,L=ADL.filter(a=>admF=="all"||a.status==admF);
+ const top=`<div class="card"><h3>🔗 Admission Form Link</h3><input id="bq" readonly value="${ADM_LINK}" onclick="this.select()"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" onclick="navigator.clipboard.writeText(ADM_LINK).then(()=>toast('Link copied'))">📋 Copy</button><a class="btn g" target="_blank" href="https://wa.me/?text=${encodeURIComponent("Gaurish Higher Secondary School, Kekhada - Online Admission Form:\n"+ADM_LINK)}">WhatsApp Share</a><a class="btn o" target="_blank" href="${ADM_LINK}">Open Form</a></div>
+ <p style="margin:10px 0 0">Status: <b style="color:${ADC.open===false?"#b91c1c":"#15803d"}">${ADC.open===false?"CLOSED":"OPEN"}</b> <button class="btn sm" onclick="ADC.open=ADC.open===false;admCfgSave()">${ADC.open===false?"Open admissions":"Close admissions"}</button> <button class="btn sm ${admMode=="edit"?"o":""}" onclick="admMode=admMode=='edit'?'list':'edit';render()">✏️ ${admMode=="edit"?"Close form editor":"Edit Form Fields"}</button></p></div>`;
+ if(admMode=="edit")return top+admEditor();
+ return top+`<div class="card"><h3>Applications</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${[["pending","⏳ New"],["admitted","✅ Admitted"],["rejected","❌ Rejected"],["all","All"]].map(([k,l])=>`<button class="btn sm ${admF==k?"o":""}" onclick="admF='${k}';render()">${l} (${k=="all"?ADL.length:cnt(k)})</button>`).join("")}<button class="btn sm" onclick="ADL=null;render()">🔄</button></div>
+ ${L.map(a=>`<div onclick="admView('${a.id}')" style="display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid #eef2f7;cursor:pointer">${a.p_photo?`<img src="${a.p_photo}" style="width:50px;height:50px;border-radius:50%;object-fit:cover">`:'<div style="width:50px;height:50px;border-radius:50%;background:#e2e8f0"></div>'}<div style="flex:1"><b>${esc(a.name)}</b><div class="muted">${clsName(a.cls)} · ${esc(a.father||"")} · ${esc(a.mobile||"")}</div><div class="muted">Form ${esc(a.formNo||"")} · ${new Date(a.created||0).toLocaleDateString("en-IN")}${a.adm?" · Adm "+esc(a.adm):""}</div></div><span>${a.status=="admitted"?"✅":a.status=="rejected"?"❌":"⏳"}</span></div>`).join("")||'<p class="muted">No applications</p>'}</div>`};
+function admEditor(){const F=ADC.fields;
+ return `<div class="card"><h3>✏️ Form Fields (${F.length})</h3><div class="row"><div><label>Session shown on form</label><input id="adc_ses" value="${esc(ADC.session||db.settings.session||"")}"></div></div><label>Message on form (optional)</label><input id="adc_note" value="${esc(ADC.note||"")}">
+ <p class="muted">Change name, type, options or compulsory (*). Use ▲▼ to move. Dropdown options: comma separated.</p>
+ ${F.map((f,i)=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin:8px 0;background:${f.t=="head"?"#eff6ff":"#fff"}"><div class="row"><div><label>Field name</label><input id="adf_l${i}" value="${esc(f.l)}"></div><div><label>Type</label><select id="adf_t${i}">${ADM_TY.map(([k,l])=>`<option value="${k}" ${k==f.t?"selected":""}>${l}</option>`).join("")}</select></div>${f.t=="select"?`<div><label>Options</label><input id="adf_o${i}" value="${esc(f.o||"")}"></div>`:""}</div>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">${f.t!="head"?`<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="adf_r${i}" style="width:20px;height:20px" ${f.req?"checked":""}> Compulsory *</label>`:""}<span style="flex:1"></span><button class="btn sm" onclick="admMv(${i},-1)">▲</button><button class="btn sm" onclick="admMv(${i},1)">▼</button><button class="btn sm r" onclick="admDelF(${i})">✕</button></div></div>`).join("")}
+ <button class="btn" onclick="admAddF()">➕ Add Field</button> <button class="btn g" onclick="admCfgSave(1)">💾 Save Form</button> <button class="btn o" onclick="if(confirm('Reset form to default fields?')){ADC.fields=JSON.parse(JSON.stringify(ADM_DEF));render()}">Reset default</button></div>`}
+function admRead(){ADC.fields.forEach((f,i)=>{const g=x=>document.getElementById("adf_"+x+i);if(!g("l"))return;f.l=g("l").value.trim()||f.l;f.t=g("t").value;if(g("o"))f.o=g("o").value;f.req=g("r")&&g("r").checked?1:0});const s=$("#adc_ses"),n=$("#adc_note");if(s)ADC.session=s.value.trim();if(n)ADC.note=n.value.trim()}
+function admMv(i,d){admRead();const F=ADC.fields,j=i+d;if(j<0||j>=F.length)return;[F[i],F[j]]=[F[j],F[i]];render()}
+function admDelF(i){admRead();if(confirm("Remove field: "+ADC.fields[i].l+"?")){ADC.fields.splice(i,1);render()}}
+function admAddF(){admRead();ADC.fields.push({k:"f_"+uid(),l:"NEW FIELD",t:"text",req:0});render();setTimeout(()=>{const e=document.getElementById("adf_l"+(ADC.fields.length-1));if(e){e.scrollIntoView({block:"center"});e.select()}},50)}
+async function admCfgSave(rd){if(rd)admRead();try{await fs.collection("admform").doc("config").set(ADC);toast("Saved");render()}catch(e){toast("Not saved: "+(e.code||e.message))}}
+function admView(id){const a=ADL.find(x=>x.id==id);if(!a)return;const F=(ADC.fields||ADM_DEF).filter(f=>f.t!="head");
+ const val=f=>{const v=a[f.k];if(f.t=="photo")return v?`<img src="${v}" onclick="admImg('${id}','${f.k}')" style="max-width:150px;max-height:150px;border-radius:8px;cursor:zoom-in">`:"-";if(f.t=="check")return v?"✅ Yes":"No";if(f.t=="dob")return esc(dmy(v));if(f.t=="class")return esc(clsName(v||""));if(f.t=="tel"&&v)return `<a href="tel:${esc(v)}">${esc(v)}</a>`;return esc(v===undefined||v===""?"-":v)};
+ const d=document.createElement("div");d.className="sheet";d.onclick=e=>{if(e.target==d)back()};
+ d.innerHTML=`<div class="in"><div class="top"><b>Application ${esc(a.formNo||"")}</b><button onclick="back()">✕</button></div>
+ <div style="text-align:center;padding:16px;background:linear-gradient(180deg,#e0f2fe,#f8fafc)">${a.p_photo?`<img src="${a.p_photo}" onclick="admImg('${id}','p_photo')" style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #fff">`:""}<h2 style="margin:8px 0 2px">${esc(a.name)}</h2><div class="muted">${clsName(a.cls)} · ${esc(a.gmail||"")}</div><div style="margin-top:6px"><b>${a.status=="admitted"?"✅ Admitted"+(a.adm?" · Adm "+esc(a.adm):""):a.status=="rejected"?"❌ Rejected":"⏳ Pending"}</b></div></div>
+ <div style="padding:10px;display:flex;gap:8px;flex-wrap:wrap">${a.status!="admitted"?`<button class="btn g" onclick="admAdmit('${id}')">✅ Give Admission</button>`:""}${a.status=="pending"?`<button class="btn o" onclick="admSt('${id}','rejected')">❌ Reject</button>`:""}${a.status=="rejected"?`<button class="btn" onclick="admSt('${id}','pending')">↩ Pending</button>`:""}<a class="btn" href="tel:${esc(a.mobile||"")}">📞 Call</a><button class="btn sm r" onclick="admDel('${id}')">🗑 Delete</button></div>
+ <div style="background:#fff;margin:10px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)">${F.map(f=>`<div style="padding:10px 16px;border-bottom:1px solid #eef2f7"><div class="muted" style="font-size:12px">${esc(f.l)}</div><div style="font-size:15px;font-weight:600">${val(f)}</div></div>`).join("")}</div></div>`;
+ document.body.appendChild(d);history.pushState({t:tab,s:1},"")}
+function admImg(id,k){const a=ADL.find(x=>x.id==id);if(!a||!a[k])return;const d=document.createElement("div");d.className="sheet";d.style.cssText="background:#000;justify-content:center;align-items:center;z-index:60";d.onclick=()=>back();d.innerHTML=`<img src="${a[k]}" style="max-width:100%;max-height:100%;object-fit:contain">`;document.body.appendChild(d);history.pushState({t:tab,s:1},"")}
+async function admSt(id,s,extra){const a=ADL.find(x=>x.id==id);const rm=s=="rejected"?prompt("Reason (optional, applicant will see it):",a.remark||""):null;try{const u={status:s,updated:Date.now(),...(extra||{})};if(rm!==null)u.remark=rm;await fs.collection("admissions").doc(id).update(u);Object.assign(a,u);if(document.querySelector(".sheet"))back();setTimeout(render,50);toast("Updated")}catch(e){toast("Error: "+(e.code||e.message))}}
+async function admDel(id){if(!confirm("Delete this application permanently?"))return;try{await fs.collection("admissions").doc(id).delete();ADL=ADL.filter(x=>x.id!=id);back();setTimeout(render,50)}catch(e){toast("Error: "+(e.code||e.message))}}
+async function admAdmit(id){const a=ADL.find(x=>x.id==id);if(!a)return;
+ const nums=db.students.map(s=>parseInt(s.adm,10)).filter(n=>!isNaN(n)),sug=String(nums.length?Math.max(...nums)+1:1).padStart(String(nums.length?Math.max(...nums):"00001").length,"0");
+ const adm=(prompt("Admission No. for "+a.name+":",sug)||"").trim().toUpperCase();if(!adm)return;if(db.students.some(s=>s.adm==adm))return toast("This Admission No. already exists");
+ const cls=a.cls&&CLASSES.includes(a.cls)?a.cls:"1",roll=String(Math.max(0,...db.students.filter(s=>s.cls==cls).map(s=>+s.roll||0))+1);
+ const sec=(prompt("Section:","A")||"A").trim().toUpperCase();
+ const sid=uid(),addr=[a.address,a.post,a.district,a.pin].filter(Boolean).join(", ");
+ const o={id:sid,adm,name:a.name||"",cls,sec,roll,father:a.father||"",mother:a.mother||"",mobile:a.mobile||"",dob:a.dob||"",discount:0,address:addr,blood:a.blood&&a.blood!="DON'T KNOW"?a.blood:"",bus:"",stop:a.stop||"",gender:a.gender||"",aadhaar:a.aadhaar||"",samagra:a.samagra||"",category:a.category||"",religion:a.religion||"",mobile2:a.mobile2||"",admFrom:id};
+ db.students.push(o);save();
+ const toFile=async u=>u?await fetch(u).then(r=>r.blob()):null;
+ try{await savePhoto(sid,await toFile(a.p_photo));await savePhoto(sid+"_f",await toFile(a.p_fphoto))}catch(e){}
+ let ok=false;if(o.dob)ok=await makeAccount("s."+slug(adm)+"@"+DOMAIN,o.dob,"student",sid);
+ await admSt(id,"admitted",{adm,sid});toast(ok?"Admitted · Adm "+adm+" · Roll "+roll+" · login ready":"Admitted · Adm "+adm+" (login not created)")}
 
 // ---------- v27: CLASS DETAILS ----------
 let ciEdit="";
