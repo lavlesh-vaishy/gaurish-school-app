@@ -1,11 +1,11 @@
 plugins { id 'com.android.application' }
 android {
   namespace 'com.gaurish.school'
-  compileSdk 34
+  compileSdk 36
   defaultConfig {
     applicationId 'com.gaurish.school'
     minSdk 21
-    targetSdk 34
+    targetSdk 36
     def rn = System.getenv('GITHUB_RUN_NUMBER') ?: '1'
     versionCode = rn.toInteger()
     versionName = "1." + rn

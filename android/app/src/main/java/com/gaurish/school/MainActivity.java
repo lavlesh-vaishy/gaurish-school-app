@@ -9,6 +9,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.WindowManager;
+import android.view.WindowInsets;
+import android.graphics.Insets;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.*;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
@@ -29,6 +32,17 @@ public class MainActivity extends Activity {
     getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
     web = new WebView(this);
     setContentView(web);
+    // Android 15+ draws edge-to-edge: keep the page clear of status/navigation bars and keyboard
+    if (Build.VERSION.SDK_INT >= 30) {
+      web.setOnApplyWindowInsetsListener((v, ins) -> {
+        Insets i = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
+        v.setPadding(i.left, i.top, i.right, i.bottom);
+        return ins;
+      });
+    }
+    if (Build.VERSION.SDK_INT >= 33) {
+      getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> { if (web.canGoBack()) web.goBack(); else finish(); });
+    }
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
