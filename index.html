@@ -127,12 +127,13 @@ body:has(.hbg) .card,body:has(.hbg) .notice,body:has(.hbg) .stat,body:has(.hbg) 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script>
 const CLASSES=["Nursery","LKG","UKG","1","2","3","4","5","6","7","8","9","10","11","12"];
 const SCHOOL={name:"Gaurish Higher Secondary School",addr:"Kekhada, District Singrauli, Madhya Pradesh - 486886"};
 const KEY="gaurish_school_db_v1";
 const FB={apiKey:"AIzaSyALrG9dvPDBxOxP7Ri03M38ULMogSBSC40",authDomain:"gaurish-school.firebaseapp.com",projectId:"gaurish-school",storageBucket:"gaurish-school.firebasestorage.app",messagingSenderId:"897325073978",appId:"1:897325073978:web:0be9c7763bb1e42115d703"};
-firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+firebase.initializeApp(FB);try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider("6LfGtkMuAAAAADg5nQL7VH6oN-eXgjtPrWL5e7Dk"),true)}catch(e){}const auth=firebase.auth(),fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const ADMIN_UID="NYoY4sVVldOSCilyhBvLmzp0UQI3",DOMAIN="gaurish.school";
 const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc","busRoutes","drivers","gamePeriod","sportTime","syllabus","classInfo","galHide"];
