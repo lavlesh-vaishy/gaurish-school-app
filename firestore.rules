@@ -46,6 +46,13 @@ service cloud.firestore {
         && request.resource.data.status == 'pending' && request.resource.data.uid == request.auth.uid);
       allow delete: if isAdmin();
     }
+    match /corrections/{sid} {
+      allow read: if isAdmin() || (isMember() && profile().refId == sid);
+      allow create, update: if isAdmin() || (isMember() && profile().refId == sid
+        && request.resource.data.status == 'pending' && request.resource.data.sid == sid
+        && (resource == null || resource.data.status != 'pending' || resource.data.sid == sid));
+      allow delete: if isAdmin();
+    }
     match /data/{docId} {
       allow read: if isMember();
       allow write: if isAdmin()
