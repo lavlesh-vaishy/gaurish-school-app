@@ -1,6 +1,9 @@
 package com.gaurish.school;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -16,6 +19,9 @@ public class MainActivity extends Activity {
   static final String HOME = "https://lavlesh-vaishy.github.io/gaurish-school-app/";
   WebView web;
   ValueCallback<Uri[]> fileCb;
+  PermissionRequest pendingReq;
+  String geoOrigin;
+  GeolocationPermissions.Callback geoCb;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -28,6 +34,7 @@ public class MainActivity extends Activity {
     s.setDomStorageEnabled(true);
     s.setDatabaseEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
+    s.setGeolocationEnabled(true);
     s.setUserAgentString(s.getUserAgentString() + " GaurishApp");
     web.setLongClickable(false);
     web.setOnLongClickListener(v -> true);
@@ -41,6 +48,18 @@ public class MainActivity extends Activity {
       }
     });
     web.setWebChromeClient(new WebChromeClient() {
+      @Override public void onPermissionRequest(final PermissionRequest req) {
+        runOnUiThread(() -> {
+          if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            pendingReq = req; requestPermissions(new String[]{Manifest.permission.CAMERA}, 11);
+          } else req.grant(req.getResources());
+        });
+      }
+      @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+          geoOrigin = origin; geoCb = cb; requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 12);
+        } else cb.invoke(origin, true, false);
+      }
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
         if (fileCb != null) fileCb.onReceiveValue(null);
         fileCb = cb;
@@ -80,6 +99,11 @@ public class MainActivity extends Activity {
   @Override protected void onActivityResult(int req, int res, Intent data) {
     if (req == 7 && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); fileCb = null; }
     else super.onActivityResult(req, res, data);
+  }
+  @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+    boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+    if (req == 11 && pendingReq != null) { if (ok) pendingReq.grant(pendingReq.getResources()); else pendingReq.deny(); pendingReq = null; }
+    if (req == 12 && geoCb != null) { geoCb.invoke(geoOrigin, ok, false); geoCb = null; }
   }
   @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
