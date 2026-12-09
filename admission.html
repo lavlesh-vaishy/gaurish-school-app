@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online Admission · Gaurish Higher Secondary School</title><link rel="icon" href="logo.png"><meta name="theme-color" content="#1974a8">
+<style>
+:root{--p:#1974a8;--p2:#0f4c75;--o:#f78625}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+header img{width:46px;height:46px;border-radius:50%;background:#fff}header b{display:block;font-size:17px}header small{opacity:.9}
+main{max-width:720px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:4px 0 8px;color:var(--p2)}h3{margin:0 0 10px;color:var(--p2);border-left:4px solid var(--o);padding-left:8px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#334155}label i{color:#dc2626;font-style:normal}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
+textarea{min-height:70px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.btn{background:var(--p);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer}
+.btn.o{background:var(--o)}.btn.g{background:#16a34a}.btn.w{background:#fff;color:#111;border:1px solid #cbd5e1;display:flex;gap:10px;align-items:center;justify-content:center;width:100%}
+.muted{color:#64748b;font-size:13px}.err{border-color:#dc2626!important;background:#fef2f2}
+.pv{width:90px;height:90px;object-fit:cover;border-radius:10px;margin-top:6px;border:1px solid #e2e8f0;display:block}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}.chk input{width:22px;height:22px;flex:none}
+.st{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.st.pending{background:#fef3c7;color:#92400e}.st.admitted{background:#dcfce7;color:#166534}.st.rejected{background:#fee2e2;color:#991b1b}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style></head><body>
+<header><img src="logo.png" alt=""><div><b>Gaurish Higher Secondary School</b><small>Online Admission Form · Kekhada, Singrauli (MP)</small></div></header>
+<main id="m"><div class="card">Loading…</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FB={apiKey:"AIzaSyALrG9dvPDBxOxP7Ri03M38ULMogSBSC40",authDomain:"gaurish-school.firebaseapp.com",projectId:"gaurish-school",storageBucket:"gaurish-school.firebasestorage.app",messagingSenderId:"897325073978",appId:"1:897325073978:web:0be9c7763bb1e42115d703"};
+const app=firebase.initializeApp(FB,"adm"),auth=app.auth(),fs=app.firestore();
+const CLASSES=["Nursery","LKG","UKG","1","2","3","4","5","6","7","8","9","10","11","12"];
+const ADM_DEF=[
+ {k:"h1",l:"Student Details",t:"head"},
+ {k:"name",l:"Student Full Name (as in Birth Certificate)",t:"text",req:1},
+ {k:"cls",l:"Admission in Class",t:"class",req:1},
+ {k:"dob",l:"Date of Birth (DD-MM-YYYY)",t:"dob",req:1},
+ {k:"gender",l:"Gender",t:"select",o:"Male,Female,Other",req:1},
+ {k:"aadhaar",l:"Student Aadhaar Number",t:"aadhaar",req:1},
+ {k:"samagra",l:"Samagra ID (Family / Member)",t:"text",req:1},
+ {k:"category",l:"Category",t:"select",o:"General,OBC,SC,ST,EWS",req:1},
+ {k:"religion",l:"Religion",t:"text",req:1},
+ {k:"nationality",l:"Nationality",t:"text",req:1,d:"Indian"},
+ {k:"blood",l:"Blood Group",t:"select",o:"Don't know,A+,A-,B+,B-,O+,O-,AB+,AB-"},
+ {k:"h2",l:"Parent Details",t:"head"},
+ {k:"father",l:"Father's Name",t:"text",req:1},
+ {k:"focc",l:"Father's Occupation",t:"text",req:1},
+ {k:"mother",l:"Mother's Name",t:"text",req:1},
+ {k:"mocc",l:"Mother's Occupation",t:"text"},
+ {k:"mobile",l:"Mobile Number",t:"tel",req:1},
+ {k:"mobile2",l:"Alternate Mobile Number",t:"tel"},
+ {k:"income",l:"Annual Family Income (₹)",t:"number"},
+ {k:"h3",l:"Address",t:"head"},
+ {k:"address",l:"Full Address (House, Mohalla, Village)",t:"textarea",req:1},
+ {k:"post",l:"Post Office",t:"text",req:1},
+ {k:"district",l:"District",t:"text",req:1,d:"Singrauli"},
+ {k:"pin",l:"PIN Code",t:"pin",req:1},
+ {k:"h4",l:"Previous School",t:"head"},
+ {k:"prevschool",l:"Previous School Name (write NEW if first admission)",t:"text",req:1},
+ {k:"prevclass",l:"Last Class Passed",t:"text"},
+ {k:"prevresult",l:"Result / Percentage",t:"text"},
+ {k:"tc",l:"TC Number",t:"text"},
+ {k:"bus",l:"School Bus Needed?",t:"select",o:"No,Yes",req:1},
+ {k:"stop",l:"Bus Stop (if Yes)",t:"text"},
+ {k:"h5",l:"Documents (take clear photos)",t:"head"},
+ {k:"p_photo",l:"Student Passport Photo",t:"photo",req:1},
+ {k:"p_fphoto",l:"Father / Parent Photo",t:"photo",req:1},
+ {k:"p_birth",l:"Birth Certificate",t:"photo",req:1},
+ {k:"p_aadhaar",l:"Student Aadhaar Card",t:"photo",req:1},
+ {k:"p_samagra",l:"Samagra ID Print",t:"photo"},
+ {k:"p_tc",l:"Previous Marksheet / TC",t:"photo"},
+ {k:"p_caste",l:"Caste Certificate",t:"photo"},
+ {k:"decl",l:"I declare that all the information given above is true. I will follow the rules of the school.",t:"check",req:1}];
+let U=null,CFG=null,MY=[],EDIT=null,IMG={};
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clsName=c=>isNaN(c)?c:"Class "+c;
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function dobFmt(e){let d=e.value.replace(/\D/g,"").slice(0,8);if(d.length>4)d=d.slice(0,2)+"-"+d.slice(2,4)+"-"+d.slice(4);else if(d.length>2)d=d.slice(0,2)+"-"+d.slice(2);e.value=d}
+function ymd(v){const m=String(v||"").trim().match(/^(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{4})$/);if(!m)return "";const d=+m[1],mo=+m[2],y=+m[3];if(d<1||d>31||mo<1||mo>12||y<1990||y>2030)return "";return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function dmy(v){const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:(v||"")}
+function fields(){return (CFG&&CFG.fields&&CFG.fields.length)?CFG.fields:ADM_DEF}
+function compress(file,max,q){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{let w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));const c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",q))};im.src=r.result};r.readAsDataURL(file)})}
+async function pick(k,inp){const f=inp.files[0];if(!f)return;try{IMG[k]=await compress(f,k=="p_photo"||k=="p_fphoto"?500:900,.6);const p=document.getElementById("pv_"+k);p.src=IMG[k];p.style.display="block"}catch(e){toast("Photo could not be read, try another photo")}}
+async function gLogin(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+ try{await auth.signInWithPopup(p)}catch(e){if(e.code=="auth/popup-blocked"||e.code=="auth/operation-not-supported-in-this-environment"){try{await auth.signInWithRedirect(p)}catch(x){toast("Login failed: "+x.code)}}else if(e.code!="auth/popup-closed-by-user"&&e.code!="auth/cancelled-popup-request")toast("Login failed: "+(e.code||e.message)+". Open this link in Chrome.")}}
+function loginView(){const closed=CFG&&CFG.open===false;
+ $("#m").innerHTML=`<div class="card" style="text-align:center"><h2>📝 Online Admission ${CFG&&CFG.session?esc(CFG.session):""}</h2>${CFG&&CFG.note?`<p>${esc(CFG.note)}</p>`:""}
+ ${closed?'<p style="color:#b91c1c;font-weight:700">Admissions are closed right now. Please contact the school.</p>':`<p class="muted">Step 1: Login with your Gmail. Step 2: Fill the form. Step 3: School will call you.</p>
+ <button class="btn w" onclick="gLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google (Gmail)</button>`}
+ <p class="muted" style="margin-top:14px">📞 9713539713, 8120820014</p></div>`}
+async function loadMine(){const q=await fs.collection("admissions").where("uid","==",U.uid).get();MY=[];q.forEach(d=>MY.push({id:d.id,...d.data()}));MY.sort((a,b)=>(b.created||0)-(a.created||0))}
+function home(){const closed=CFG&&CFG.open===false;
+ $("#m").innerHTML=`<div class="card top"><div><b>${esc(U.displayName||"")}</b><div class="muted">${esc(U.email)}</div></div><button class="btn o" onclick="auth.signOut()">Logout</button></div>
+ ${MY.length?`<div class="card"><h3>My Applications</h3>${MY.map(a=>`<div style="padding:10px 0;border-bottom:1px solid #eef2f7;display:flex;gap:12px;align-items:center">${a.p_photo?`<img src="${a.p_photo}" style="width:52px;height:52px;border-radius:50%;object-fit:cover">`:""}<div style="flex:1"><b>${esc(a.name)}</b><div class="muted">${clsName(a.cls)} · Form No. ${esc(a.formNo||"")}</div><span class="st ${a.status}">${a.status=="admitted"?"✅ Admission Done":a.status=="rejected"?"Not Accepted":"⏳ Under Review"}</span>${a.status=="admitted"&&a.adm?`<div class="muted">Admission No. <b>${esc(a.adm)}</b> · App login: Adm No. + DOB</div>`:""}${a.remark?`<div class="muted">School: ${esc(a.remark)}</div>`:""}</div>${a.status=="pending"&&!closed?`<button class="btn" onclick="openForm('${a.id}')">Edit</button>`:""}</div>`).join("")}</div>`:""}
+ ${closed?'<div class="card"><p style="color:#b91c1c;font-weight:700">Admissions are closed right now.</p></div>':`<div class="card" style="text-align:center"><button class="btn g" onclick="openForm()">➕ ${MY.length?"Apply for another child":"Fill Admission Form"}</button></div>`}`}
+function fieldHtml(f,a){const v=a[f.k]!==undefined?a[f.k]:(f.d||""),R=f.req?" <i>*</i>":"",id="f_"+f.k;
+ if(f.t=="head")return `</div><div class="card"><h3>${esc(f.l)}</h3>`;
+ if(f.t=="photo")return `<div><label>${esc(f.l)}${R}</label><input type="file" accept="image/*" id="${id}" onchange="pick('${f.k}',this)"><img class="pv" id="pv_${f.k}" src="${IMG[f.k]||""}" style="display:${IMG[f.k]?"block":"none"}"></div>`;
+ if(f.t=="check")return `<label class="chk"><input type="checkbox" id="${id}" ${v?"checked":""}><span>${esc(f.l)}${R}</span></label>`;
+ if(f.t=="textarea")return `<label>${esc(f.l)}${R}</label><textarea id="${id}">${esc(v)}</textarea>`;
+ if(f.t=="class"||f.t=="select"){const o=f.t=="class"?CLASSES.map(c=>[c,clsName(c)]):String(f.o||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>[x,x]);return `<label>${esc(f.l)}${R}</label><select id="${id}"><option value="">-- Select --</option>${o.map(([x,y])=>`<option value="${esc(x)}" ${x==v?"selected":""}>${esc(y)}</option>`).join("")}</select>`}
+ if(f.t=="dob")return `<label>${esc(f.l)}${R}</label><input id="${id}" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="dobFmt(this)" value="${esc(dmy(v))}">`;
+ const ty=f.t=="tel"?'type="tel" maxlength="10" inputmode="numeric"':f.t=="aadhaar"?'inputmode="numeric" maxlength="12"':f.t=="pin"?'inputmode="numeric" maxlength="6"':f.t=="number"?'type="number"':f.t=="email"?'type="email"':'type="text"';
+ return `<label>${esc(f.l)}${R}</label><input id="${id}" ${ty} value="${esc(v)}">`}
+function openForm(id){EDIT=id||null;const a=id?MY.find(x=>x.id==id)||{}:{};IMG={};fields().forEach(f=>{if(f.t=="photo"&&a[f.k])IMG[f.k]=a[f.k]});
+ $("#m").innerHTML=`<div class="card"><h2>📝 Admission Form</h2><p class="muted">Fields with <i style="color:#dc2626">*</i> are compulsory. Login: ${esc(U.email)}</p>`+fields().map(f=>fieldHtml(f,a)).join("")+`</div><div class="card" style="display:flex;gap:10px"><button class="btn o" onclick="home()">‹ Back</button><button class="btn g" style="flex:1" id="sb" onclick="submitForm()">✅ Submit Application</button></div>`;scrollTo(0,0)}
+async function submitForm(){const o={},bad=[];document.querySelectorAll(".err").forEach(e=>e.classList.remove("err"));
+ for(const f of fields()){if(f.t=="head")continue;const el=document.getElementById("f_"+f.k);let v;
+  if(f.t=="photo")v=IMG[f.k]||"";else if(f.t=="check")v=el.checked;else v=el.value.trim();
+  if(f.t=="dob"&&v){const y=ymd(v);if(!y){bad.push(f.l+": write as DD-MM-YYYY");el.classList.add("err");continue}v=y}
+  if(f.t=="tel"&&v&&!/^[6-9]\d{9}$/.test(v)){bad.push(f.l+": 10 digit mobile");el.classList.add("err");continue}
+  if(f.t=="aadhaar"&&v&&!/^\d{12}$/.test(v)){bad.push(f.l+": 12 digits");el.classList.add("err");continue}
+  if(f.t=="pin"&&v&&!/^\d{6}$/.test(v)){bad.push(f.l+": 6 digits");el.classList.add("err");continue}
+  if(f.req&&!v){bad.push(f.l);if(el)el.classList.add("err");continue}
+  o[f.k]=f.t=="photo"||f.t=="check"||f.t=="dob"?v:String(v).toUpperCase()}
+ if(bad.length){toast("Please fill: "+bad[0]);const e=document.querySelector(".err");if(e)e.scrollIntoView({block:"center"});return}
+ let size=JSON.stringify(o).length;if(size>950000){for(const k in IMG){if(o[k]&&o[k].length>60000){const im=await fetch(o[k]).then(r=>r.blob());o[k]=await compress(im,600,.45)}}size=JSON.stringify(o).length}
+ if(size>1000000)return toast("Photos are too big. Upload fewer or smaller photos.");
+ const b=$("#sb");b.disabled=true;b.textContent="Submitting…";
+ try{o.uid=U.uid;o.gmail=U.email;o.status="pending";o.updated=Date.now();
+  if(EDIT){const old=MY.find(x=>x.id==EDIT);o.created=old.created;o.formNo=old.formNo;await fs.collection("admissions").doc(EDIT).set(o)}
+  else{o.created=Date.now();o.formNo="GA"+String(o.created).slice(-7);await fs.collection("admissions").add(o)}
+  await loadMine();home();toast("✅ Application submitted. School will contact you.")}catch(e){b.disabled=false;b.textContent="✅ Submit Application";toast("Not submitted: "+(e.code||e.message))}}
+(async()=>{try{const d=await fs.collection("admform").doc("config").get();CFG=d.exists?d.data():null}catch(e){CFG=null}
+ auth.getRedirectResult().catch(e=>toast("Login failed: "+e.code));
+ auth.onAuthStateChanged(async u=>{U=u;if(!u)return loginView();$("#m").innerHTML='<div class="card">Loading…</div>';try{await loadMine()}catch(e){toast("Error: "+(e.code||e.message))}home()})})();
+</script></body></html>
