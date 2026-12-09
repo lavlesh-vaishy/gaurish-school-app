@@ -1,7 +1,7 @@
 import json,os,requests
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
-sa=json.loads(os.environ['FIREBASE_SA']);P=sa['project_id']
+sa=json.JSONDecoder().raw_decode(os.environ['FIREBASE_SA'].strip())[0];P=sa['project_id']
 cr=service_account.Credentials.from_service_account_info(sa,scopes=['https://www.googleapis.com/auth/datastore','https://www.googleapis.com/auth/firebase.messaging'])
 cr.refresh(Request());H={'Authorization':'Bearer '+cr.token}
 FS=f'https://firestore.googleapis.com/v1/projects/{P}/databases/(default)/documents'
