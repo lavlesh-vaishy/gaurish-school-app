@@ -1,0 +1,13 @@
+name: Notice push notifications
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install google-auth requests
+      - run: python tools/notify.py
+        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }

@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "897325073978",
+    "project_id": "gaurish-school",
+    "storage_bucket": "gaurish-school.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:897325073978:android:abaf80816a98a8c215d703",
+        "android_client_info": {
+          "package_name": "com.gaurish.school"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "897325073978-b5n37ksrsomkhbh4lvm2r30fg7pt5pdk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCy7Yk4wCL1tsuF72dczoMcOpRkfbUg-C0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "897325073978-b5n37ksrsomkhbh4lvm2r30fg7pt5pdk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

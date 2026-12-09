@@ -17,6 +17,10 @@ import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends Activity {
   static final String HOME = "https://lavlesh-vaishy.github.io/gaurish-school-app/";
@@ -91,6 +95,17 @@ public class MainActivity extends Activity {
       }
     });
     if (b != null) web.restoreState(b); else web.loadUrl(HOME);
+    makeChannel(this);
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+      requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 13);
+    try { FirebaseMessaging.getInstance().subscribeToTopic("all"); } catch (Exception e) {}
+  }
+
+  static void makeChannel(Context c) {
+    if (Build.VERSION.SDK_INT >= 26) {
+      NotificationChannel ch = new NotificationChannel("notices", "School Notices", NotificationManager.IMPORTANCE_HIGH);
+      ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+    }
   }
 
   class Bridge {
