@@ -156,7 +156,7 @@ function startSync(cb){let first=true;if(unsub)unsub();
 const PH={},PH0="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e5e7eb"/><circle cx="20" cy="15" r="7" fill="#9ca3af"/><path d="M6 36c2-8 8-11 14-11s12 3 14 11z" fill="#9ca3af"/></svg>');
 const av=(id,z=40)=>`<img class="av" data-pid="${id}" src="${PH[id]||PH0}" style="width:${z}px;height:${z}px">`;
 function fillPhotos(){document.querySelectorAll("img[data-pid]").forEach(im=>{const id=im.dataset.pid;if(PH[id]){im.src=PH[id];return}if(PH[id]===null||PH["_"+id])return;PH["_"+id]=1;
- fs.collection("photos").doc(id).get().then(d=>{PH[id]=d.exists?d.data().v:null;if(PH[id])document.querySelectorAll(`img[data-pid="${id}"]`).forEach(x=>x.src=PH[id])}).catch(()=>{PH[id]=null})})}
+ fs.collection("photos").doc(id).get().then(d=>{PH[id]=d.exists?d.data().v:null;if(PH[id])document.querySelectorAll(`img[data-pid="${id}"]`).forEach(x=>x.src=PH[id])}).catch(()=>{delete PH["_"+id]})})}
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const z=240,c=document.createElement("canvas");c.width=c.height=z;const m=Math.min(im.width,im.height);
  c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);ok(c.toDataURL("image/jpeg",0.72))};im.src=r.result};r.readAsDataURL(file)})}
 async function savePhoto(id,file){if(!file)return;try{const v=await shrink(file);await fs.collection("photos").doc(id).set({v});PH[id]=v;fillPhotos()}catch(e){toast("Photo not saved ("+(e.code||"error")+")")}}
@@ -237,7 +237,7 @@ auth.onAuthStateChanged(async u=>{
  startSync(()=>{let r=prof.role;
   if(r=="admin")user={role:"admin",name:"Admin"};
   else if(r=="teacher"){const t=db.teachers.find(t=>t.id==prof.refId);user={role:"teacher",id:prof.refId,name:t?t.name:"Teacher"}}
-  else{const s=stu(prof.refId);if(!s){toast("Student record not found");auth.signOut();return}const rr=sessionStorage.getItem("gs_role");user={role:rr=="parent"?"parent":"student",id:s.id,name:s.name}}
+  else{let s=stu(prof.refId);if(!s&&u.email){const a=u.email.split("@")[0].replace(/^s\./,"");s=db.students.find(x=>slug(x.adm||"")==a);if(s){prof.refId=s.id;localStorage.setItem(pk,JSON.stringify(prof))}}if(!s){toast("Student record not found");auth.signOut();return}const rr=sessionStorage.getItem("gs_role");user={role:rr=="parent"?"parent":"student",id:s.id,name:s.name}}
   tab="home";history.replaceState({t:"home"},"");render()})
 });
 
@@ -245,8 +245,19 @@ auth.onAuthStateChanged(async u=>{
 const TICON={home:"🏠",classes:"🏫",summary:"📈",students:"🎒",teachers:"👩‍🏫",attendance:"✅",fees:"💰",results:"📊",homework:"📚",timetable:"🗓️",notices:"📢",settings:"⚙️",busroute:"🚌",driver:"🧑‍✈️",gameperiod:"⚽",sporttime:"🏃",gallery:"🖼️",idcards:"🪪",stafflist:"👩‍🏫",syllabus:"📘"};
 function go(k){sideNav(0);idk="";if(k=="gallery"&&!go.k)ALB="";go.k=0;if(k==tab){if(k=="gallery")render();return}tab=k;history.pushState({t:k},"");render();scrollTo(0,0)}
 function back(){history.back()}
-function goBack(){if(idk){idk="";render();return}if(typeof ALB!="undefined"&&ALB&&tab=="gallery"){ALB="";render();return}if(history.state&&history.state.t&&history.state.t!="home")history.back();else{tab="home";history.replaceState({t:"home"},"");render()}}
-addEventListener("popstate",e=>{const sh=document.querySelector(".sheet");if(sh){sh.remove();return}if(document.querySelector("#side.open")){sideNav(0)}if(!user)return;tab=(e.state&&e.state.t)||"home";render()});
+function profView(pid){const id=String(pid).replace(/_f$/,"");const s=stu(id),t=s?null:db.teachers.find(x=>x.id==id);if(!s&&!t)return;
+ const rows=s?[["Admission No.",s.adm],["Class",clsName(s.cls)+(s.sec?"-"+s.sec:"")],["Roll No.",s.roll],["Date of Birth",dmy(s.dob)],["Father",s.father],["Mother",s.mother],["Mobile",s.mobile],["Blood Group",s.blood],["Address",s.address],["Bus Stop",s.stop]]:[["Subject",t.subject],["Class Teacher",t.cls?clsName(t.cls):""],["Mobile",t.mobile]];
+ const big=(p,z)=>`<img class="av" data-pid="${p}" src="${PH[p]||PH0}" onclick="event.stopPropagation();photoFull('${p}')" style="width:${z}px;height:${z}px;border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:zoom-in">`;
+ const d=document.createElement("div");d.className="sheet";d.onclick=e=>{if(e.target==d)back()};
+ d.innerHTML=`<div class="in"><div class="top"><b>Profile</b><button onclick="back()">✕</button></div>
+ <div style="text-align:center;padding:22px 12px 10px;background:linear-gradient(180deg,#e0f2fe,#f8fafc)">${big(id,170)}<h2 style="margin:12px 0 2px">${esc(s?s.name:t.name)}</h2><div class="muted">${s?"Student":"Teacher"}</div></div>
+ <div style="background:#fff;margin:10px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)">${rows.filter(r=>r[1]!==undefined&&r[1]!==null&&String(r[1]).trim()!=="").map(r=>`<div style="padding:11px 16px;border-bottom:1px solid #eef2f7"><div class="muted" style="font-size:12px">${r[0]}</div><div style="font-size:15px;font-weight:600">${r[0]=="Mobile"?`<a href="tel:${esc(r[1])}">${esc(r[1])}</a>`:esc(r[1])}</div></div>`).join("")}</div>
+ ${s?`<div style="background:#fff;margin:10px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px;display:flex;align-items:center;gap:14px">${big(id+"_f",80)}<div><div class="muted" style="font-size:12px">Father / Parent</div><b>${esc(s.father||"")}</b></div></div>`:""}</div>`;
+ document.body.appendChild(d);history.pushState({t:tab,s:1},"");fillPhotos()}
+function photoFull(p){if(!PH[p])return;const d=document.createElement("div");d.className="sheet";d.style.cssText="background:#000;justify-content:center;align-items:center;z-index:60";d.onclick=()=>back();d.innerHTML=`<img src="${PH[p]}" style="max-width:100%;max-height:100%;object-fit:contain">`;document.body.appendChild(d);history.pushState({t:tab,s:1},"")}
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img.av[data-pid]");if(!im||im.closest(".sheet"))return;const p=im.dataset.pid;if(stu(p.replace(/_f$/,""))||(typeof db!="undefined"&&db.teachers&&db.teachers.find(x=>x.id==p))){e.preventDefault();e.stopPropagation();profView(p)}},true);
+function goBack(){if(document.querySelector(".sheet")){history.back();return}if(idk){idk="";render();return}if(typeof ALB!="undefined"&&ALB&&tab=="gallery"){ALB="";render();return}if(history.state&&history.state.t&&history.state.t!="home")history.back();else{tab="home";history.replaceState({t:"home"},"");render()}}
+addEventListener("popstate",e=>{const sh=[...document.querySelectorAll(".sheet")].pop();if(sh){sh.remove();return}if(document.querySelector("#side.open")){sideNav(0)}if(!user)return;tab=(e.state&&e.state.t)||"home";render()});
 function sideNav(o){$("#side").classList.toggle("open",o);$("#navbg").classList.toggle("open",o)}
 const TABS={admin:[["home","Dashboard"],["summary","Summary"],["classes","Classes"],["students","Students"],["teachers","Teachers"],["attendance","Attendance"],["fees","Fees"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["settings","Settings"]],
  teacher:[["home","Dashboard"],["attendance","Attendance"],["results","School Marksheet"],["homework","Homework"],["syllabus","Syllabus"],["timetable","Class Lecture Time Table"],["gameperiod","Game Period"],["sporttime","Sport Time"],["stafflist","Teachers"],["busroute","Bus Route"],["driver","Bus Driver"],["gallery","Gallery"],["notices","Notices"],["students","My Class"]],
