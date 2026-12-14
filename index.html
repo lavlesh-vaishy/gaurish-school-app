@@ -194,7 +194,7 @@ function loginView(){
  <label>${lrole=="admin"||lrole=="teacher"?"Username":"Admission No."}</label><input id="lu">
  <label>${lrole=="admin"||lrole=="teacher"?"Password":"Date of Birth"}</label>${lrole=="admin"||lrole=="teacher"?'<input id="lp" type="password">':'<input id="lp" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="dobFmt(this)">'}
  <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
- <p class="muted">${lrole=="admin"?"Admin username: admin":lrole=="teacher"?"Teacher logins are created by the Admin.":"Login with Admission No. and date of birth."}</p></div></main>`;
+ <p class="muted">${lrole=="admin"?"Admin login is for school staff only.":lrole=="teacher"?"Teacher logins are created by the Admin.":"Login with Admission No. and date of birth."}</p></div></main>`;
 }
 function dobFmt(e){let d=e.value.replace(/\D/g,"").slice(0,8);if(d.length>4)d=d.slice(0,2)+"-"+d.slice(2,4)+"-"+d.slice(4);else if(d.length>2)d=d.slice(0,2)+"-"+d.slice(2);e.value=d}
 function ymd(v){v=String(v||"").trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=v.match(/^(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{4})$/);if(!m)return "";const dd=+m[1],mm=+m[2];if(dd<1||dd>31||mm<1||mm>12)return "";return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")}
