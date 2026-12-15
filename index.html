@@ -139,6 +139,7 @@ try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const ADMIN_UID="NYoY4sVVldOSCilyhBvLmzp0UQI3",DOMAIN="gaurish.school";
 const SIMPLE=["settings","students","teachers","feeStructure","exams","notices","homework","timetable","rc","busRoutes","drivers","gamePeriod","sportTime","syllabus","classInfo","galHide"];
 let db=blank(),user=null,tab="home",synced={},ready=false,unsub=null,noAuto=false;
+let DEMO=false;const _fsCol=fs.collection.bind(fs);fs.collection=n=>DEMO?demoCol(n):_fsCol(n);
 function blank(){return{settings:{adminUser:"admin",adminPass:"admin123",session:"2026-27"},students:[],teachers:[],feeStructure:{},payments:[],attendance:{},exams:[],marks:{},notices:[],homework:[],timetable:{},rc:1000,busRoutes:[],drivers:[],gamePeriod:{},sportTime:{},msheets:{},syllabus:{},classInfo:[],galHide:[]}}
 function toDocs(d){const o={};SIMPLE.forEach(k=>o["k_"+k]=JSON.stringify(d[k]));
  const att={};for(const k in d.attendance){const m="att_"+(k.split("|")[1]||"0000-00").slice(0,7);(att[m]=att[m]||{})[k]=d.attendance[k]}for(const m in att)o[m]=JSON.stringify(att[m]);
@@ -148,7 +149,7 @@ function fromDocs(docs){const d=blank();
  for(const id in docs){let v;try{v=JSON.parse(docs[id])}catch(e){continue}
   if(id.startsWith("k_"))d[id.slice(2)]=v;else if(id.startsWith("att_"))Object.assign(d.attendance,v);else if(id.startsWith("pay_"))d.payments.push(...v);else if(id.startsWith("marks_"))d.marks[id.slice(6)]=v;else if(id.startsWith("ms_"))d.msheets[id.slice(3)]=v}
  d.settings=Object.assign(blank().settings,d.settings||{});return d}
-function save(){if(!ready)return;const o=toDocs(db);
+function save(){if(DEMO)return;if(!ready)return;const o=toDocs(db);
  for(const id in o)if(o[id]!==synced[id]){synced[id]=o[id];fs.collection("data").doc(id).set({v:o[id]}).catch(e=>toast("Not saved ("+e.code+")"))}
  for(const id in synced)if(!(id in o)){delete synced[id];fs.collection("data").doc(id).delete().catch(()=>{})}}
 const editing=()=>{const a=document.activeElement;return a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName)};
@@ -168,6 +169,7 @@ function delPhoto(id){delete PH[id];fs.collection("photos").doc(id).delete().cat
 const slug=x=>String(x).toLowerCase().trim().replace(/[^a-z0-9._-]/g,"-");
 const API="https://identitytoolkit.googleapis.com/v1/accounts:";
 async function makeAccount(email,pass,role,refId){
+ if(DEMO)return true;
  const body=JSON.stringify({email,password:pass,returnSecureToken:true}),opt={method:"POST",headers:{"Content-Type":"application/json"},body};
  let r=await fetch(API+"signUp?key="+FB.apiKey,opt).then(r=>r.json()).catch(()=>({error:{message:"NETWORK"}}));
  if(r.error&&r.error.message=="EMAIL_EXISTS")r=await fetch(API+"signInWithPassword?key="+FB.apiKey,opt).then(r=>r.json()).catch(()=>({error:{message:"NETWORK"}}));
@@ -204,11 +206,12 @@ function ymd(v){v=String(v||"").trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2
 function dmy(v){const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:(v||"")}
 async function doLogin(){
  const u=$("#lu").value.trim();let p=$("#lp").value.trim();if(!u||!p)return toast("Fill in the details");if(lrole=="parent"||lrole=="student"){p=ymd(p);if(!p)return toast("Date of birth: type as DD-MM-YYYY (e.g. 05-08-2015)")}
+ if(demoTry(u,p))return;
  const email=lrole=="admin"?(u.includes("@")?u:slug(u)+"@"+DOMAIN):lrole=="teacher"?"t."+slug(u)+"@"+DOMAIN:"s."+slug(u)+"@"+DOMAIN;
  sessionStorage.setItem("gs_role",lrole);toast("Logging in...");
  try{await auth.signInWithEmailAndPassword(email,p)}catch(e){toast(e.code=="auth/network-request-failed"?"Check your internet":"Wrong login details")}
 }
-function logout(){auth.signOut()}
+function logout(){if(DEMO)return demoExit();auth.signOut()}
 const WS="https://gaurishfuturisticschool.com",UP=WS+"/wp-content/uploads/";
 function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-Admission-1-1-1024x519.jpg","2025/03/annualdaycelebration-4-1024x683.jpg","2025/03/annualdaycelebration-5-1024x683.jpg","2025/03/annualdaycelebration-2-1024x683.jpg","2025/03/annualdaycelebration-7-1024x683.jpg","2025/03/annualdaycelebration-6-1024x683.jpg","2025/03/Private-School-Association-Award-1024x1024.jpg","2025/03/Saraswati-Puja-2-1024x536.jpg","2024/09/4-1-1024x461.jpeg","2024/09/3-1024x461.jpg","2024/09/1-1024x405.jpg"];
  const d=document.createElement("div");d.className="sheet";d.onclick=e=>{if(e.target==d)d.remove()};
@@ -235,6 +238,7 @@ function info(){const g=["2025/07/GFPS-Topper-2025-1024x519.jpg","2025/07/GFPS-A
  <p class="muted" style="text-align:center;margin:16px">© Gaurish Higher Secondary School</p></div>`;document.body.appendChild(d);history.pushState({t:tab,s:1},"")}
 
 auth.onAuthStateChanged(async u=>{
+ if(DEMO)return;
  if(!u){user=null;ready=false;if(prUnsub){prUnsub();prUnsub=null;PR=[]}if(unsub){unsub();unsub=null}loginView();return}
  let prof=null;const pk="gs_prof_"+u.uid;if(u.uid==ADMIN_UID)prof={role:"admin"};else{try{prof=JSON.parse(localStorage.getItem(pk))}catch(e){}if(!prof){try{const d=await fs.collection("users").doc(u.uid).get();if(d.exists){prof=d.data();localStorage.setItem(pk,JSON.stringify(prof))}}catch(e){}}}
  if(!prof){toast("This account is not active");auth.signOut();return}
@@ -361,13 +365,13 @@ VIEWS.admin_fees=()=>{const s=fStu?stu(fStu):null;const list=fCls?stuOf(fCls):db
 
 // ---------- ONLINE FEE (UPI) ----------
 const UPI_ID="lavleshkumarvaishy396-3@oksbi",UPI_NAME="Gaurish Higher Secondary School";let PR=[],prUnsub=null;
-function ensurePR(){if(prUnsub||!auth.currentUser)return;const q=user.role=="admin"?fs.collection("payreq"):fs.collection("payreq").where("by","==",auth.currentUser.uid);
+function ensurePR(){if(prUnsub||!(DEMO||auth.currentUser))return;const q=user.role=="admin"?fs.collection("payreq"):fs.collection("payreq").where("by","==",curUid());
  prUnsub=q.onSnapshot(sn=>{PR=[];sn.forEach(d=>PR.push({id:d.id,...d.data()}));PR.sort((a,b)=>(b.t||0)-(a.t||0));if(tab=="fees"&&!(document.activeElement&&document.activeElement.tagName=="INPUT"))render()},e=>{})}
 function upiLink(s,amt){return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Fee "+s.adm+" "+s.name)}`}
 function payOnline(){const s=myS(),amt=+$("#u_amt").value;if(!amt||amt<1)return toast("Enter the amount");location.href=upiLink(s,amt)}
 async function sendPR(){const s=myS(),amt=+$("#u_amt").value,utr=$("#u_utr").value.trim();if(!amt)return toast("Enter the amount");if(utr.length<6)return toast("Enter the UPI Transaction ID / UTR");
  if(PR.some(p=>p.utr==utr))return toast("This transaction is already submitted");
- try{await fs.collection("payreq").add({stuId:s.id,name:s.name,adm:s.adm,cls:s.cls,amt,utr,date:today(),by:auth.currentUser.uid,status:"pending",t:Date.now()});toast("Sent! School will verify and mark it paid");$("#u_utr").value=""}catch(e){toast("Could not send ("+(e.code||"error")+")")}}
+ try{await fs.collection("payreq").add({stuId:s.id,name:s.name,adm:s.adm,cls:s.cls,amt,utr,date:today(),by:curUid(),status:"pending",t:Date.now()});toast("Sent! School will verify and mark it paid");$("#u_utr").value=""}catch(e){toast("Could not send ("+(e.code||"error")+")")}}
 async function prOk(id){const r=PR.find(x=>x.id==id);if(!r)return;const p={id:uid(),stuId:r.stuId,amt:+r.amt,date:r.date||today(),mode:"UPI",note:"Online UTR "+r.utr,rcpt:++db.rc};
  try{await fs.collection("payreq").doc(id).update({status:"approved",pay:p.id});r.status="approved";r.pay=p.id;db.payments.push(p);save();render();toast("Fee marked paid ✅")}catch(e){toast("Approval failed: "+(e.message||e.code))}}
 async function prNo(id){if(!confirm("Reject this payment?"))return;try{await fs.collection("payreq").doc(id).update({status:"rejected"});const r=PR.find(x=>x.id==id);if(r)r.status="rejected";render();toast("Payment rejected")}catch(e){toast("Reject failed: "+(e.message||e.code))}}
@@ -920,12 +924,12 @@ VIEWS.teacher_myatt=()=>{if(MYF===undefined){myFaceLoad();return '<div class="ca
  return `<div class="card"><h3>Face ID</h3>${st}</div>
  <div class="card"><h3>Today — ${dmy(today())}</h3>${td?`<p style="color:#15803d;font-size:17px"><b>✅ Present</b> at ${esc(td.time)} (${td.dist} m from school)</p>`:MYF&&MYF.status=="ok"?(g?`<button class="btn g" style="width:100%;padding:14px;font-size:17px" onclick="tMark()">🧑‍🏫 Mark My Attendance (Face + Location)</button><p class="muted">Be inside the school (within ${g.r} m). Allow camera and location.</p>`:'<p class="muted">The Admin has not set the school location yet.</p>'):'<p class="muted">Register your face first.</p>'}</div>
  <div class="card"><h3>My Attendance History</h3><div class="tw"><table><tr><th>Date</th><th>Time</th><th>Distance</th><th>Status</th></tr>${(MYTA||[]).slice(0,60).map(x=>`<tr><td>${dmy(x.date)}</td><td>${esc(x.time)}</td><td>${x.dist!=null?x.dist+" m":"-"}</td><td>${x.by=="admin"?"Present (Admin)":"Present"}</td></tr>`).join("")||'<tr><td colspan=4 class="muted">No record yet</td></tr>'}</table></div><p class="muted">Present this month: ${(MYTA||[]).filter(x=>x.date.slice(0,7)==today().slice(0,7)).length} days</p></div>`};
-async function faceReg(){camBox("📸 Register Face",`<div style="position:absolute;width:58%;aspect-ratio:3/4;border:3px dashed #fff;border-radius:50%"></div>`);$("#cinfo").innerHTML='<p class="muted">Loading face engine (first time can take a minute)…</p>';
+async function faceReg(){if(DEMO)return demoFaceReg();camBox("📸 Register Face",`<div style="position:absolute;width:58%;aspect-ratio:3/4;border:3px dashed #fff;border-radius:50%"></div>`);$("#cinfo").innerHTML='<p class="muted">Loading face engine (first time can take a minute)…</p>';
  const st=await camStart(true);if(!st)return;try{await faceLoad()}catch(e){$("#cinfo").innerHTML='<p style="color:#b91c1c">Face engine could not load. Check internet.</p>';return}
  $("#cinfo").innerHTML='<p>Keep your face inside the oval, in good light, no mask or cap.</p><button class="btn g" style="width:100%" id="fbtn" onclick="faceRegGo()">📸 Capture</button>'}
 async function faceRegGo(){const b=$("#fbtn");b.disabled=true;b.textContent="Checking…";const r=await faceGrab();if(r.err){toast(r.err);b.disabled=false;b.textContent="📸 Capture";return}
  try{await fs.collection("faces").doc(user.id).set({tid:user.id,name:myT().name||user.name,d:r.d,img:r.img,status:"pending",at:new Date().toISOString()});MYF=null;camClose();toast("Sent to Admin for verification");MYF=undefined;myFaceLoad()}catch(e){toast("Not saved ("+(e.code||"error")+")");b.disabled=false;b.textContent="📸 Capture"}}
-async function tMark(){const g=db.settings.geo;if(!g)return;toast("Getting your location…");let c;try{c=await geoNow()}catch(e){return toast("Location not allowed / GPS off. Turn on location and allow it.")}
+async function tMark(){if(DEMO)return demoTMark();const g=db.settings.geo;if(!g)return;toast("Getting your location…");let c;try{c=await geoNow()}catch(e){return toast("Location not allowed / GPS off. Turn on location and allow it.")}
  const dist=geoDist(c.latitude,c.longitude,g.lat,g.lng);if(dist>g.r+Math.min(c.accuracy||0,100))return toast("You are "+dist+" m away from school. Attendance only inside school ("+g.r+" m).");
  camBox("🧑‍🏫 Face Attendance",`<div style="position:absolute;width:58%;aspect-ratio:3/4;border:3px dashed #fff;border-radius:50%"></div>`);$("#cinfo").innerHTML='<p class="muted">Loading face engine…</p>';
  const st=await camStart(true);if(!st)return;try{await faceLoad()}catch(e){$("#cinfo").innerHTML='<p style="color:#b91c1c">Face engine could not load. Check internet.</p>';return}
@@ -955,7 +959,7 @@ VIEWS.admin_settings=()=>`<div class="card"><h3>Admit Card</h3><label>Exam name 
  ${localStorage.getItem(KEY)?`<div class="card"><h3>Old data</h3><p class="muted">Old version data was found on this phone.</p><button class="btn" onclick="migrate()">Upload to cloud</button></div>`:""}
  <div class="card"><h3>Backup</h3><p class="muted">Data is saved on Google Firebase cloud. Still, download a backup once a month.</p><button class="btn" onclick="backup()">Backup download</button> <label class="btn o" style="display:inline-block">Restore<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div>
  <div class="card"><h3>Demo data</h3><button class="btn o" onclick="demo()">Add sample data</button> <button class="btn r" onclick="if(confirm('All data will be deleted!')){db=blank();save();render()}">Reset all</button></div>`;
-async function chPass(){const p=$("#a_p").value;if(p.length<6)return toast("At least 6 characters");try{await auth.currentUser.updatePassword(p);toast("Password changed")}catch(e){toast(e.code=="auth/requires-recent-login"?"Logout, login again, then change it":"Not changed ("+e.code+")")}}
+async function chPass(){if(DEMO)return toast("Demo mode: password not changed");const p=$("#a_p").value;if(p.length<6)return toast("At least 6 characters");try{await auth.currentUser.updatePassword(p);toast("Password changed")}catch(e){toast(e.code=="auth/requires-recent-login"?"Logout, login again, then change it":"Not changed ("+e.code+")")}}
 async function migrate(){if(!confirm("Old data will go to the cloud and replace current data. OK?"))return;try{const L=JSON.parse(localStorage.getItem(KEY));db=Object.assign(blank(),L);save();toast("Uploading...");await syncAccounts();localStorage.removeItem(KEY);toast("Old data uploaded");render()}catch(e){toast("Upload failed")}}
 async function syncAccounts(){for(const t of db.teachers)if(t.user&&t.pass&&t.pass.length>=6)await makeAccount("t."+slug(t.user)+"@"+DOMAIN,t.pass,"teacher",t.id);for(const s of db.students)if(s.adm&&s.dob)await makeAccount("s."+slug(s.adm)+"@"+DOMAIN,s.dob,"student",s.id)}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="gaurish-school-backup-"+today()+".json";a.click()}
@@ -965,6 +969,55 @@ async function demo(){const n=["Aarav Singh","Priya Sharma","Rohit Kumar","Neha 
  db.feeStructure={...db.feeStructure,"5":6000,"10":9000};db.teachers.push({id:uid(),name:"Ramesh Verma",user:"ramesh",pass:"1234",cls:"5",subject:"Maths",mobile:"9000000000"});
  db.teachers[db.teachers.length-1].pass="123456";
  db.notices.push({id:uid(),title:"Winter vacation",body:"School will remain closed from 25 Dec to 1 Jan.",to:"all",date:today(),by:"Admin"});save();render();toast("Creating demo logins...");await syncAccounts();toast("Demo ready: student GH101 + 2015-01-01 · teacher ramesh / 123456")}
+
+// ---------- REVIEWER DEMO MODE (client-side only; never touches Firebase) ----------
+let DMEM={};
+function curUid(){return DEMO?"demo-"+(user?user.role:"x"):auth.currentUser.uid}
+function demoCol(name){const st=DMEM[name]=DMEM[name]||{};
+ const snap=id=>({id,exists:id in st,data:()=>st[id]?JSON.parse(JSON.stringify(st[id])):undefined,ref:{delete:()=>{delete st[id];return Promise.resolve()}}});
+ const qry=fl=>({where:(f,op,v)=>qry(fl.concat([[f,v]])),orderBy:()=>qry(fl),limit:()=>qry(fl),
+  get:()=>{const docs=Object.keys(st).filter(id=>fl.every(([f,v])=>st[id]&&st[id][f]==v)).map(snap);return Promise.resolve({docs,size:docs.length,empty:!docs.length,forEach:cb=>docs.forEach(cb)})},
+  onSnapshot:(cb)=>{qry(fl).get().then(cb);return()=>{}}});
+ const q=qry([]);
+ return Object.assign(q,{doc:id=>{id=id||("d"+uid());return{id,get:()=>Promise.resolve(snap(id)),set:o=>{st[id]=JSON.parse(JSON.stringify(o));return Promise.resolve()},update:o=>{st[id]=Object.assign(st[id]||{},JSON.parse(JSON.stringify(o)));return Promise.resolve()},delete:()=>{delete st[id];return Promise.resolve()},onSnapshot:cb=>{cb(snap(id));return()=>{}}}},
+  add:o=>{const id="d"+uid();st[id]=JSON.parse(JSON.stringify(o));return Promise.resolve({id})}})}
+function demoDays(n){const out=[];const d=new Date(today()+"T12:00:00Z");while(out.length<n){if(d.getUTCDay()!=0)out.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1)}return out}
+function demoData(){const d=blank();d.settings=Object.assign(d.settings,{session:"2026-27",admitExam:"ANNUAL EXAMINATION (DEMO)",geo:{lat:24.1,lng:82.6,r:150}});
+ const cls=["1","5","8"],fees={"1":5000,"5":7000,"8":9000};d.feeStructure=fees;
+ const T=[["dt1","Demo Teacher 1","demo.teacher","5","Mathematics"],["dt2","Demo Teacher 2","demo.teacher2","1","English"],["dt3","Demo Teacher 3","demo.teacher3","8","Science"]];
+ d.teachers=T.map(([id,name,u,c,sub],i)=>({id,name,user:u,pass:"",cls:c,subject:sub,mobile:"900000000"+(i+1)}));
+ let n=0;cls.forEach(c=>{const k=c=="5"?4:3;for(let i=1;i<=k;i++){n++;const first=c=="5"&&i==1;d.students.push({id:"ds"+n,adm:first?"DEMO001":"DS"+String(n).padStart(3,"0"),name:"Demo Student "+n,cls:c,sec:"A",roll:i,father:"Demo Father "+n,mother:"Demo Mother "+n,mobile:"98000000"+String(n).padStart(2,"0"),dob:first?"2015-01-01":(2020-(+c)-i%2)+"-0"+(1+i%9)+"-1"+i,blood:["A+","B+","O+","AB+"][n%4],address:"Demo Address, Sample Town",discount:0,stop:"Demo Stop "+(1+n%2)})}});
+ const days=demoDays(10);days.forEach((dt,di)=>cls.forEach(c=>{const r={};d.students.filter(s=>s.cls==c).forEach((s,si)=>r[s.id]=(di+si)%7==3?"A":(di+si)%11==5?"L":"P");d.attendance[c+"|"+dt]=r}));
+ const m=today().slice(0,7);let rc=1000;const pays=[["ds4",3000,"Cash","April-June"],["ds4",2000,"UPI","July-Sept"],["ds1",2500,"Cash","Term 1"],["ds6",7000,"Bank","Full year"],["ds8",4500,"UPI","Term 1"]];
+ d.payments=pays.map(([s,a,mode,note],i)=>({id:"dp"+i,stuId:s,amt:a,date:days[Math.min(i*2,days.length-1)],mode,note:note+" (demo)",rcpt:++rc}));d.rc=rc;
+ d.notices=[{id:"dn1",title:"Demo: Winter vacation",body:"Sample notice – school closed 25 Dec to 1 Jan.",to:"all",date:days[2],by:"Admin"},{id:"dn2",title:"Demo: Parent-teacher meeting",body:"Sample notice – PTM on Saturday 10 AM.",to:"parent",date:days[1],by:"Admin"},{id:"dn3",title:"Demo: Staff meeting",body:"Sample notice for teachers.",to:"teacher",date:days[0],by:"Admin"},{id:"dn4",title:"Demo: Sports day",body:"Sample notice for students – wear sports uniform.",to:"student",date:days[0],by:"Admin"}];
+ d.homework=cls.flatMap((c,i)=>[{id:"dh"+i+"a",cls:c,sub:"Mathematics",due:days[0],text:"Demo homework: exercise 3.1, questions 1-10.",date:days[1]},{id:"dh"+i+"b",cls:c,sub:"English",due:days[0],text:"Demo homework: write 10 lines on 'My School'.",date:days[0]}]);
+ const sub=["Hindi","English","Maths","Science","S. St.","Computer"],times=["8:00-8:40","8:40-9:20","9:20-10:00","10:20-11:00","11:00-11:40","11:40-12:20"];
+ cls.forEach((c,ci)=>{d.timetable[c]=times.map((t,i)=>{const r={p:String(i+1),time:t};DAYS.forEach((dy,j)=>r[dy]=sub[(i+j+ci)%sub.length]);return r});
+  d.gamePeriod[c]="Monday 11:40-12:20 Kho-Kho (demo)\nThursday 11:40-12:20 Cricket (demo)";d.sportTime[c]="Saturday 7:30-8:30 Athletics (demo)";
+  d.syllabus[c]={cols:SYC.slice(),rows:[["Mathematics","Unit 1","Numbers (demo)","April","20"],["Science","Unit 1","Living things (demo)","July","20"]]};
+  d.classInfo.push({id:"dci"+c,cls:c,sec:"A",subject:"All",teacher:T.find(t=>t[3]==c)[1],building:"Demo Block",floor:"Ground",room:"10"+ci,period:"8:00-1:00",remark:"Sample"})});
+ d.drivers=[{id:"dd1",name:"Demo Driver 1",mobile:"9111111111",bus:"MP-00-DEMO-1",lic:"DEMO-LIC-1"}];
+ d.busRoutes=[{id:"dr1",name:"Demo Route 1",bus:"MP-00-DEMO-1",driver:"dd1",am:"7:15 AM",pm:"1:30 PM",stops:"Demo Stop 1 – 7:15\nDemo Stop 2 – 7:30\nSchool – 7:50"}];
+ const g=["A","A+","B+","A","B","A+"];d.msheets={};d.students.forEach(s=>{const o=msNew(s.cls);o.id="dm"+s.id;Object.assign(o,{name:s.name,father:s.father,mother:s.mother,roll:String(s.roll),scholar:s.adm,dob:s.dob.split("-").reverse().join("/"),result:"PASS",grade:"A",pct:"84%"});
+  o.acad.forEach((r,i)=>r.g=r.g.map((_,j)=>g[(i+j)%g.length]));o.co.forEach(r=>r.g[9]="A");o.ind.forEach(r=>r.g[9]="A");(d.msheets[s.cls]=d.msheets[s.cls]||[]).push(o)});
+ d.exams=[];d.marks={};return d}
+function demoReset(){DMEM={};PR=[];if(prUnsub){try{prUnsub()}catch(e){}prUnsub=null}MYF=undefined;MYTA=null;TAL=null;TFC=null;MYC=undefined;CRL=undefined;ADL=null;ADC=null;NEWG=null;NGL=0;msHit=null;msQ=null;msDraft=null;
+ for(const k in PH)delete PH[k];editStu=null;editT=null;fStu="";fCls="";aCls="";aDate=today();idk="";TAD=today()}
+function demoTry(u,p){const U=u.toLowerCase(),A=String(u).toUpperCase();let r=null;
+ if(lrole=="admin"&&U=="demo.admin"&&p=="Demo@1234")r="admin";else if(lrole=="teacher"&&U=="demo.teacher"&&p=="Demo@1234")r="teacher";else if((lrole=="parent"||lrole=="student")&&A=="DEMO001"&&p=="2015-01-01")r=lrole;
+ if(!r)return false;demoReset();DEMO=true;db=demoData();synced={};ready=true;
+ const td=demoDays(6),T1="dt1";DMEM.faces={dt1:{tid:T1,name:"Demo Teacher 1",d:[],img:PH0,status:"ok",at:new Date().toISOString()},dt2:{tid:"dt2",name:"Demo Teacher 2",d:[],img:PH0,status:"pending",at:new Date().toISOString()}};
+ DMEM.tatt={};td.slice(1).forEach((dt,i)=>["dt1","dt2","dt3"].forEach((t,j)=>{if((i+j)%4==3)return;DMEM.tatt[dt+"_"+t]={tid:t,name:"Demo Teacher "+(j+1),date:dt,time:"07:5"+j+" am",at:dt+"T02:2"+j+":00Z",dist:20+j*10,by:"face"}}));
+ DMEM.payreq={pr1:{stuId:"ds4",name:"Demo Student 4",adm:"DEMO001",cls:"5",amt:1500,utr:"DEMO123456",date:td[0],by:"demo-parent",status:"pending",t:Date.now()}};
+ if(r=="admin")user={role:"admin",name:"Admin (Demo)"};else if(r=="teacher")user={role:"teacher",id:"dt1",name:"Demo Teacher 1"};else user={role:r,id:"ds4",name:"Demo Student 4"};
+ demoBanner(1);tab="home";history.replaceState({t:"home"},"");render();toast("Demo mode: sample data only");return true}
+function demoBanner(on){let b=document.getElementById("demobar");if(!on){if(b)b.remove();return}if(b)return;b=document.createElement("div");b.id="demobar";b.textContent="DEMO MODE – sample data";
+ b.style.cssText="position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:9999;background:#b91c1c;color:#fff;font:600 12px/1 system-ui,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none;opacity:.92";document.body.appendChild(b)}
+function demoExit(){DEMO=false;demoReset();demoBanner(0);user=null;ready=false;db=blank();synced={};tab="home";sessionStorage.removeItem("gs_role");loginView()}
+function demoTMark(){if((MYTA||[]).find(x=>x.date==today()))return toast("Already marked today");const n=new Date(),o={tid:user.id,name:myT().name||user.name,date:today(),time:n.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),at:n.toISOString(),dist:0,by:"face",demo:true};
+ fs.collection("tatt").doc(o.date+"_"+user.id).set(o);MYTA=[o,...(MYTA||[])];toast("Demo mode: face check skipped ✅ Attendance marked at "+o.time);setTimeout(render,300)}
+function demoFaceReg(){fs.collection("faces").doc(user.id).set({tid:user.id,name:myT().name||user.name,d:[],img:PH0,status:"ok",at:new Date().toISOString()});MYF=undefined;toast("Demo mode: face check skipped");myFaceLoad()}
 
 // ---------- BOOT ----------
 
