@@ -152,9 +152,11 @@ function save(){if(!ready)return;const o=toDocs(db);
  for(const id in o)if(o[id]!==synced[id]){synced[id]=o[id];fs.collection("data").doc(id).set({v:o[id]}).catch(e=>toast("Not saved ("+e.code+")"))}
  for(const id in synced)if(!(id in o)){delete synced[id];fs.collection("data").doc(id).delete().catch(()=>{})}}
 const editing=()=>{const a=document.activeElement;return a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName)};
+let pendingSync=false;
 function startSync(cb){let first=true;if(unsub)unsub();
  unsub=fs.collection("data").onSnapshot(snap=>{const docs={};snap.forEach(x=>docs[x.id]=x.data().v);db=fromDocs(docs);synced=toDocs(db);ready=true;
-  if(first){first=false;cb()}else if(user&&!editing()&&!noAuto)render()},e=>toast("Data did not load ("+e.code+")"))}
+  if(first){first=false;cb()}else if(user){if(editing()||noAuto){pendingSync=true}else{pendingSync=false;render()}}},e=>toast("Data did not load ("+e.code+")"))}
+addEventListener("focusout",()=>{if(pendingSync&&!editing()&&!noAuto){pendingSync=false;render()}});
 const PH={},PH0="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e5e7eb"/><circle cx="20" cy="15" r="7" fill="#9ca3af"/><path d="M6 36c2-8 8-11 14-11s12 3 14 11z" fill="#9ca3af"/></svg>');
 const av=(id,z=40)=>`<img class="av" data-pid="${id}" src="${PH[id]||PH0}" style="width:${z}px;height:${z}px">`;
 function fillPhotos(){document.querySelectorAll("img[data-pid]").forEach(im=>{const id=im.dataset.pid;if(PH[id]){im.src=PH[id];return}if(PH[id]===null||PH["_"+id])return;PH["_"+id]=1;
@@ -350,7 +352,7 @@ VIEWS.parent_attendance=VIEWS.student_attendance=myAttendance;
 // ---------- FEES ----------
 let fStu="",fCls="";
 VIEWS.admin_fees=()=>{const s=fStu?stu(fStu):null;const list=fCls?stuOf(fCls):db.students;
- return prAdminCard()+`<div class="card"><h3>Class-wise annual fees (${db.settings.session})</h3><div class="grid">${CLASSES.map(c=>`<div><label>${clsName(c)}</label><input type="number" value="${db.feeStructure[c]||""}" onchange="db.feeStructure['${c}']=+this.value;save()"></div>`).join("")}</div><p class="muted">Saves automatically when changed.</p></div>
+ return prAdminCard()+`<div class="card"><h3>Class-wise annual fees (${db.settings.session})</h3><div class="grid">${CLASSES.map(c=>`<div><label>${clsName(c)}</label><input type="number" value="${db.feeStructure[c]||""}" onchange="db.feeStructure['${c}']=+this.value;save();render();toast('Fee updated ✅')"></div>`).join("")}</div><p class="muted">Saves automatically when changed.</p></div>
  <div class="card"><h3>Collect fees</h3><div class="row"><div><label>Class</label><select onchange="fCls=this.value;fStu='';render()">${clsOpts(fCls,1)}</select></div><div><label>Student</label><select onchange="fStu=this.value;render()"><option value="">-- Select --</option>${list.map(x=>`<option value="${x.id}" ${x.id==fStu?"selected":""}>${esc(x.name)} (${esc(x.adm)})</option>`).join("")}</select></div></div>
  ${s?`<p>Total fees: <b>${rs((+(db.feeStructure[s.cls]||0))-(+s.discount||0))}</b> · Paid: <b style="color:var(--g)">${rs(paid(s.id))}</b> · Due: <b style="color:var(--r)">${rs(feeDue(s))}</b></p>
  <div class="row"><div><label>Amount (₹)</label><input id="f_amt" type="number"></div><div><label>Date</label><input id="f_date" type="date" value="${today()}"></div><div><label>Mode</label><select id="f_mode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Cheque</option></select></div></div>
@@ -366,9 +368,9 @@ function payOnline(){const s=myS(),amt=+$("#u_amt").value;if(!amt||amt<1)return 
 async function sendPR(){const s=myS(),amt=+$("#u_amt").value,utr=$("#u_utr").value.trim();if(!amt)return toast("Enter the amount");if(utr.length<6)return toast("Enter the UPI Transaction ID / UTR");
  if(PR.some(p=>p.utr==utr))return toast("This transaction is already submitted");
  try{await fs.collection("payreq").add({stuId:s.id,name:s.name,adm:s.adm,cls:s.cls,amt,utr,date:today(),by:auth.currentUser.uid,status:"pending",t:Date.now()});toast("Sent! School will verify and mark it paid");$("#u_utr").value=""}catch(e){toast("Could not send ("+(e.code||"error")+")")}}
-async function prOk(id){const r=PR.find(x=>x.id==id);if(!r)return;const p={id:uid(),stuId:r.stuId,amt:+r.amt,date:r.date||today(),mode:"UPI",note:"Online UTR "+r.utr,rcpt:++db.rc};db.payments.push(p);save();
- try{await fs.collection("payreq").doc(id).update({status:"approved",pay:p.id})}catch(e){}toast("Fee marked paid ✅")}
-async function prNo(id){if(!confirm("Reject this payment?"))return;try{await fs.collection("payreq").doc(id).update({status:"rejected"})}catch(e){}}
+async function prOk(id){const r=PR.find(x=>x.id==id);if(!r)return;const p={id:uid(),stuId:r.stuId,amt:+r.amt,date:r.date||today(),mode:"UPI",note:"Online UTR "+r.utr,rcpt:++db.rc};
+ try{await fs.collection("payreq").doc(id).update({status:"approved",pay:p.id});r.status="approved";r.pay=p.id;db.payments.push(p);save();render();toast("Fee marked paid ✅")}catch(e){toast("Approval failed: "+(e.message||e.code))}}
+async function prNo(id){if(!confirm("Reject this payment?"))return;try{await fs.collection("payreq").doc(id).update({status:"rejected"});const r=PR.find(x=>x.id==id);if(r)r.status="rejected";render();toast("Payment rejected")}catch(e){toast("Reject failed: "+(e.message||e.code))}}
 function prBadge(st){return st=="approved"?'<span class="pill" style="background:#dcfce7;color:#166534">Paid ✅</span>':st=="rejected"?'<span class="pill" style="background:#fee2e2;color:#991b1b">Rejected</span>':'<span class="pill" style="background:#fef9c3;color:#854d0e">Verifying</span>'}
 function onlinePayCard(s){ensurePR();const due=feeDue(s),mine=PR.filter(p=>p.stuId==s.id);
  return `<div class="card" style="margin-top:12px"><h3>📲 Pay Fees Online (UPI)</h3>
@@ -948,8 +950,8 @@ async function faceSet(id,s){if(s=="rejected"&&!confirm(TFC[id].status=="ok"?"Re
 async function tadMan(id){const t=db.teachers.find(x=>x.id==id);const n=new Date(),o={tid:id,name:t.name,date:TAD,time:TAD==today()?n.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"-",at:n.toISOString(),dist:null,by:"admin"};try{await fs.collection("tatt").doc(TAD+"_"+id).set(o);TAL[id]=o;render()}catch(e){toast("Not saved ("+(e.code||"error")+")")}}
 async function tadDel(id){if(!confirm("Remove this attendance?"))return;try{await fs.collection("tatt").doc(TAD+"_"+id).delete();delete TAL[id];render()}catch(e){toast("Not saved ("+(e.code||"error")+")")}}
 
-VIEWS.admin_settings=()=>`<div class="card"><h3>Admit Card</h3><label>Exam name (shown on Admit Card)</label><input id="a_ex" value="${esc(db.settings.admitExam||"ANNUAL EXAMINATION")}"><button class="btn g" onclick="db.settings.admitExam=$('#a_ex').value.trim();save();toast('Saved')">Save</button></div><div class="card"><h3>Change admin password</h3><label>New password (at least 6 characters)</label><input id="a_p" type="password"><button class="btn g" onclick="chPass()">Change password</button></div>
- <div class="card"><h3>Session</h3><input id="a_s" value="${esc(db.settings.session)}"><button class="btn g" onclick="db.settings.session=$('#a_s').value;save();toast('Saved')">Save</button></div>
+VIEWS.admin_settings=()=>`<div class="card"><h3>Admit Card</h3><label>Exam name (shown on Admit Card)</label><input id="a_ex" value="${esc(db.settings.admitExam||"ANNUAL EXAMINATION")}"><button class="btn g" onclick="db.settings.admitExam=$('#a_ex').value.trim();save();render();toast('Saved ✅')">Save</button></div><div class="card"><h3>Change admin password</h3><label>New password (at least 6 characters)</label><input id="a_p" type="password"><button class="btn g" onclick="chPass()">Change password</button></div>
+ <div class="card"><h3>Session</h3><input id="a_s" value="${esc(db.settings.session)}"><button class="btn g" onclick="db.settings.session=$('#a_s').value;save();render();toast('Saved ✅')">Save</button></div>
  ${localStorage.getItem(KEY)?`<div class="card"><h3>Old data</h3><p class="muted">Old version data was found on this phone.</p><button class="btn" onclick="migrate()">Upload to cloud</button></div>`:""}
  <div class="card"><h3>Backup</h3><p class="muted">Data is saved on Google Firebase cloud. Still, download a backup once a month.</p><button class="btn" onclick="backup()">Backup download</button> <label class="btn o" style="display:inline-block">Restore<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div>
  <div class="card"><h3>Demo data</h3><button class="btn o" onclick="demo()">Add sample data</button> <button class="btn r" onclick="if(confirm('All data will be deleted!')){db=blank();save();render()}">Reset all</button></div>`;
@@ -957,7 +959,7 @@ async function chPass(){const p=$("#a_p").value;if(p.length<6)return toast("At l
 async function migrate(){if(!confirm("Old data will go to the cloud and replace current data. OK?"))return;try{const L=JSON.parse(localStorage.getItem(KEY));db=Object.assign(blank(),L);save();toast("Uploading...");await syncAccounts();localStorage.removeItem(KEY);toast("Old data uploaded");render()}catch(e){toast("Upload failed")}}
 async function syncAccounts(){for(const t of db.teachers)if(t.user&&t.pass&&t.pass.length>=6)await makeAccount("t."+slug(t.user)+"@"+DOMAIN,t.pass,"teacher",t.id);for(const s of db.students)if(s.adm&&s.dob)await makeAccount("s."+slug(s.adm)+"@"+DOMAIN,s.dob,"student",s.id)}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="gaurish-school-backup-"+today()+".json";a.click()}
-function restore(f){const r=new FileReader();r.onload=async()=>{try{db=Object.assign(blank(),JSON.parse(r.result));save();toast("Restoring...");await syncAccounts();toast("Restore complete");render()}catch(e){toast("Invalid file")}};r.readAsText(f)}
+function restore(f){const r=new FileReader();r.onload=async()=>{try{const parsed=JSON.parse(r.result);if(!parsed||typeof parsed!="object")throw new Error("Invalid format");toast("Restoring data...");db=Object.assign(blank(),parsed);save();render();await syncAccounts();toast("Restore complete ✅")}catch(e){toast("Restore failed: "+(e.message||"Invalid file"))}};r.readAsText(f)}
 async function demo(){const n=["Aarav Singh","Priya Sharma","Rohit Kumar","Neha Gupta","Aman Yadav","Pooja Patel","Vikas Tiwari","Sneha Mishra"];
  ["5","10"].forEach((c,ci)=>n.forEach((x,i)=>db.students.push({id:uid(),adm:"GH"+(ci+1)+String(i+1).padStart(2,"0"),name:x,cls:c,sec:"A",roll:i+1,father:"Mr. "+x.split(" ")[1],mobile:"98765432"+ci+i,dob:"2015-01-0"+(i+1),discount:0})));
  db.feeStructure={...db.feeStructure,"5":6000,"10":9000};db.teachers.push({id:uid(),name:"Ramesh Verma",user:"ramesh",pass:"1234",cls:"5",subject:"Maths",mobile:"9000000000"});
