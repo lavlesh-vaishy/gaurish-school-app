@@ -119,9 +119,37 @@ th{background:#f8fafc;font-size:12px;color:var(--m)}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img,video{-webkit-user-drag:none}
 .hbg{position:fixed;inset:0;z-index:-1;background:#0f172a}.hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}.hbg img.on{opacity:.8}
 body:has(.hbg) .card,body:has(.hbg) .notice,body:has(.hbg) .stat,body:has(.hbg) table,body:has(.hbg) tr,body:has(.hbg) td,body:has(.hbg) th,body:has(.hbg) .lead>div{background:transparent!important;box-shadow:none!important;border-color:rgba(255,255,255,.35)!important}body:has(.hbg) main,body:has(.hbg) main *{color:#fff!important;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 8px rgba(0,0,0,.9)}body:has(.hbg) main b,body:has(.hbg) main h2,body:has(.hbg) main h3{font-weight:800}body:has(.hbg) main a{color:#ffe066!important}body:has(.hbg) main .btn{background:rgba(0,0,0,.35)!important;border:1px solid #fff!important}body:has(.hbg) .hbg img.on{opacity:.8}
+/* === glass theme 2026-12 === */
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 32% at 12% 8%,rgba(37,99,235,.30),transparent 70%),radial-gradient(34% 30% at 92% 22%,rgba(247,134,37,.24),transparent 70%),radial-gradient(40% 34% at 78% 88%,rgba(30,58,138,.26),transparent 70%),radial-gradient(30% 28% at 8% 78%,rgba(25,116,168,.22),transparent 70%),linear-gradient(160deg,#eef3fb,#f6f1ea);filter:blur(8px)}
+header{background:rgba(30,58,138,.74);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.28);box-shadow:0 4px 20px rgba(15,23,42,.12)}
+.card,.login,.stat,.tile,.seg,.alb,.sheet details{background:rgba(255,255,255,.62);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.45);box-shadow:0 6px 22px rgba(15,23,42,.08)}
+.tile{box-shadow:0 8px 24px rgba(15,23,42,.10)}
+.roles button{background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.roles button.on{background:rgba(239,246,255,.9)}
+nav.side{background:rgba(255,255,255,.66);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-right:1px solid rgba(255,255,255,.45)}
+.sheet{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sheet .in{background:rgba(248,250,252,.72);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-left:1px solid rgba(255,255,255,.45)}
+.sheet .top{background:linear-gradient(135deg,rgba(30,58,138,.86),rgba(37,99,235,.80));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.toast{background:rgba(15,23,42,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header{background:rgba(30,58,138,.96)}.card,.login,.stat,.tile,.seg,.alb,.sheet details,nav.side{background:rgba(255,255,255,.95)}.sheet .in{background:#f8fafc}}
+@media (prefers-reduced-transparency:reduce){header{background:#1e3a8a}.card,.login,.stat,.tile,.seg,.alb,.sheet details,nav.side{background:#fff}.sheet .in{background:#f8fafc}}
+/* loader */
+.gl-ring{width:54px;height:54px;border-radius:50%;border:4px solid rgba(37,99,235,.18);border-top-color:#2563eb;border-right-color:#f78625;animation:glspin .8s linear infinite}
+@keyframes glspin{to{transform:rotate(360deg)}}
+#app-loader{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(241,245,249,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .35s}
+#app-loader .gl-c{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 30px rgba(15,23,42,.15)}
+#app-loader small{color:#1e3a8a;font-weight:600;font-size:13px;letter-spacing:.3px}
+#app-loader.gl-out{opacity:0;pointer-events:none}
+.splash::after{content:"";width:34px;height:34px;margin-top:18px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-right-color:#f78625;animation:glspin .8s linear infinite}
+#app:empty{min-height:60vh;display:flex;align-items:center;justify-content:center}
+#app:empty::before{content:"";width:46px;height:46px;border-radius:50%;border:4px solid rgba(37,99,235,.18);border-top-color:#2563eb;border-right-color:#f78625;animation:glspin .8s linear infinite}
+@media (prefers-reduced-motion:reduce){.gl-ring,.splash::after,#app:empty::before{animation-duration:2s}}
+@media print{body::before,#app-loader{display:none!important}.card,.stat,.tile{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important}}
+/* === end glass theme === */
 </style>
 </head>
 <body>
+<div id="app-loader" aria-hidden="true"><div class="gl-c"><div class="gl-ring"></div></div><small>Gaurish School</small></div>
+<script>(function(){var d=0;function h(){if(d)return;d=1;var l=document.getElementById("app-loader");if(!l)return;l.classList.add("gl-out");setTimeout(function(){if(l.parentNode)l.parentNode.removeChild(l)},400)}window.addEventListener("load",h);setTimeout(h,2500)})();</script>
 <div class="splash" id="splash"><img src="logo.png" alt=""><span class="w">Welcome to</span><b>Gaurish Higher Secondary School</b></div><div id="app"></div>
 <script>setTimeout(()=>{const e=document.getElementById("splash");if(e){e.classList.add("out");setTimeout(()=>e.remove(),350)}},1300)</script>
 <script src="qrcode.js"></script>

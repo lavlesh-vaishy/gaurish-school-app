@@ -22,7 +22,26 @@ textarea{min-height:70px}
 .st.pending{background:#fef3c7;color:#92400e}.st.admitted{background:#dcfce7;color:#166534}.st.rejected{background:#fee2e2;color:#991b1b}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90%}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* === glass theme 2026-12 === */
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 32% at 10% 8%,rgba(25,116,168,.30),transparent 70%),radial-gradient(34% 30% at 92% 24%,rgba(247,134,37,.24),transparent 70%),radial-gradient(40% 34% at 80% 90%,rgba(15,76,117,.26),transparent 70%),linear-gradient(160deg,#eef4f9,#f7f1ea);filter:blur(8px)}
+header{background:linear-gradient(135deg,rgba(25,116,168,.80),rgba(15,76,117,.80));backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.28);box-shadow:0 4px 20px rgba(15,23,42,.12)}
+.card{background:rgba(255,255,255,.64);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.45);box-shadow:0 6px 22px rgba(15,23,42,.08)}
+.toast{background:rgba(17,17,17,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header{background:linear-gradient(135deg,var(--p),var(--p2))}.card{background:rgba(255,255,255,.96)}}
+@media (prefers-reduced-transparency:reduce){header{background:linear-gradient(135deg,var(--p),var(--p2))}.card{background:#fff}}
+.gl-ring{width:54px;height:54px;border-radius:50%;border:4px solid rgba(25,116,168,.18);border-top-color:#1974a8;border-right-color:#f78625;animation:glspin .8s linear infinite}
+@keyframes glspin{to{transform:rotate(360deg)}}
+#app-loader{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(241,245,249,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .35s}
+#app-loader .gl-c{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 30px rgba(15,23,42,.15)}
+#app-loader small{color:#0f4c75;font-weight:600;font-size:13px}
+#app-loader.gl-out{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.gl-ring{animation-duration:2s}}
+@media print{body::before,#app-loader{display:none!important}}
+/* === end glass theme === */
 </style></head><body>
+<div id="app-loader" aria-hidden="true"><div class="gl-c"><div class="gl-ring"></div></div><small>Online Admission</small></div>
+<script>(function(){var d=0;function h(){if(d)return;d=1;var l=document.getElementById("app-loader");if(!l)return;l.classList.add("gl-out");setTimeout(function(){if(l.parentNode)l.parentNode.removeChild(l)},400)}window.addEventListener("load",h);setTimeout(h,2500)})();</script>
+
 <header><img src="logo.png" alt=""><div><b>Gaurish Higher Secondary School</b><small>Online Admission Form · Kekhada, Singrauli (MP)</small></div></header>
 <main id="m"><div class="card">Loading…</div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
